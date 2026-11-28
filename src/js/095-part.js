@@ -63,7 +63,7 @@ function renderTask22(){
     const it = newWords21(t, SS.L);
     if(it.length){
       box.insertAdjacentHTML('afterbegin', '<div class="nw21" role="note"><b>Новые слова в задании</b>' + it.map(x =>
-        '<div><span class="hzs">' + esc(x.hz) + '</span> <i>' + esc(x.py) + '</i>' + (x.rr ? ' · читается: ' + esc(x.rr) : '') + ' — ' + esc(x.ru) + (x.src ? ' <small class="src21">(' + esc(x.src) + ')</small>' : '') + '</div>').join('') +
+        '<div><span class="hzs">' + esc(x.hz) + '</span> <i>' + esc(x.py) + '</i>' + rrInline(x.rr) + ' — ' + esc(x.ru) + (x.src ? ' <small class="src21">(' + esc(x.src) + ')</small>' : '') + '</div>').join('') +
         (it.some(x => x.own) ? '<small>Слова без ссылки на учебник: значения в книге нет, пояснение от сайта.</small>' : '') + '</div>');
     }
   }

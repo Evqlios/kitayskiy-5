@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   if (u.opp > 40) out.problems.push('подъём vs падение слишком похожи: ' + u.opp);
   if (u.silent !== null) out.problems.push('тишина дала контур');
   // сквозной сценарий: вкладка «Голос», запись 2 с подставным сигналом (гудок Chromium), результат — любой из допустимых текстов, без ошибок страницы
-  await p.evaluate(() => { st.tab = 'study'; st.ls = 'voice'; route(); }); await p.waitForTimeout(700);
+  await p.evaluate(() => { st.tab = 'study'; st.ls = 'voice'; V = { it: SENTS.find(s => s.id === 's001'), showPy: true, keep: true }; route(); }); await p.waitForTimeout(700);   // эталон фиксируем: короткие слова дают мало звонких кадров
   const has = await p.$('#rcb'); if (!has) out.problems.push('нет кнопки записи');
   else {
     await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination(); o.type = 'sawtooth'; o.frequency.setValueAtTime(120, ac.currentTime); o.frequency.linearRampToValueAtTime(200, ac.currentTime + 2); g.gain.value = 0.4; o.connect(g); g.connect(d); o.start(); return d.stream; }; });   // подставной «голос»: пила с подъёмом 120→200 Гц

@@ -28,7 +28,7 @@ function f0Track(x, sr){
   return out;
 }
 function f0Contour(f0, N){
-  N = N || 60; const v = f0.filter(f => f > 0); if(v.length < 8) return null;
+  N = N || 60; const v = f0.filter(f => f > 0); if(v.length < 6) return null;
   let s = v.map(f => 12 * Math.log2(f));
   s = s.map((_, i) => { const w = s.slice(Math.max(0, i - 2), i + 3).sort((a, b) => a - b); return w[w.length >> 1]; });   // медиана из 5: убирает «прыжки» на октаву
   const med = s.slice().sort((a, b) => a - b)[s.length >> 1]; s = s.map(t => t - med);

@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   // UX 3.1: после неверного ответа «Ты выбрал» идёт раньше «Правильно:», а оба — выше разбора
   await p.evaluate(() => { startSession10(1, 'listen'); });
   await p.waitForTimeout(500);
-  const r4 = await p.evaluate(() => { const q = SS.q[0], i = q.opts.findIndex(o => !o.ok); document.querySelectorAll('#view .opt')[i].click(); const t = document.getElementById('stask').innerText; return { a: t.indexOf('Ты выбрал'), b: t.indexOf('Правильно:'), c: t.indexOf('читается') }; });
+  const r4 = await p.evaluate(() => { const q = SS.q[0], i = q.opts.findIndex(o => !o.ok); document.querySelectorAll('#view .opt')[i].click(); const t = document.getElementById('stask').innerText; return { a: t.indexOf('Ты выбрал'), b: t.indexOf('Правильно:'), c: t.indexOf('Послушать') }; });
   if (!(r4.a >= 0 && r4.a < r4.b && r4.b < r4.c)) bad('порядок блоков разбора: ' + JSON.stringify(r4));
   // страница не отдаёт путь в Referer
   const ref = await p.evaluate(() => (document.querySelector('meta[name=referrer]') || {}).content); if (ref !== 'strict-origin') bad('referrer: ' + ref);

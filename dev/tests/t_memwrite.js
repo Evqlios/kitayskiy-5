@@ -50,7 +50,7 @@ const SHOT = process.env.SHOTDIR || '.';
   const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : null; }, sel);
   let hero = await txt('.wlhero'); if(!/0\s*из 237/.test(hero || '')) bad('пустой экран: ожидали «0 из 237», получили ' + JSON.stringify(hero));
   if(!/Следующий рубеж — 30: осталось 30 \(30 − 0\)/.test(hero || '')) bad('рубеж 30 не показан: ' + JSON.stringify(hero));
-  const subs = await p.evaluate(() => [...document.querySelectorAll('#sub button')].map(b => b.textContent)); if(!subs.includes('Списки')) bad('нет вкладки «Списки»: ' + subs);
+  const subs = await p.evaluate(() => [...document.querySelectorAll('#sub b')].map(b => b.textContent)); if(!subs.includes('Списки')) bad('нет заголовка «Списки»: ' + subs);   // 28.11: вместо ряда вкладок — «‹ Название» и меню практики
   await p.screenshot({ path: path.join(SHOT, 'wl_menu.png'), fullPage: true });
 
   // рисуем знак мышью по медианам эталона; skip — какие черты пропустить; extra — добавить лишнюю черту; reverse — какую развернуть

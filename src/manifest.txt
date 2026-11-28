@@ -1,6 +1,8 @@
 # Порядок сборки beta.html: файлы склеиваются без разделителей, как есть. Порядок менять нельзя.
 html/00-head.html
 css/styles.css
+css/app.css
+css/design.css
 html/10-body.html
 js/theme-init.js
 html/11-between.html
@@ -121,4 +123,12 @@ js/102-pinyin-mode.js
 js/103-hanzi-vmesto-pinyina.js
 js/104-novye-slova-pered-zadaniyami.js
 js/105-slovar-i-prodolzhit.js
+js/106-app-shell.js
+js/107-put-karta.js
+js/108-sessiya-ux.js
+js/109-nagrady.js
+js/110-praktika-menyu.js
+js/111-profil.js
+js/112-pravilo-pered-zadaniyami.js
+js/113-perevod-po-kasaniyu.js
 html/99-tail.html

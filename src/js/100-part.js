@@ -53,7 +53,7 @@ function route(){
       $('#deckSeg').style.display = (st.ls === 'learn' || st.ls === 'quiz') ? '' : 'none';
       if(ln) ln.innerHTML = filterLine29();
     }else if(ln) ln.innerHTML = '';
-    if(inStudy && st.ls !== 'dict' && st.ls !== 'theory'){   // у «Словаря» и «Теории» свои вкладки, вводный экран «Как тут учиться» им не нужен
+    if(inStudy && st.ls !== 'dict' && st.ls !== 'theory' && st.ls !== 'hub'){   // у «Словаря» и «Теории» свои вкладки, вводный экран «Как тут учиться» им не нужен
       const sub = $('#sub');
       if(sub && !sub.querySelector('#how29btn')) sub.insertAdjacentHTML('beforeend', '<div class="small" style="margin-top:6px"><span id="how29btn" role="button" tabindex="0" aria-label="Как тут учиться" style="text-decoration:underline;cursor:pointer;padding:8px 0;display:inline-block">? Как тут учиться</span></div>');
       const openHow = () => {
@@ -62,7 +62,7 @@ function route(){
         document.getElementById('how29ok').onclick = () => { howMark29(); const c = document.getElementById('how29'); if(c) c.remove(); };
       };
       const hb = document.getElementById('how29btn'); if(hb){ hb.onclick = openHow; hb.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openHow(); } }; }
-      if(!howSeen29()) openHow();
+      // автоматически «Как тут учиться» больше не открывается: есть меню практики, подсказка — по ссылке «? Как тут учиться»
     }
   }catch(e){}
   return r;

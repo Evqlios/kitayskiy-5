@@ -1,0 +1,95 @@
+/* =====================================================================
+   Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
+   тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
+   жирные заголовки без засечек, живая палитра: красный (главное), зелёный (верно), янтарный (награды), синий (подсказки).
+   Все цвета — через переменные; контраст текста не ниже 4,5:1 (проверено в сессии скриншотами обеих тем).
+   ===================================================================== */
+:root{
+  --bg:#f6f2eb; --bg2:#eee8dd; --card:#ffffff; --ink:#1d1a16; --mut:#6b6458; --line:#e4ddcf; --edge:#c9c0af;
+  --acc:#c0301f; --acc-h:#8f2316; --acc-soft:#fde8e4; --on-acc:#ffffff;
+  --good:#15703f; --good-soft:#dcf3e6; --warn:#8f5700; --warn-soft:#fbefd2; --bad:#c02e22;
+  --chip:#eee8dd; --gridc:#e1d6c0; --rad:20px; --r-ctl:16px; --grn:#1e9a5a; --grn-soft:#dcf3e6; --gold:#f5b301; --blu:#2f7fe0;
+  --f-head:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#121316; --bg2:#1a1c21; --card:#1c1e24; --ink:#f4f2ed; --mut:#a8a69e; --line:#2c2f37; --edge:#454953;
+  --acc:#ff6b5a; --acc-h:#d94b3b; --acc-soft:#3a2220; --on-acc:#1b0c0a;
+  --good:#4cd58f; --good-soft:#173226; --warn:#f0bd52; --warn-soft:#352a0f; --bad:#ff7d70;
+  --chip:#262930; --gridc:#3a3d46; --grn:#4cd58f; --grn-soft:#173226; --gold:#ffc83d; --blu:#6aa9ff}}
+:root[data-theme=dark]{
+  --bg:#121316; --bg2:#1a1c21; --card:#1c1e24; --ink:#f4f2ed; --mut:#a8a69e; --line:#2c2f37; --edge:#454953;
+  --acc:#ff6b5a; --acc-h:#d94b3b; --acc-soft:#3a2220; --on-acc:#1b0c0a;
+  --good:#4cd58f; --good-soft:#173226; --warn:#f0bd52; --warn-soft:#352a0f; --bad:#ff7d70;
+  --chip:#262930; --gridc:#3a3d46; --grn:#4cd58f; --grn-soft:#173226; --gold:#ffc83d; --blu:#6aa9ff}
+
+html,body{background:var(--bg)}
+h1,h2,h3,.ptitle,.fb .t,.end-h107,.lbl,.ptitle{font-family:var(--f-head)}
+h1,h2,h3{letter-spacing:-.2px}
+.ptitle{font-size:28px;font-weight:800;margin:6px 0 10px}
+
+/* шапка: компактная панель приложения, без подзаголовка-«вики» */
+header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;padding:10px 14px 6px}
+header .ttl{display:none}
+header .logo{border-radius:12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+header .top{gap:8px}
+#chip .hdr-chip{background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:800}
+
+/* кнопки: объёмные */
+button.b{min-height:50px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:var(--card);color:var(--ink);font-weight:800;font-size:16px;transition:transform .08s,border-bottom-width .08s,background-color .15s}
+button.b:hover{background:var(--bg2)}
+button.b:active{transform:translateY(2px);border-bottom-width:2px}
+button.b.pri{background:var(--acc);border-color:var(--acc-h);color:var(--on-acc)}
+button.b.pri:hover{background:var(--acc)}
+button.b.pri:active{background:var(--acc)}
+button.b.ok{background:var(--good);border-color:var(--good)}
+button.b[disabled]{opacity:.45}
+
+/* варианты ответа: крупные плитки с нижней кромкой */
+.opt{border:2px solid var(--line)!important;border-bottom-width:4px!important;border-radius:18px!important;background:var(--card)!important;font-weight:700;transition:transform .08s,border-bottom-width .08s,border-color .12s,background-color .12s}
+.opt:hover{border-color:var(--edge)!important;background:var(--bg2)!important}
+.opt:active{transform:translateY(2px);border-bottom-width:2px!important}
+.opt.right{background:var(--good-soft)!important;border-color:var(--good)!important;color:var(--good)!important}
+.opt.wrong{background:var(--acc-soft)!important;border-color:var(--bad)!important;color:var(--bad)!important}
+.tok{border:2px solid var(--line)!important;border-bottom-width:4px!important;border-radius:14px!important;background:var(--card)!important}
+.tok:active{transform:translateY(2px)}
+
+/* карточки */
+.card{border:2px solid var(--line);border-radius:22px;background:var(--card);box-shadow:none}
+.sess .sh .pbar{height:14px!important;border-radius:99px!important;background:color-mix(in srgb,var(--mut) 26%,var(--bg))!important}
+.sess .sh .pbar i{background:linear-gradient(90deg,var(--grn),#7be3a8)!important;border-radius:99px!important;min-width:14px}
+.sess .sh .x{background:var(--bg2);border:2px solid var(--line)}
+
+/* разбор ответа: нижняя «шторка» цвета результата */
+.fb{border-radius:22px;border-width:2px}
+.fb.ok{background:var(--good-soft);border-color:var(--good)}
+.fb.ok .t{color:var(--good)}
+.fb.no{background:var(--acc-soft);border-color:var(--bad)}
+.fb.no .t{color:var(--bad)}
+
+/* нижняя панель */
+nav{background:var(--card);border-top:2px solid var(--line)}
+nav .tab{color:var(--mut);font-weight:700}
+nav .tab.on{color:var(--acc)}
+nav .tab.on .ic{stroke-width:2.4}
+nav .tab .ic{width:26px;height:26px}
+
+/* мои компоненты: зелёный вместо тёмных чернил */
+.ring107 .v{stroke:var(--grn)}
+.ring107.full .v{stroke:var(--good)}
+.chip107 .ic,.due107 .ic,.hi107{color:var(--grn)}
+.hi107{background:var(--grn-soft)}
+.ht107:nth-child(4n+1) .hi107,.ht107:nth-child(4n+4) .hi107{background:var(--acc-soft);color:var(--acc)}
+.nc107{background:var(--acc-soft)}
+.nb107.done .nc107{background:var(--good);border-color:var(--good)}
+.hero107{border-radius:26px}
+.unit107{border-radius:22px}
+.cta107{border-radius:20px}
+.wl107 li>span{background:var(--acc-soft)}
+
+/* меньше служебного текста над занятием */
+#flt29{display:none}
+#sub > .small{display:none}
+#ctlbar{padding-bottom:4px}
+.sw label{border-color:var(--line)}
+#stask .opts .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:84px}
+#stask .opts .opt.sm{align-items:flex-start;text-align:left;min-height:64px}

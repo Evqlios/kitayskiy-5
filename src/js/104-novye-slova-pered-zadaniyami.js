@@ -31,7 +31,7 @@ function nwPreface104(tasks, L){
     SS.nwSeen = SS.nwSeen || new Set();
     box.innerHTML = '<div class="card nw21 nwpre"><div class="lbl">Перед заданиями</div><h2 style="margin:4px 0 10px">Новые слова (' + t.nwlist.length + ')</h2>' +
       '<p class="small" style="margin:0 0 10px">Эти слова встретятся в заданиях. Нажми на слово — прозвучит. Потом «Понятно, дальше».</p>' +
-      t.nwlist.map((x, i) => '<div class="nwrow" data-nw="' + i + '"><button class="play sm" type="button" aria-label="Послушать" data-nwp="' + i + '">' + icon('volume') + '</button><div><span class="hzs">' + esc(x.hz) + '</span> <i class="py">' + esc(x.py) + '</i>' + (x.rr ? ' <span class="rr">· читается: ' + esc(x.rr) + '</span>' : '') + '<div class="ru">' + esc(x.ru) + (x.src ? ' <small class="src21">(' + esc(x.src) + ')</small>' : '') + '</div></div></div>').join('') +
+      t.nwlist.map((x, i) => '<div class="nwrow" data-nw="' + i + '"><button class="play sm" type="button" aria-label="Послушать" data-nwp="' + i + '">' + icon('volume') + '</button><div><span class="hzs">' + esc(x.hz) + '</span> <i class="py">' + esc(x.py) + '</i>' + rrInline(x.rr) + '<div class="ru">' + esc(x.ru) + (x.src ? ' <small class="src21">(' + esc(x.src) + ')</small>' : '') + '</div></div></div>').join('') +
       (t.nwlist.some(x => x.own) ? '<p class="small">Слова без ссылки на учебник: значения в книге нет, пояснение от сайта.</p>' : '') +
       '<div class="row"><button class="b pri" id="snx">Понятно, дальше ▶</button></div></div>';
     box.querySelectorAll('[data-nwp]').forEach(b => b.onclick = () => { const x = t.nwlist[+b.dataset.nwp], w = wByHz[x.hz]; if(w) playItem(w); else playAudio('nw' + x.hz, x.hz); });

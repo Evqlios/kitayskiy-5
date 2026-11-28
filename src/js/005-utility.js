@@ -1,5 +1,7 @@
 /* ===== утилиты ===== */
 const $ = s => document.querySelector(s);
+/* «читается: чжао-пянь» — кириллическая подсказка: по умолчанию скрыта (st.rr = true в настройках включает) */
+const rrInline = r => (r && st.rr) ? ' · читается: ' + String(r).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
 const view = $('#view');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd = n => Math.floor(Math.random() * n);

@@ -23,6 +23,8 @@ addEventListener('popstate', () => {
   if(!HIST17) return;                                                     // обычное «Назад» на карте — пусть работает как есть
   if(SH.length){ if(SH.length > 1){ SH.pop(); sheetRender(); } else closeSheet(); push17(); return; }   // открыта шторка разбора: «Назад» закрывает её (раздел остаётся), запись истории возвращаем
   HIST17 = false; PUSHLATER17 = false;                                    // запись уже снята самим «Назад»
+  // ночная работа 28–29.11: идёт раздел — «Назад» не выбрасывает, а спрашивает «Выйти из раздела?» (запись истории ставим обратно)
+  if(SS && typeof askExit106 === 'function'){ push17(); askExit106(); return; }
   if(SS){ stopAll(); if(SS.pend) grade(SS.pend, true, 3); }               // как кнопка ✕ (stopAll заодно сохранит долю)
   route();                                                                // на экране итогов (SS уже нет) «Назад» = «К карте»
 });

@@ -8,10 +8,10 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   const bad = m => out.problems.push(m);
   // навигация
   const nav = await p.$$eval('#nav button', e => e.map(x => x.textContent.trim()));
-  if (nav.join(',') !== 'Путь,Словарь,Теория,Практика,Статистика') bad('вкладки: ' + nav);
+  if (nav.join(',') !== 'Путь,Словарь,Теория,Практика,Профиль') bad('вкладки: ' + nav);
   const w = await p.evaluate(() => { const r = [...document.querySelectorAll('#nav button')].map(x => x.getBoundingClientRect()); return r.every(x => x.right <= innerWidth + 1 && x.left >= 0); });
   if (!w) bad('вкладки выходят за экран');
-  const cont = await p.evaluate(() => (document.querySelector('.bigcont') || {}).textContent || ''); if (!/Продолжить: урок \d+/.test(cont)) bad('нет большой кнопки «Продолжить»: ' + cont);
+  const cont = await p.evaluate(() => (document.querySelector('.cta107') || {}).textContent || ''); if (!/Продолжить/.test(cont) || !/Урок \d+/.test(cont)) bad('нет большой кнопки «Продолжить»: ' + cont);
   // словарь
   await p.click('#nav >> text=Словарь'); await p.waitForTimeout(400);
   if (await p.$('#how29')) bad('на «Словаре» открылась справка «Как тут учиться»');

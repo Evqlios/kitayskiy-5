@@ -41,17 +41,18 @@ function cleanState(o){
   let tab = o.tab, sw = o.sw, sp = o.sp;
   if(OLDTAB[tab]){ if(tab === 'learn' || tab === 'write') sw = OLDTAB[tab][1]; else sp = OLDTAB[tab][1]; tab = OLDTAB[tab][0]; }
   const put = (k, v) => { if(v !== undefined) s[k] = v; };
-  put('tab', pickIn(tab, ['path', 'study', 'words', 'practice', 'topic', 'stats'])); put('theme', pickIn(o.theme, ['auto', 'light', 'dark'])); put('ls', pickIn(o.ls, ['dict', 'learn', 'write', 'wlist', 'quiz', 'build', 'voice', 'topic', 'sit', 'theory', 'dialog13', 'roles13'])); put('sw', pickIn(sw, ['learn', 'write'])); put('sp', pickIn(sp, ['quiz', 'build', 'voice']));
+  put('tab', pickIn(tab, ['path', 'study', 'words', 'practice', 'topic', 'stats'])); put('theme', pickIn(o.theme, ['auto', 'light', 'dark'])); put('ls', pickIn(o.ls, ['hub', 'dict', 'learn', 'write', 'wlist', 'quiz', 'build', 'voice', 'topic', 'sit', 'theory', 'dialog13', 'roles13'])); put('sw', pickIn(sw, ['learn', 'write'])); put('sp', pickIn(sp, ['quiz', 'build', 'voice']));
   put('pm', pickIn(o.pm, ['on', 'off']));   // единый переключатель пиньиня
   put('deck', pickIn(o.deck, ['char', 'word'])); put('speed', pickIn(o.speed, ['s', 'm', 'n'])); put('voice', pickIn(o.voice, ['m', 'f'])); put('vf', pickIn(o.vf, ['f1', 'f4'])); put('vm', pickIn(o.vm, ['m6', 'm3', 'm5'])); put('qmode', pickIn(o.qmode, ['mix', 'py', 'tone', 'ru', 'hz', 'listen']));
   if(typeof o.scope === 'string' && /^(core|all|opt|l([1-9]|10))$/.test(o.scope)) s.scope = o.scope;
-  ['tiles', 'extra', 'listenMode', 'auto', 'qhint', 'tcum', 'ruby'].forEach(k => put(k, bool(o[k])));
+  ['tiles', 'extra', 'listenMode', 'auto', 'qhint', 'tcum', 'ruby', 'rr', 'sfx'].forEach(k => put(k, bool(o[k])));
   ['idx', 'widx'].forEach(k => { if(Number.isFinite(o[k])) s[k] = clampN(o[k], 999); });
   if(Number.isFinite(o.ttopic)) s.ttopic = Math.max(1, Math.min(5, Math.floor(o.ttopic)));
   if(o.act && typeof o.act.d === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(o.act.d)) s.act = { d: o.act.d, s: clampN(o.act.s, 86400) };
   if(typeof o.nick === 'string') s.nick = o.nick.replace(/[<>&"'`]/g, '').trim().slice(0, 20);
   if(typeof o.rate === 'boolean') s.rate = o.rate;
   if(o.wk && typeof o.wk.w === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.wk.w)) { s.wk = { w: o.wk.w, s: clampN(o.wk.s, 604800) }; if(Number.isFinite(o.wk.m) && o.wk.m > 0) s.wk.m = clampN(o.wk.m, WCAP); }   // m (site57) — слов помню на неделе
+  if(o.ach) s.ach = cleanMap(o.ach, /^[a-z0-9]{2,12}$/, v => Number.isFinite(v) ? clampN(v, 4e12) : null);   // награды: id → время получения
   if(o.tl) s.tl = cleanMap(o.tl, /^[1-5]$/, v => v && typeof v === 'object' ? { s: clampN(v.s, 4), d: clampN(v.d, 4e12), p: clampN(v.p, 100) } : null);
   if(Number.isFinite(o.xp)) s.xp = clampN(o.xp, 1e7);
   if(Number.isFinite(o.open)) s.open = Math.max(-1, Math.min(NL, Math.floor(o.open)));

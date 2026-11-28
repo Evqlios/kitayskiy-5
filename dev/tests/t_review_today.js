@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
     WORD_DECK.filter(isPlain).slice(0, 6).forEach(w => { st.prog[w.id] = { b: 1, d: now - 60000, n: 1, c: 1, lr: now - 3600000 }; });
     ['gr05', 'gr20', 'gr100'].forEach(id => { st.prog[id] = { b: 1, d: now - 60000, n: 1, c: 0, lr: now - 3600000 }; st.err = Object.assign(st.err || {}, { [id]: 1 }); });
     st.tab = 'path'; route();
-    const card = (document.querySelector('.due7') || {}).innerText || '';
+    const card = (document.querySelector('.due107') || {}).innerText || '';
     const dg = dueGram17().map(e => e.id);
     const tasks = reviewSession();
     return { card, dg, kinds: tasks.map(t => (t.gid || '').slice(0, 2)), n: tasks.length };

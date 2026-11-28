@@ -6,7 +6,7 @@ const allowErr15 = n => Math.max(1, Math.round(n * 0.2));   // 8 → 2, 10 → 2
 NODES.push(['test', '✅', 'Итоговый тест', 'слова, знаки, грамматика и фразы урока: почти без ошибок']);
 // Вопрос про знак (иероглиф урока): значение по знаку или знак по значению. Формат тот же, что у mcWord.
 function charTask15(c, pool, mode){
-  const fb = '<div class="ans">' + esc(c.hz) + '</div><div class="apy">' + esc(c.py) + (c.rr ? ' · читается: ' + esc(c.rr) : '') + '</div><div class="exp">' + esc(c.ru) + '</div>';
+  const fb = '<div class="ans">' + esc(c.hz) + '</div><div class="apy">' + esc(c.py) + rrInline(c.rr) + '</div><div class="exp">' + esc(c.ru) + '</div>';
   if(mode === 0){
     const os = shuffle([c].concat(distW(c, 3, pool, x => x.ru)));
     return { k: 'mc', gid: c.id, q: '<div class="lbl">Что значит знак?</div>' + hzBig(c) + '<div class="py" style="font-size:22px;min-height:0">' + esc(c.py) + '</div><button class="play sm" data-pl="' + c.id + '" aria-label="Звук">🔊</button>', cols: 1,

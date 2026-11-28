@@ -53,4 +53,3 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     return r;
   };
 }
-try{ route(); }catch(e){ console.error('route105', e); }   // первый показ был до подключения этого модуля: перерисовать

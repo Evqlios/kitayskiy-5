@@ -7,14 +7,14 @@ const { chromium } = require('playwright');
   await p.evaluate(() => { localStorage.setItem('hz5how', '1'); }); await p.reload(); await p.waitForTimeout(1000);
   await p.evaluate(() => document.getElementById('welcome')?.remove());
   // все 10 уроков раскрываются без ошибок; считаем узлы и этапы
-  out.lessons = await p.evaluate(() => { const r = []; for (let L = 1; L <= 10; L++) { st.tab = 'path'; st.open = L; route(); const sec = document.querySelector('.les.openl'); r.push({ L, stages: sec.querySelectorAll('.stg13').length, goDataGo: sec.querySelectorAll('.node[data-go]').length, acts: sec.querySelectorAll('[data-act13]').length, th: sec.querySelectorAll('[data-th13]').length, counters: [...sec.querySelectorAll('.stg13 h4 small')].map(x => x.textContent).join('|') }); } return r; });
+  out.lessons = await p.evaluate(() => { const r = []; for (let L = 1; L <= 10; L++) { st.tab = 'path'; st.open = L; route(); const sec = document.querySelector('.unit107.open'); r.push({ L, stages: sec.querySelectorAll('.st107').length, goDataGo: sec.querySelectorAll('.nb107[data-go]').length, acts: sec.querySelectorAll('[data-act13]').length, th: sec.querySelectorAll('[data-th13]').length, counters: '' }); } return r; });
   // плитка «Текст и фразы» в уроке 6
   await p.evaluate(() => { st.tab = 'path'; st.open = 6; route(); }); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('[data-act13="dlg:6"]').click()); await p.waitForTimeout(500);
   out.dialog = await p.evaluate(() => ({ ls: st.ls, h: document.querySelector('.box h3')?.textContent, lines: document.querySelectorAll('.t10line').length, first: document.querySelector('.t10line .ru')?.textContent }));
   await p.screenshot({ path: 'dlg.png' });
   await p.evaluate(() => document.querySelector('[data-d13="back"]').click()); await p.waitForTimeout(400);
-  out.back = await p.evaluate(() => [st.tab, st.open, !!document.querySelector('.les.openl .stg13')]);
+  out.back = await p.evaluate(() => [st.tab, st.open, !!document.querySelector('.unit107.open .st107')]);
   await p.evaluate(() => document.querySelector('[data-act13="voice:6"]').click()); await p.waitForTimeout(500);
   out.voice = await p.evaluate(() => [st.tab, st.ls, st.scope, document.querySelector('#scopeSel')?.value]);
   await p.evaluate(() => { st.tab = 'path'; st.open = 6; route(); }); await p.waitForTimeout(300);

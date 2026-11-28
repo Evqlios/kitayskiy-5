@@ -3,14 +3,14 @@
 function fixTab7(){
   if(['words', 'practice', 'topic'].includes(st.tab)){ st.ls = st.tab === 'words' ? (st.sw || 'learn') : st.tab === 'practice' ? (st.sp || 'quiz') : 'topic'; st.tab = 'study'; }
   if(!['path', 'study', 'stats'].includes(st.tab)) st.tab = 'path';
-  if(!['learn', 'write', 'wlist', 'quiz', 'build', 'voice', 'topic', 'sit', 'theory', 'dialog13', 'roles13', 'dict'].includes(st.ls)) st.ls = 'learn';
+  if(!['learn', 'write', 'wlist', 'quiz', 'build', 'voice', 'topic', 'sit', 'theory', 'dialog13', 'roles13', 'dict', 'hub'].includes(st.ls)) st.ls = 'hub';
 }
 fixTab7();
 // старое значение области («core» = все уроки) в списке нет — показываем «Все уроки», а не пустое поле
 setTimeout(() => { const sel = $('#scopeSel'); if(sel && !sel.value) sel.value = 'all'; }, 0);
 /* Навигация (запрос владельца 28.11): пять понятных разделов. «Словарь» и «Теория» — свои вкладки (это подразделы st.ls = 'dict' | 'theory' внутри st.tab = 'study'),
    «Практика» — прежние подразделы «Учить». Кнопки «Продолжить» в панели больше нет: она — большая кнопка вверху «Пути». */
-const TABS7 = [['path', 'route', 'Путь', 'path'], ['dict', 'book', 'Словарь', 'dict'], ['theory', 'bulb', 'Теория', 'theory'], ['practice', 'grid', 'Практика', 'practice'], ['stats', 'chart', 'Статистика', 'stats']];
+const TABS7 = [['path', 'route', 'Путь', 'path'], ['dict', 'book', 'Словарь', 'dict'], ['theory', 'bulb', 'Теория', 'theory'], ['practice', 'grid', 'Практика', 'practice'], ['stats', 'user', 'Профиль', 'stats']];
 const navKey = () => st.tab === 'path' ? 'path' : st.tab === 'stats' ? 'stats' : st.ls === 'dict' ? 'dict' : st.ls === 'theory' ? 'theory' : 'practice';
 const SUBS7 = [['learn', 'Карточки'], ['write', 'Письмо'], ['wlist', 'Списки'], ['quiz', 'Тест'], ['build', 'Фразы'], ['voice', 'Голос'], ['topic', 'Топики']];
 function renderNav23(){
@@ -19,9 +19,10 @@ function renderNav23(){
 }
 function renderSub(){
   const el = $('#sub');
-  if(st.tab !== 'study' || st.ls === 'dict' || st.ls === 'theory'){ el.style.display = 'none'; return; }   // у «Словаря» и «Теории» свои вкладки внизу
+  if(st.tab !== 'study' || st.ls === 'dict' || st.ls === 'theory' || st.ls === 'hub'){ el.style.display = 'none'; return; }   // у «Словаря», «Теории» и меню практики своих подвкладок нет
   el.style.display = 'block';
-  el.innerHTML = '<div class="seg" role="tablist">' + SUBS7.map(([k, n]) => '<button role="tab" data-sub="' + k + '" class="' + (st.ls === k ? 'on' : '') + '" aria-selected="' + (st.ls === k) + '">' + n + '</button>').join('') + '</div>';
+  const nm = (SUBS7.find(a => a[0] === st.ls) || [0, ({ dialog13: 'Фразы урока', roles13: 'Чтение по ролям' })[st.ls] || 'Практика'])[1];
+  el.innerHTML = '<div class="subbar107"><button type="button" class="hubbtn" data-sub="hub" aria-label="Назад в меню практики">‹</button><b>' + nm + '</b></div>';
 }
 function route9(){
   fixTab7(); stopAll(); chainTok++; SS = null; view.onclick = null;
@@ -33,10 +34,10 @@ function route9(){
   $('#deckSeg').style.display = showDeck ? '' : 'none';
   $('#deckSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === st.deck));
   updChip();
-  const fn = t === 'path' ? viewPath : inStudy ? ({ learn: viewLearn, write: viewWrite, wlist: viewWList, quiz: viewQuiz, build: viewBuild, voice: viewVoice, topic: viewTopic, sit: viewSit12, theory: viewTheory13, dict: viewDict, dialog13: viewDialog13, roles13: viewRoles13 })[sub] : viewStats;
+  const fn = t === 'path' ? viewPath : inStudy ? ({ learn: viewLearn, write: viewWrite, wlist: viewWList, quiz: viewQuiz, build: viewBuild, voice: viewVoice, topic: viewTopic, sit: viewSit12, theory: viewTheory13, dict: viewDict, hub: viewHub107, dialog13: viewDialog13, roles13: viewRoles13 })[sub] : viewStats;
   fn();
   if(t === 'stats'){
-    view.insertAdjacentHTML('afterbegin', '<h1 class="ptitle">Статистика</h1>');
+    view.insertAdjacentHTML('afterbegin', '<h1 class="ptitle">Профиль</h1>');
     const rb = $('#setRuby'), host = rb && rb.closest('.card');
     if(host){
       host.insertAdjacentHTML('beforeend', themeCard());
@@ -53,7 +54,7 @@ function navClick(e){
   const k = b.dataset.tab;
   if(k === 'path' || k === 'stats'){ st.tab = k; }
   else if(k === 'dict' || k === 'theory'){ st.tab = 'study'; st.ls = k; }
-  else { st.tab = 'study'; if(st.ls === 'dict' || st.ls === 'theory' || !st.ls) st.ls = (st.lsPrev && st.lsPrev !== 'dict' && st.lsPrev !== 'theory') ? st.lsPrev : 'learn'; }
+  else { st.tab = 'study'; st.ls = 'hub'; }   // «Практика» открывается меню занятий, а не последним подразделом
   save(); route();
 }
 function subClick(e){

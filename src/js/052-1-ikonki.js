@@ -32,7 +32,14 @@ const IC7 = {
   'cloud': '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 11a3.5 3.5 0 0 1-.5 7H7z"/>',
   'dot': '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
   'ring': '<circle cx="12" cy="12" r="5.5"/>',
-  'play': '<path d="M8 5l11 7-11 7z"/>'
+  'play': '<path d="M8 5l11 7-11 7z"/>',
+  'trophy': '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a2 2 0 0 0 2 4M16 6h3a2 2 0 0 1-2 4M12 13v4M8.5 20h7M10 17h4"/>',
+  'star': '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>',
+  'lock': '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  'target': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  'shield': '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  'user': '<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
+  'gear': '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'
 };
 const icon = n => '<svg class="ic ic-' + n + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -68,7 +75,7 @@ function stampify(n){
   if(!el) return;
   const on = el.querySelectorAll('span:not(.off)').length;
   const box = document.createElement('div');
-  box.innerHTML = '<div class="stamp s' + on + '" role="img" aria-label="Результат: ' + on + ' из 3">印</div><div class="pips">' + [1, 2, 3].map(i => icon(i <= on ? 'dot' : 'ring')).join('') + '</div>';
+  box.innerHTML = '<div class="stars107 s' + on + '" role="img" aria-label="Результат: ' + on + ' из 3">' + [1, 2, 3].map(i => '<i class="' + (i <= on ? 'on' : '') + '" style="animation-delay:' + (0.15 + i * 0.2) + 's">' + icon('star') + '</i>').join('') + '</div>';
   el.replaceWith(...box.childNodes);
 }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { stampify(n); iconize(n); }))).observe(document.body, { childList: true, subtree: true });

@@ -26,7 +26,7 @@ function distW10(it, n, pool, key){
   return out;
 }
 const hzBig = it => it.hz.length === 1 ? '<div class="plate"><span class="hz" style="font-size:96px;line-height:1">' + esc(it.hz) + '</span></div>' : '<div class="hz ' + hzClass(it) + '">' + esc(it.hz) + '</div>';
-const fbWord = it => '<div class="ans">' + esc(it.hz) + '</div><div class="apy">' + esc(pyOf(it)) + (it.rr ? ' · читается: ' + esc(it.rr) : '') + '</div><div class="exp">' + esc(it.ru) + '</div><div class="chips" style="justify-content:flex-start">' + chips(it) + '</div>';
+const fbWord = it => '<div class="ans">' + esc(it.hz) + '</div><div class="apy">' + esc(pyOf(it)) + rrInline(it.rr) + '</div><div class="exp">' + esc(it.ru) + '</div><div class="chips" style="justify-content:flex-start">' + chips(it) + '</div>';
 function mcWord(L, it, mode, pool){
   if(mode === 'listen'){
     const os = shuffle([it].concat(distW(it, 3, pool, x => x.hz)));

@@ -9,6 +9,7 @@ const FILE = process.argv[2] || require('./cur.js').URL;
   await p.goto(FILE); await p.evaluate(() => { localStorage.setItem('hz5how', '1'); localStorage.removeItem('hz5ask'); }); await p.reload(); await p.waitForTimeout(900);
   out.def = await p.evaluate(() => ({ gender: voiceNow65(), id: curVoice66() }));
   await p.evaluate(() => window.hzAuthReady(null)); await p.waitForTimeout(300);
+  await p.evaluate(() => document.getElementById('wnext').click()); await p.waitForTimeout(200);   // 28.11: приветствие из двух шагов, голос — на втором
   out.welcome = await p.evaluate(() => [...document.querySelectorAll('#wvoice button')].map(x => x.dataset.v + (x.classList.contains('on') ? '*' : '')));
   await p.evaluate(() => document.querySelector('#wvoice [data-v=f4]').click());
   out.afterF4 = await p.evaluate(() => ({ voice: st.voice, vf: st.vf, vm: st.vm, id: curVoice66() }));
