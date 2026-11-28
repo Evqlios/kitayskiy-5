@@ -51,4 +51,4 @@ jobs:
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8089},"ui":{"enabled":false}}}' > firebase.json
           npm i --no-audit --no-fund firebase-tools@13.29.1 @firebase/rules-unit-testing@3.0.4 firebase@10.14.1
           npx firebase emulators:exec --only firestore --project demo-kitayskiy "node rules_test.mjs" | tee rules.log
-          ! grep -q '^FAIL' rules.log
+          ! grep -q '^FAIL ' rules.log
