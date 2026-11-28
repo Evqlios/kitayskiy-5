@@ -1087,7 +1087,7 @@ let playSeq = 0, spOverride = null;
 /* Адрес звуковых пакетов. Пусто — пакеты лежат рядом со страницей (как раньше). Чтобы вынести аудио в отдельный репозиторий (GitHub Pages) —
    прописать его адрес с «/» на конце, например 'https://evqlios.github.io/kitayskiy-audio/'; в CSP (connect-src) этот хост уже разрешён,
    сервис-воркер берёт пакеты с него так же, как с этого сайта. Тесты подставляют адрес через window.__AUDIO_BASE. */
-const AUDIO_BASE = typeof window.__AUDIO_BASE === 'string' ? window.__AUDIO_BASE : '';
+const AUDIO_BASE = typeof window.__AUDIO_BASE === 'string' ? window.__AUDIO_BASE : (location.hostname === 'evqlios.github.io' ? 'https://evqlios.github.io/kitayskiy-audio/' : '');
 const packUrl = sp => AUDIO_BASE + 'pack2_' + sp + '.mp3';
 function loadBin(sp){
   if(!binP[sp]) binP[sp] = fetch(packUrl(sp)).then(r => { if(!r.ok) throw new Error('нет файла'); return r.arrayBuffer(); }).catch(e => { delete binP[sp]; throw e; });

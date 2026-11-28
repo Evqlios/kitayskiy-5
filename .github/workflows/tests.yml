@@ -10,6 +10,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Звуковые пакеты из репозитория аудио (для тестов озвучки)
+        uses: actions/checkout@v4
+        with: { repository: Evqlios/kitayskiy-audio, path: audio }
+      - name: Положить пакеты в корень
+        run: cp audio/pack2_*.mp3 .
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Playwright и Chromium (вне репозитория, чтобы не мусорить)

@@ -1,5 +1,6 @@
 // Голоса (site66): список из 5 голосов на экране входа и в настройках, сохранение выбора, ключи наборов, голоса в ролях по полу.
 // Запуск: node t_voice66.js [url]
+if (!require('fs').existsSync(require('path').resolve(__dirname, '..', '..', 'pack2_yn.mp3'))) { console.log('SKIP: нет pack2_*.mp3 в корне (пакеты лежат в репозитории Evqlios/kitayskiy-audio; скопируй их в корень, чтобы запустить этот тест)'); process.exit(0); }
 const { chromium } = require('playwright');
 const FILE = process.argv[2] || require('./cur.js').URL;
 (async () => {

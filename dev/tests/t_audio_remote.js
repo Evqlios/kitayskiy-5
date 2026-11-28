@@ -1,5 +1,6 @@
 // Звуковые пакеты с ДРУГОГО адреса (отдельный репозиторий аудио): страница на одном порту, пакеты на другом с CORS и Range.
 // Проверяет: клип по индексу берётся с чужого хоста (Range 206), то же через сервис-воркер после перезагрузки, пакет целиком кладётся в кэш по полному адресу.
+if (!require('fs').existsSync(require('path').resolve(__dirname, '..', '..', 'pack2_yn.mp3'))) { console.log('SKIP: нет pack2_*.mp3 в корне (пакеты лежат в репозитории Evqlios/kitayskiy-audio; скопируй их в корень, чтобы запустить этот тест)'); process.exit(0); }
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'); const ROOT = path.resolve(__dirname, '..', '..');
 const mk = (cors, log) => http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if(!fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
   const st = fs.statSync(f), m = /bytes=(\d+)-(\d+)/.exec(q.headers.range || ''), h = cors ? { 'Access-Control-Allow-Origin': '*' } : {}; if(log) log.push((m ? 'R ' : 'F ') + q.url);

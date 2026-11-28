@@ -1,4 +1,5 @@
 // Сборка 10: новые записи знаков доступны по индексу и отдаются сайтом (диапазон байт из пакета); 长/乐/兴 теперь играют сами по себе.
+if (!require('fs').existsSync(require('path').resolve(__dirname, '..', '..', 'pack2_yn.mp3'))) { console.log('SKIP: нет pack2_*.mp3 в корне (пакеты лежат в репозитории Evqlios/kitayskiy-audio; скопируй их в корень, чтобы запустить этот тест)'); process.exit(0); }
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if(!fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }

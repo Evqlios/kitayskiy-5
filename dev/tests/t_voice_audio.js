@@ -1,6 +1,7 @@
 // Настоящие записи (site65): по http запускается сервер из корня репозитория, страница играет слово/предложение/строку диалога
 // мужским и женским голосом на трёх скоростях; проверяем, что берётся запись (blob в аудио-элементе), а не голос системы, и что длительность
 // растёт с замедлением. Запуск: node t_voice_audio.js  (порт 8765)
+if (!require('fs').existsSync(require('path').resolve(__dirname, '..', '..', 'pack2_yn.mp3'))) { console.log('SKIP: нет pack2_*.mp3 в корне (пакеты лежат в репозитории Evqlios/kitayskiy-audio; скопируй их в корень, чтобы запустить этот тест)'); process.exit(0); }
 const { chromium } = require('playwright'); const { spawn } = require('child_process');
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', '8765', '--directory', require('path').resolve(__dirname, '..', '..')], { stdio: 'ignore' });
