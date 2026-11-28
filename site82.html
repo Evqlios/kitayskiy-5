@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23b4483c%22/%3E%3Cpath%20d%3D%22M16.0%2038.4C15.6%2038.4%2014.2%2038.4%2014.2%2038.4V39.1C15.1%2039.2%2015.7%2039.4%2016.2%2039.8C17.2%2040.4%2017.4%2044.1%2016.6%2048.3C16.9%2049.8%2017.9%2050.3%2018.8%2050.3C20.7%2050.3%2022.0%2049.0%2022.1%2047.0C22.2%2043.5%2020.6%2042.1%2020.6%2039.9C20.5%2038.9%2020.8%2037.5%2021.1%2036.1C21.6%2033.9%2024.4%2024.8%2026.0%2020.0L25.3%2019.8C18.0%2036.0%2018.0%2036.0%2017.2%2037.5C16.8%2038.3%2016.6%2038.4%2016.0%2038.4ZM13.3%2022.6%2013.0%2022.9C14.5%2024.3%2016.1%2026.7%2016.6%2028.8C20.8%2031.4%2024.1%2023.4%2013.3%2022.6ZM16.6%2013.7%2016.3%2013.9C17.8%2015.5%2019.5%2017.9%2020.0%2020.2C24.3%2022.9%2027.8%2014.7%2016.6%2013.7ZM35.0%2038.7C31.9%2043.1%2027.9%2046.9%2022.9%2049.8L23.3%2050.2C29.0%2048.0%2033.4%2045.1%2036.9%2041.7C39.4%2045.1%2042.2%2047.8%2045.7%2050.1C46.8%2048.0%2048.6%2046.8%2050.8%2046.8L51.0%2046.3C46.9%2044.4%2043.0%2041.8%2039.7%2038.5C44.0%2033.0%2046.4%2026.4%2047.9%2019.6C49.0%2019.5%2049.4%2019.4%2049.7%2018.9L45.4%2014.9L42.9%2017.5H25.3L25.6%2018.6H28.9C30.0%2026.9%2032.0%2033.5%2035.0%2038.7ZM37.1%2035.5C33.6%2031.0%2031.0%2025.5%2029.7%2018.6H43.2C42.1%2024.6%2040.1%2030.4%2037.1%2035.5Z%22%20fill%3D%22%23fbf1e4%22/%3E%3C/svg%3E">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://apis.google.com; style-src 'unsafe-inline'; img-src data: blob: 'self'; manifest-src 'self'; media-src blob: data: 'self'; connect-src 'self' blob: https://*.googleapis.com https://kitayskiy-5.firebaseapp.com; frame-src https://kitayskiy-5.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://apis.google.com; style-src 'unsafe-inline'; img-src data: blob: 'self'; manifest-src 'self'; media-src blob: data: 'self'; connect-src 'self' blob: https://evqlios.github.io https://*.googleapis.com https://kitayskiy-5.firebaseapp.com; frame-src https://kitayskiy-5.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Китайский 5 класс · учебник и СГУ</title>
 <style>
@@ -1084,8 +1084,13 @@ Object.values(VK66).forEach(c => ['n', 'm', 's'].forEach(x => { if(!AIDX[c + x])
 let VO13 = null, VNOW65 = 'm';   // VO13 — голос только для этой реплики (роль), VNOW65 — голос последнего запроса (нужен голосу системы)
 const binP = {}, blobU = {};
 let playSeq = 0, spOverride = null;
+/* Адрес звуковых пакетов. Пусто — пакеты лежат рядом со страницей (как раньше). Чтобы вынести аудио в отдельный репозиторий (GitHub Pages) —
+   прописать его адрес с «/» на конце, например 'https://evqlios.github.io/kitayskiy-audio/'; в CSP (connect-src) этот хост уже разрешён,
+   сервис-воркер берёт пакеты с него так же, как с этого сайта. Тесты подставляют адрес через window.__AUDIO_BASE. */
+const AUDIO_BASE = typeof window.__AUDIO_BASE === 'string' ? window.__AUDIO_BASE : '';
+const packUrl = sp => AUDIO_BASE + 'pack2_' + sp + '.mp3';
 function loadBin(sp){
-  if(!binP[sp]) binP[sp] = fetch('pack2_' + sp + '.mp3').then(r => { if(!r.ok) throw new Error('нет файла'); return r.arrayBuffer(); }).catch(e => { delete binP[sp]; throw e; });
+  if(!binP[sp]) binP[sp] = fetch(packUrl(sp)).then(r => { if(!r.ok) throw new Error('нет файла'); return r.arrayBuffer(); }).catch(e => { delete binP[sp]; throw e; });
   return binP[sp];
 }
 const curSpeed = () => st.speed || 'm';
@@ -1692,16 +1697,16 @@ function viewStats0(){
   }
   // site53: скачать три набора звука целиком (обычный запрос без Range — воркер кладёт файл в кэш); состояние берём из кэша
   const dlst = () => { const e = $('#dlst'); if(!e) return null; return e; };
-  if(window.caches){ Promise.all(dlKeys65().map(sp => caches.match('pack2_' + sp + '.mp3'))).then(r => { const k = r.filter(Boolean).length, e = dlst(); if(e) e.textContent = k === r.length ? 'Скачано: все ' + r.length + ' наборов голоса, звук работает без сети.' : (k ? 'Скачано наборов: ' + k + ' из ' + r.length + '.' : 'Пока не скачано.'); }).catch(() => {}); }
+  if(window.caches){ Promise.all(dlKeys65().map(sp => caches.match(packUrl(sp)))).then(r => { const k = r.filter(Boolean).length, e = dlst(); if(e) e.textContent = k === r.length ? 'Скачано: все ' + r.length + ' наборов голоса, звук работает без сети.' : (k ? 'Скачано наборов: ' + k + ' из ' + r.length + '.' : 'Пока не скачано.'); }).catch(() => {}); }
   $('#dlpk').onclick = async () => {
     const e = dlst(), b = $('#dlpk'), ks = dlKeys65(); b.disabled = true; let ok = 0;
     for(const sp of ks){
       e.textContent = 'Скачиваю набор ' + (ok + 1) + ' из ' + ks.length + '…';
-      try{ const r = await fetch('pack2_' + sp + '.mp3'); if(!r.ok) throw 0; await r.arrayBuffer(); ok++; }catch(x){ break; }
+      try{ const r = await fetch(packUrl(sp)); if(!r.ok) throw 0; await r.arrayBuffer(); ok++; }catch(x){ break; }
     }
     b.disabled = false;
     // «Готово» только если все файлы реально лежат в кэше (воркер мог не взять страницу, места могло не хватить)
-    if(ok === ks.length){ try{ const r = await Promise.all(ks.map(sp => caches.match('pack2_' + sp + '.mp3'))); ok = r.filter(Boolean).length; }catch(x){ ok = 0; } }
+    if(ok === ks.length){ try{ const r = await Promise.all(ks.map(sp => caches.match(packUrl(sp)))); ok = r.filter(Boolean).length; }catch(x){ ok = 0; } }
     e.textContent = ok === ks.length ? 'Готово: все ' + ks.length + ' наборов голоса скачаны, звук работает без сети.' : 'Не получилось сохранить (сохранено ' + ok + ' из ' + ks.length + '). Проверь интернет и место на телефоне, нажми снова.';
   };
 }
@@ -3048,7 +3053,7 @@ function blobUrl(sp, id){
   const k = sp + id; if(blobU[k]) return Promise.resolve(blobU[k]);
   const e = AIDX[sp] && AIDX[sp][id]; if(!e) return Promise.reject(new Error('нет записи'));
   if(binP[sp] || rangeOff[sp]) return loadBin(sp).then(buf => blobU[k] = mkBlob(buf.slice(e[0], e[0] + e[1])));
-  return fetch('pack2_' + sp + '.mp3', { headers: { Range: 'bytes=' + e[0] + '-' + (e[0] + e[1] - 1) } }).then(r => {
+  return fetch(packUrl(sp), { headers: { Range: 'bytes=' + e[0] + '-' + (e[0] + e[1] - 1) } }).then(r => {
     if(r.status === 206) return r.arrayBuffer().then(b => blobU[k] = mkBlob(b));
     if(!r.ok) throw new Error('нет файла');
     rangeOff[sp] = true;                                              // сервер не умеет Range: держим целый файл
@@ -5530,8 +5535,8 @@ function route25(){
    какую именно версию открыл ученик или Илья на телефоне (кэш браузера может держать старую).
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
-const VERSION25 = 'site81';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site80.html)
-const BUILD25 = '28.11.2026 · сборка 13';
+const VERSION25 = 'site82';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site81.html)
+const BUILD25 = '28.11.2026 · сборка 14';
 function route29(){
   const r = route25.apply(this, arguments);
   try{

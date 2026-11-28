@@ -1087,7 +1087,7 @@ let playSeq = 0, spOverride = null;
 /* Адрес звуковых пакетов. Пусто — пакеты лежат рядом со страницей (как раньше). Чтобы вынести аудио в отдельный репозиторий (GitHub Pages) —
    прописать его адрес с «/» на конце, например 'https://evqlios.github.io/kitayskiy-audio/'; в CSP (connect-src) этот хост уже разрешён,
    сервис-воркер берёт пакеты с него так же, как с этого сайта. Тесты подставляют адрес через window.__AUDIO_BASE. */
-const AUDIO_BASE = typeof window.__AUDIO_BASE === 'string' ? window.__AUDIO_BASE : '';
+const AUDIO_BASE = typeof window.__AUDIO_BASE === 'string' ? window.__AUDIO_BASE : (location.hostname === 'evqlios.github.io' ? 'https://evqlios.github.io/kitayskiy-audio/' : '');   // на боевом сайте — отдельный репозиторий аудио; локально, в тестах и в откатных копиях — рядом со страницей
 const packUrl = sp => AUDIO_BASE + 'pack2_' + sp + '.mp3';
 function loadBin(sp){
   if(!binP[sp]) binP[sp] = fetch(packUrl(sp)).then(r => { if(!r.ok) throw new Error('нет файла'); return r.arrayBuffer(); }).catch(e => { delete binP[sp]; throw e; });
@@ -5535,8 +5535,8 @@ function route25(){
    какую именно версию открыл ученик или Илья на телефоне (кэш браузера может держать старую).
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
-const VERSION25 = 'Beta';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site81.html)
-const BUILD25 = '28.11.2026 · сборка 14';
+const VERSION25 = 'Beta';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site82.html)
+const BUILD25 = '28.11.2026 · сборка 15';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
