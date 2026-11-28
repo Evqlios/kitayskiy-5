@@ -52,3 +52,13 @@ function achHTML107(){
 }
 setInterval(() => { if(!document.hidden && !SS) checkAch107(); }, 4000);
 setTimeout(checkAch107, 1500);
+// приветствие вернувшегося: серия идёт, а норма на сегодня ещё не выполнена — один раз в день напоминаем
+setTimeout(() => {
+  try{
+    if(SS || document.getElementById('welcome')) return;
+    const d = today(), seen = (() => { try{ return localStorage.getItem('hz5hello'); }catch(e){ return d; } })();
+    if(seen === d) return;
+    const k = streakNow(), t = todayParts();
+    if(k > 0 && !t.done){ try{ localStorage.setItem('hz5hello', d); }catch(e){} toast('Серия: ' + days7(k) + '. Сегодня ещё ' + Math.max(1, 6 - Math.floor(actSec() / 60)) + ' мин — и она продолжится.'); }
+  }catch(e){}
+}, 2500);

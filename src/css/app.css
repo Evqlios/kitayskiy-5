@@ -197,3 +197,15 @@ body.pyoff:not(.pyneed) .show107 .py,body.pyoff:not(.pyneed) .show107 .rr{displa
 @keyframes pulse107b{0%,100%{opacity:1}50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.tw107.cur span{animation:none}}
 .how111{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.how111 li{margin:6px 0}
+.fb{position:relative}
+.xpf107{position:absolute;right:14px;top:10px;padding:3px 10px;border-radius:99px;background:var(--gold);color:#3d2300;font-weight:800;font-size:14px;animation:xpf107 1.2s ease-out forwards;pointer-events:none}
+@keyframes xpf107{0%{transform:translateY(8px) scale(.6);opacity:0}25%{transform:translateY(0) scale(1.1);opacity:1}100%{transform:translateY(-18px) scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.xpf107{animation:none;opacity:1}}
+.fsrs-row{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:4;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:10px 0 8px;margin-top:8px}
+.gridd107{margin-top:14px}
+
+/* ===== панда-помощник ===== */
+.greet107{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.panda107{flex:none;width:58px;height:58px}
+.bub107{position:relative;flex:1;padding:10px 14px;border-radius:16px;background:var(--bg2);font-size:14px;font-weight:600;line-height:1.35}
+.bub107::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;background:var(--bg2);transform:translateY(-50%) rotate(45deg);border-radius:3px}

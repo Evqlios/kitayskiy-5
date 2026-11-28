@@ -41,6 +41,7 @@ const OKW107 = ['Верно!', 'Отлично!', 'Точно!', 'Так дер�
         fb.appendChild(d);
       }
       sfx107(ok ? 'ok' : 'no');
+      if(ok && SS && SS.lastFirst107) fb.insertAdjacentHTML('afterbegin', '<span class="xpf107" aria-hidden="true">+2</span>');   // очки за верный с первого раза ответ
       if(!ok){ try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} }
     }catch(e){ console.error('fb107', e); }
     return r;

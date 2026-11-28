@@ -41,20 +41,32 @@ function unit107(L, cur, nx){
       if(i === 0) acts.push(['write', 'pen', 'Пиши знаки']);
       if(i === 2){ if(typeof dlgOf13 === 'function' && dlgOf13(L)) acts.push(['roles', 'user', 'Читать по ролям']); if(lessonSents(L).length) acts.push(['dlg', 'doc', 'Фразы урока']); acts.push(['voice', 'mic', 'Скажи вслух']); }
       const ths = th.filter(a => (THSTAGE13[a.id] ?? 2) === i);
-      if(!ns.length && !acts.length && !ths.length) return;
+      if(!ns.length && !acts.length && !ths.length && i !== 0) return;
       h += '<section class="st107"><h4><span class="sn107">' + (i + 1) + '</span>' + esc(nm) + '</h4><p class="sd107">' + esc(ds) + '</p>' +
         '<div class="nrow107">' + ns.map(k => nodeBtn107(L, k, nx)).join('') + '</div>' +
-        ((acts.length || ths.length) ? '<div class="chips107">' + acts.map(([k, ic, t]) => '<button class="chip107" type="button" data-act13="' + k + ':' + L + '">' + icon(ic) + esc(t) + '</button>').join('') + ths.map(a => '<button class="chip107 th" type="button" data-th13="' + a.id + '">' + icon('bulb') + 'Правило: ' + esc(a.t) + '</button>').join('') + '</div>' : '') + '</section>';
+        ((acts.length || ths.length || i === 0) ? '<div class="chips107">' + (i === 0 ? '<button class="chip107" type="button" data-dictl="' + L + '">' + icon('book') + 'Слова урока</button>' : '') + acts.map(([k, ic, t]) => '<button class="chip107" type="button" data-act13="' + k + ':' + L + '">' + icon(ic) + esc(t) + '</button>').join('') + ths.map(a => '<button class="chip107 th" type="button" data-th13="' + a.id + '">' + icon('bulb') + 'Правило: ' + esc(a.t) + '</button>').join('') + '</div>' : '') + '</section>';
     });
     h += '</div>';
   }
   return h + '</article>';
 }
+const PANDA107 = '<svg class="panda107" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="#26231f"/><circle cx="50" cy="14" r="9" fill="#26231f"/><circle cx="32" cy="36" r="24" fill="#fff" stroke="#26231f" stroke-width="2"/><ellipse cx="22" cy="33" rx="6.5" ry="8.5" fill="#26231f" transform="rotate(20 22 33)"/><ellipse cx="42" cy="33" rx="6.5" ry="8.5" fill="#26231f" transform="rotate(-20 42 33)"/><circle cx="23" cy="32" r="2.4" fill="#fff"/><circle cx="41" cy="32" r="2.4" fill="#fff"/><ellipse cx="32" cy="43" rx="4" ry="3" fill="#26231f"/><path d="M27 48q5 4 10 0" stroke="#26231f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+// реплика панды: зависит от состояния (нет прогресса / серия под угрозой / норма выполнена / обычный день)
+function pandaMsg107(){
+  const k = streakNow(), t = todayParts(), done = doneSec107(), h = new Date().getHours();
+  if(!done && !(st.xp > 0)) return 'Привет! Меня зовут Сяо Мао. Начнём с первого урока?';
+  if(t.done) return 'Норма на сегодня выполнена! Можно ещё немного, а можно отдыхать.';
+  if(k >= 2) return 'Серия ' + k + ' ' + plural7(k, 'день', 'дня', 'дней') + '! Не дай ей прерваться: ещё ' + Math.max(1, 6 - Math.floor(actSec() / 60)) + ' мин сегодня.';
+  if(h < 6) return 'Ночью тоже учишься? Уважаю! Только не забудь поспать.';
+  if(h < 12) return 'Доброе утро! 早上好！ Разомнёмся?';
+  if(h < 18) return 'Добрый день! Давай повторим слова и пойдём дальше.';
+  return 'Добрый вечер! 晚上好！ Несколько минут перед сном?';
+}
 function viewPathMap(){
   const cur = st.open || firstOpen(), nx = nextNode(), t = todayParts(), lv = level107(st.xp || 0), k = streakNow(), due = dueCount(), dg = dueGram17().length, ne = errCount56();
   let tot = 0, got = 0; for(let L = 1; L <= NL; L++) NODES.forEach(([n]) => { if(!nodeAv7(L, n)) return; tot++; got += nodeFrac17(L, n); });
   const next = nx ? { go: nx.L + ':' + nx.n, t: 'Продолжить', s: 'Урок ' + nx.L + ' · ' + nx.nm } : { go: 'rev', t: 'Повторить', s: 'Курс пройден: закрепляем слова' };
-  let h = '<section class="hero107"><div class="hrow107">' +
+  let h = '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div><div class="hrow107">' +
     '<div class="hst107 fire' + (k ? ' on' : '') + '">' + icon('flame') + '<b>' + k + '</b><small>' + plural7(k, 'день', 'дня', 'дней') + ' подряд</small></div>' +
     '<div class="hgoal107"><div class="hg107">' + ring107(t.pc, t.label) + '</div><small>цель на сегодня</small></div>' +
     '<div class="hst107 xp">' + icon('star') + '<b>' + (st.xp || 0) + '</b><small>очков</small></div></div>' +
@@ -77,6 +89,11 @@ function viewPathMap(){
     const l = e.target.closest('[data-les]'); if(l){ const L = +l.dataset.les; st.open = (L === cur) ? -1 : L; save(); viewPathMap(); const u = view.querySelector('.unit107[data-L="' + L + '"]'); if(u && st.open === L) u.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   };
 }
+// «Слова урока» → словарь, отфильтрованный по уроку
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dictl]'); if(!b) return;
+  DS105.L = String(b.dataset.dictl); DS105.q = ''; DS105.kind = 'word'; st.tab = 'study'; st.ls = 'dict'; save(); route();
+});
 viewPath = viewPathMap;
 function paintHero107(){
   const el = view.querySelector('.hero107'); if(!el) return;

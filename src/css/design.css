@@ -93,3 +93,15 @@ nav .tab .ic{width:26px;height:26px}
 .sw label{border-color:var(--line)}
 #stask .opts .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:84px}
 #stask .opts .opt.sm{align-items:flex-start;text-align:left;min-height:64px}
+
+/* всплывающие сообщения — сверху, чтобы не закрывать кнопку «Дальше» и нижнюю панель */
+.toast{top:calc(env(safe-area-inset-top,0px) + 68px);bottom:auto!important;border-radius:16px;font-weight:600;text-align:center}
+@media(min-width:900px){.toast{left:50%!important;right:auto!important;transform:translateX(-50%);top:24px}}
+
+/* очень узкие экраны (≤360 px): шапка раздела и башни не вылезают за край */
+@media(max-width:360px){
+  .sess .sh select{display:none}
+  .sess .sh .pybtn .pyst{display:none}
+  .wr107{grid-template-columns:repeat(5,1fr)}
+  .tw107{height:50px}
+}
