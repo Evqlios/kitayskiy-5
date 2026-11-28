@@ -24,7 +24,7 @@ function howHTML29(){
   return '<section class="card how29" id="how29"><div class="lbl">Как тут учиться</div>' +
     '<ul>' + HOW29.map(([n, t]) => '<li><b>' + n + '</b> — ' + t + '</li>').join('') + '</ul>' +
     '<p class="small"><b>Что учим.</b> Поле сверху выбирает урок или группу уроков; оно действует на «Карточки», «Письмо», «Тест», «Фразы» и «Голос». «Знаки / Слова» переключает набор в «Карточках» и «Тесте».</p>' +
-    '<p class="small">Порядок по урокам — на вкладке «Путь», кнопка «Занятие» сама предложит, что делать дальше.</p>' +
+    '<p class="small">Порядок по урокам — на вкладке «Путь», большая кнопка «Продолжить» сама предложит, что делать дальше.</p>' +
     '<div class="row"><button class="b pri" id="how29ok">Понятно</button></div></section>';
 }
 function scopeName29(){
@@ -53,7 +53,7 @@ function route(){
       $('#deckSeg').style.display = (st.ls === 'learn' || st.ls === 'quiz') ? '' : 'none';
       if(ln) ln.innerHTML = filterLine29();
     }else if(ln) ln.innerHTML = '';
-    if(inStudy){
+    if(inStudy && st.ls !== 'dict' && st.ls !== 'theory'){   // у «Словаря» и «Теории» свои вкладки, вводный экран «Как тут учиться» им не нужен
       const sub = $('#sub');
       if(sub && !sub.querySelector('#how29btn')) sub.insertAdjacentHTML('beforeend', '<div class="small" style="margin-top:6px"><span id="how29btn" role="button" tabindex="0" aria-label="Как тут учиться" style="text-decoration:underline;cursor:pointer;padding:8px 0;display:inline-block">? Как тут учиться</span></div>');
       const openHow = () => {

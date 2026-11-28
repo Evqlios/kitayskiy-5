@@ -117,4 +117,8 @@ js/098-part.js
 js/099-part.js
 js/100-part.js
 js/101-part.js
+js/102-pinyin-mode.js
+js/103-hanzi-vmesto-pinyina.js
+js/104-novye-slova-pered-zadaniyami.js
+js/105-slovar-i-prodolzhit.js
 html/99-tail.html

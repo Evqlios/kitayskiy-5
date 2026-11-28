@@ -30,7 +30,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   console.log(JSON.stringify(r, null, 1));
   // скриншоты двух новых статей
   for (const id of ['tamen3', 'punct']) {
-    await p.evaluate(id => { document.querySelector('#sub [data-sub="theory"]').click(); }, id).catch(() => {});
+    await p.evaluate(id => { document.querySelector('#nav [data-tab="theory"]').click(); }, id).catch(() => {});
     await p.evaluate(id => { TH13ST.open = id; viewTheory13(); }, id); await p.waitForTimeout(400);
     await p.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/th_' + id + '.png' : '/dev/null', fullPage: true }).catch(() => {});
   }

@@ -339,7 +339,7 @@ main{padding:16px 16px 120px}
 #view>*:nth-child(2){animation-delay:.04s}#view>*:nth-child(3){animation-delay:.08s}#view>*:nth-child(4){animation-delay:.12s}
 
 /* ---- нижняя панель: 3 раздела и кнопка «Занятие» по центру ---- */
-nav{height:calc(72px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;align-items:center;gap:0}
+nav{height:calc(72px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:0}
 nav .tab,nav .fab{flex:none;border:0;background:none;color:var(--mut);font:600 12px/16px var(--f-ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:64px;border-radius:var(--r-ctl);position:relative;transition:color .15s,background-color .15s}
 nav .tab .ic{width:24px;height:24px}
 nav .tab:hover{background:var(--bg2)}
@@ -890,3 +890,51 @@ header .top select#rateSel{max-width:132px;padding:0 30px 0 12px;background-posi
   #stask .opts .opt.sm{align-items:flex-start;text-align:left}
   #stask .opts .opt.hz{font-size:34px}
 }
+
+/* единый переключатель пиньиня (аудит UX, запрос владельца 28.11) */
+.pybtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--edge,var(--line));border-radius:999px;background:var(--card);color:var(--ink);font:600 13px/1 system-ui,sans-serif;cursor:pointer}
+.pybtn b{font-family:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1;color:var(--acc)}
+.pybtn .pyst{font-style:normal;font-size:12px;padding:2px 6px;border-radius:8px;background:var(--acc2-soft);color:var(--acc2)}
+.pybtn[aria-pressed="false"] .pyst{background:var(--chip);color:var(--mut)}
+.pybtn[aria-pressed="false"] b{color:var(--mut)}
+@media(max-width:520px){.pybtn .pyl{display:none}.pybtn{padding:0 10px}}
+.sess .sh .pybtn{margin-left:auto}
+body.pyoff:not(.pyneed) ruby rt,body.pyoff:not(.pyneed) .py,body.pyoff:not(.pyneed) .opt .p,body.pyoff:not(.pyneed) .opt .op,body.pyoff:not(.pyneed) .tok .p,body.pyoff:not(.pyneed) .tile .p,body.pyoff:not(.pyneed) .rr,body.pyoff:not(.pyneed) .apy,body.pyoff:not(.pyneed) .cp{display:none!important}
+body.pyoff:not(.pyneed) .fb ruby rt{display:revert!important}
+body.pyoff:not(.pyneed) .fb .py,body.pyoff:not(.pyneed) .fb .apy,body.pyoff:not(.pyneed) .fb .rr,body.pyoff:not(.pyneed) .nw21 .py,body.pyoff:not(.pyneed) .nw21 i{display:revert!important}
+
+.nwpre .nwrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;text-align:left}
+.nwpre .nwrow>button{flex:0 0 44px;width:44px!important;height:44px!important}
+.nwpre .nwrow>div{flex:1;min-width:0;text-align:left}
+.nwpre .nwrow+.nwrow{border-top:1px dashed var(--line)}
+.nwpre .nwrow .hzs{font-size:26px}
+.nwpre .nwrow .py{color:var(--acc);font-style:normal;font-weight:600}
+
+/* словарь и навигация (запрос владельца 28.11) */
+.dsearch input{width:100%;font-size:17px;padding:12px 14px;border:1px solid var(--edge,var(--line));border-radius:14px;background:var(--card);color:var(--ink)}
+.dfilter{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.dfilter select{font-size:15px;padding:9px 10px;border:1px solid var(--edge,var(--line));border-radius:12px;background:var(--card);color:var(--ink)}
+.dh{margin:18px 0 4px;font-size:15px;color:var(--mut)}
+.dr{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.dr>button{flex:0 0 44px;width:44px!important;height:44px!important}
+.dr .dm{flex:1;min-width:0;text-align:left}
+.dr .hzs{font-size:24px}
+.dr .py{color:var(--acc);font-style:normal;font-weight:600;font-size:14px}
+.dr .ru{font-size:14px;color:var(--ink)}
+.dr .dl{flex:none;font-size:12px;color:var(--mut)}
+#nav .tab .nt{font-size:11px}
+.bigcont{display:block;width:100%;margin-top:12px;min-height:56px;font-size:17px}
+
+@media(max-width:520px){
+  #rl22{display:none}
+  header .top{gap:8px}
+  header .top #rateSel{display:none}   /* скорость звука есть в шапке раздела */
+  header .top #acct{padding:7px 10px}
+}
+.bigcont{margin:12px 0 4px}
+
+@media(max-width:520px){
+  .sess .sh{gap:8px}
+  .sess .sh select{max-width:96px;font-size:13px;padding-left:8px;padding-right:22px}
+}
+

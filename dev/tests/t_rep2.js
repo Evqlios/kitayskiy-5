@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
   }
   // жалоба с задания СГУ (до ответа)
   await p.evaluate(() => { stopAll(); st.tab = 'path'; route(); startSession(12, 'sgu', true); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { const n = document.getElementById('snx'); if(n && SS.q[0] && SS.q[0].nwlist) n.click(); }); await p.waitForTimeout(300);   // список новых слов перед заданиями (28.11) пропускаем
   await p.evaluate(() => document.querySelector('.top13').click()); await p.waitForTimeout(200);
   await p.evaluate(() => { document.querySelector('.rep13top .rt13 button[data-k="ot"]').click(); document.querySelector('.rep13top [data-rp="send"]').click(); }); await p.waitForTimeout(400);
   out.sent = await p.evaluate(() => ({ sent: window.__sent, msg: document.querySelector('.rep13top .rd13')?.textContent }));
