@@ -7,6 +7,7 @@ const CACHE = 'hz5-beta';
 const SCOPE = self.registration.scope;                // адрес папки сайта, с «/» на конце
 const PAGE = new URL('beta.html', SCOPE).href;       // страница этой версии
 const ROOTS = [SCOPE, SCOPE + 'index.html'];          // то, на что ведёт иконка (start_url "./")
+const PACKRE = /\/pack2_(?:[nms]|[fxyjbe][nms])\.mp3$/;   // имя звукового пакета (может лежать и на другом хосте)
 const STATIC = /\/(pack2_(?:[nms]|[fxyjbe][nms])\.mp3|icon-\d+\.png|manifest\.webmanifest)$/;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.add(new Request(PAGE, { cache: 'reload' }))).then(() => self.skipWaiting()));
@@ -21,7 +22,7 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if(r.method !== 'GET') return;
   const u = new URL(r.url);
-  if(u.origin !== location.origin) return;            // Firebase, Google и т.п. — напрямую
+  if(u.origin !== location.origin && !PACKRE.test(u.pathname)) return;   // Firebase, Google и т.п. — напрямую; звуковые пакеты с отдельного адреса (репозиторий аудио) — как свои
   const here = u.href.split('#')[0].split('?')[0];
   if(r.mode === 'navigate' && (here === PAGE || ROOTS.includes(here))){
     // сеть первой, но не дольше 5 с и только если ответ исправный; иначе копия страницы ЭТОЙ версии из кэша
