@@ -1,0 +1,1 @@
+try{var t=JSON.parse(localStorage.getItem("hz5v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}

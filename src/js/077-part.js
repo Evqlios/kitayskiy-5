@@ -1,0 +1,86 @@
+/* ---------------------------------------------------------------------
+   2. Пропуски в топиках: больше вариантов, «ловушки» вместо очевидных ответов
+   Раньше в банке было нужных слов + одно случайное из топика — выбирали «самое понятное».
+   Теперь к каждому пропуску добавляем 4 ловушки, подобранные так:
+   • выглядят похоже: общий знак (他/她/们/你们), общий компонент знака (妈/吗/玛 — 马; 好/她 — 女) по данным разбора знаков;
+   • звучат похоже: тот же слог без учёта тона;
+   • той же сложности: слова из уроков не дальше самого трудного слова фразы (ученик их уже знает);
+   • той же длины (1 знак ↔ 1 знак) и того же вида (имя ↔ имя).
+   Не берём: слова из самой фразы, слова с тем же переводом, и «близнецов» 他/她/它 — по русскому тексту
+   их не отличить, это нечестная ловушка.
+   --------------------------------------------------------------------- */
+const TWIN11 = new Set(['他', '她', '它']);
+const twinKey11 = hz => [...hz].map(c => TWIN11.has(c) ? '他' : c).join('');
+const hasTwin11 = hz => [...hz].some(c => TWIN11.has(c));
+const baseSyl11 = w => { try{ return sylListOf(w).map(x => parseSyl(x).b).join(''); }catch(e){ return ''; } };
+// компоненты знака: из разбора (rad, parts) + сам знак как компонент других знаков
+const comps11 = ch => { const a = (ANA && ANA.c && ANA.c[ch]) || {}; const s = new Set(a.parts || []); if(a.rad) s.add(a.rad); return s; };
+function shape11(x, y){
+  // x, y — слова (строки иероглифов); берём лучшую пару знаков
+  let best = 0;
+  for(const a of x) for(const b of y){
+    let s = 0;
+    if(a === b) s = 3;                                                   // один и тот же знак внутри разных слов
+    else {
+      const A = comps11(a), B = comps11(b);
+      if(B.has(a) || A.has(b)) s = 2.4;                                  // 也 внутри 他/她, 马 внутри 吗/妈, 门 внутри 们
+      else {
+        const pa = (ANA.c[a] || {}).ph, pb = (ANA.c[b] || {}).ph;
+        if(pa && pa === pb) s = 2.2;                                       // один и тот же «звуковой» компонент: 吗/妈/玛 — 马
+        else { let share = 0; A.forEach(c => { if(B.has(c)) share++; }); if(share) s = 1.2 + Math.min(1, share * 0.4); }
+      }
+    }
+    if(s > best) best = s;
+  }
+  return best;
+}
+function distract11(target, phraseTokens, pool, n, already){
+  const tw = wByHz[target]; if(!tw) return [];
+  const used = new Set(phraseTokens), tb = baseSyl11(tw), tk = twinKey11(target);
+  const sc = pool.filter(x => !used.has(x.hz) && twinKey11(x.hz) !== tk && !(hasTwin11(target) && hasTwin11(x.hz)) && x.ru !== tw.ru && (tw.kind === 'name') === (x.kind === 'name'))
+    .map(x => {
+      let s = shape11(target, x.hz) * 3;                                // внешнее сходство важнее всего
+      if(tb && baseSyl11(x) === tb) s += 2.5;                           // тот же слог (тон другой)
+      s += x.hz.length === target.length ? 1.5 : -1;                    // та же длина
+      const dl = Math.abs((x.L || 0) - (tw.L || 0)); s += dl === 0 ? 1 : dl === 1 ? 0.5 : 0;   // та же сложность
+      return { x, s: s + Math.random() * 1.2 };
+    }).sort((a, b) => b.s - a.s);
+  const out = [], seen = new Set(); let twinTaken = (already || []).some(hasTwin11);   // 他 и 她 вместе в одном наборе — нечестно
+  for(const { x } of sc){
+    if(seen.has(x.hz) || (twinTaken && hasTwin11(x.hz))) continue;
+    seen.add(x.hz); out.push(x.hz); if(hasTwin11(x.hz)) twinTaken = true; if(out.length === n) break;
+  }
+  return out;
+}
+// пул кандидатов для слова: имя ↔ имя, обычное слово — из уроков не дальше Lmax + слова этого же топика
+function pool11(tw, Lmax, ctx, taken){
+  const base = tw.kind === 'name' ? WORD_DECK.filter(w => w.kind === 'name')
+    : WORD_DECK.filter(w => isPlain(w) && w.L <= Lmax).concat(ctx.filter(isPlain));
+  return base.filter(x => !taken.has(x.hz));
+}
+const lmax11 = tokens => Math.max(1, ...tokens.map(t => (wByHz[t] && wByHz[t].L) || 1));
+// Ловушки для одной фразы: по одной на нужное слово по кругу, пока в банке не станет 6–8 кнопок.
+function clozeBank11(phrase, need, allTokens){
+  const Lmax = lmax11(phrase.tokens), ctx = allTokens.map(t => wByHz[t]).filter(Boolean);
+  const want = Math.min(8, Math.max(6, need.length + 4)) - need.length;      // сколько ловушек всего
+  const picked = [], taken = new Set(phrase.tokens);
+  for(let round = 0; round < 4 && picked.length < want; round++){
+    for(const t of need){
+      const tw = wByHz[t]; if(!tw) continue;
+      const d = distract11(t, [...taken], pool11(tw, Lmax, ctx, taken), 1, picked)[0];
+      if(d){ picked.push(d); taken.add(d); if(picked.length >= want) break; }
+    }
+  }
+  return picked;
+}
+// упражнение «Пропуски со словами из списка» (v8): один пропуск, верный ответ + 5 ловушек вместо трёх случайных слов топика
+function wrong11(target, phrase, topicTokens){
+  const tw = wByHz[target], rnd = () => shuffle(topicTokens.filter(t => t !== target));
+  if(!tw) return rnd().slice(0, 5);
+  const ctx = topicTokens.map(t => wByHz[t]).filter(Boolean), taken = new Set(phrase.tokens);
+  const d = distract11(target, [...taken], pool11(tw, lmax11(phrase.tokens), ctx, taken), 5);
+  return d.length >= 3 ? d : d.concat(rnd().filter(t => !d.includes(t)).slice(0, 3 - d.length));
+}
+// шаг «Вставить» в пути топиков (patch11 подменяет строку с «extra» на этот вызов)
+const extra11 = (s, need, all) => clozeBank11(s, need, all);
+

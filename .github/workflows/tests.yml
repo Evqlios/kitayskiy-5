@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: beta.html совпадает с исходниками src/
+        run: python3 build/build.py --check
       - name: Звуковые пакеты из репозитория аудио (для тестов озвучки)
         uses: actions/checkout@v4
         with: { repository: Evqlios/kitayskiy-audio, path: audio }
