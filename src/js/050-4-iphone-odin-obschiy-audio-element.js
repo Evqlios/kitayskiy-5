@@ -35,7 +35,7 @@ function speak(text, onend){
     pickVoice();
     const gv = voiceFor65(VNOW65), anyV = zhVoice;
     if(gv === null && anyV && !speak['w' + VNOW65]){ speak['w' + VNOW65] = 1; toast(VNOW65 === 'm' ? 'Не нашёл мужской китайский голос в системе, читает другой. Мужские записи диктора есть только для уроков 1–10.' : 'Не нашёл женский китайский голос в системе, читает другой.'); }
-    if(!zhVoice && !speak.w){ speak.w = 1; toast('Звук недоступен. Android: Настройки → Синтез речи → Google → Китайский. iPhone: Настройки → Универсальный доступ → Устная речь → Голоса → Китайский.'); }
+    if(!zhVoice && !speak.w){ speak.w = 1; toast('Нет китайского голоса. Android: Настройки → Синтез речи → Google. iPhone: Универсальный доступ → Устная речь.'); }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN'; if(gv || zhVoice) u.voice = gv || zhVoice; u.rate = SPD[spOverride || curSpeed()]; spOverride = null;
     if(onend){ u.onend = onend; u.onerror = onend; }
