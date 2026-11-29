@@ -1186,6 +1186,26 @@ details.ach107[open]>summary{margin-bottom:10px}
 .vlist66 button span,.vlist66 button i{display:none!important}
 .slh11{display:none}
 @media(max-width:360px){.profbtn{padding:0 8px;gap:3px;height:40px}.profbtn .ic{width:20px;height:20px}.profbtn b{font-size:12px}}
+nav{grid-template-columns:repeat(3,1fr)!important;justify-items:stretch}
+nav .tab{max-width:none;width:100%}
+
+/* словарь: закреплённая панель поиска и фильтров, уроки — полоса чипов */
+.dfix114{position:sticky;z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px}
+.dchips114{display:flex;gap:6px;overflow-x:auto;margin:8px 0 6px;padding-bottom:2px;scrollbar-width:none;align-items:center}
+.dchips114::-webkit-scrollbar{display:none}
+.dchips114 .dcl114{flex:none;font-size:12px;color:var(--mut);margin-right:2px}
+.dchips114 button{flex:none;min-width:40px;height:36px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px var(--f-ui,inherit);cursor:pointer}
+.dchips114 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.drow114{display:flex;gap:8px;flex-wrap:wrap}.drow114 .seg{flex:1;min-width:150px}
+.drow114{flex-wrap:nowrap}.drow114 .seg{flex:1 1 0;min-width:0}.drow114 .seg button{padding:8px 4px;font-size:13px;min-width:0}
+
+/* три кнопки панели на одном уровне: у всех иконка в одинаковой «коробке» 44 px, «Путь» выделен цветным кружком без подъёма */
+nav .tab .ic,nav .tab.tabc .ic{box-sizing:content-box;width:26px;height:26px;padding:9px;margin:0;border:0;border-radius:50%;box-shadow:none;background:none}
+nav .tab.tabc .ic{background:var(--acc);color:#fff}
+nav .tab.on:not(.tabc) .ic{color:var(--acc)}
+nav .tab.tabc .nt{margin-top:0}
+nav .tab{gap:0;justify-content:center}
+.me107{padding:10px 14px!important}
 /* =====================================================================
    Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
    тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
@@ -3636,7 +3656,6 @@ function route9(){
   const fn = t === 'path' ? viewPath : inStudy ? ({ learn: viewLearn, write: viewWrite, wlist: viewWList, quiz: viewQuiz, build: viewBuild, voice: viewVoice, topic: viewTopic, sit: viewSit12, theory: viewTheory13, dict: viewDict, hub: viewHub107, dialog13: viewDialog13, roles13: viewRoles13 })[sub] : viewStats;
   fn();
   if(t === 'stats'){
-    view.insertAdjacentHTML('afterbegin', '<h1 class="ptitle">Профиль</h1>');
     const rb = $('#setRuby'), host = rb && rb.closest('.card');
     if(host){
       host.insertAdjacentHTML('beforeend', themeCard());
@@ -5964,8 +5983,8 @@ function route25(){
    какую именно версию открыл ученик или Илья на телефоне (кэш браузера может держать старую).
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
-const VERSION25 = 'site88';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site87.html)
-const BUILD25 = '29.11.2026 · сборка 23';
+const VERSION25 = 'site89';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site88.html)
+const BUILD25 = '29.11.2026 · сборка 25';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -6628,7 +6647,7 @@ async function ts13Flush(){
   if(location.hash === '#taskstats') setTimeout(ts13View, 800);
   window.ts13View = ts13View; window.ts13Flush = ts13Flush; window.TS13 = () => TS13;
   
-  route();
+  try{ route(); }catch(e){ console.error('route101', e); }   // первый показ: часть модулей (словарь, меню практики) ниже по порядку ещё не загружена — не даём ошибке оборвать загрузку остальных
 })();
 
 /* =====================================================================
@@ -6798,7 +6817,7 @@ function nwPreface104(tasks, L){
    Словарь: поиск по иероглифам, пиньиню (без тонов) и по-русски; фильтр по уроку; слова и знаки; слова из книги вне уроков (GLOSS21).
    Строка: звук, иероглифы, пиньинь, значение, урок; нажатие на строку открывает карточку слова (разбор, примеры). Пиньинь подчиняется переключателю «拼».
    ===================================================================== */
-const DS105 = { q: '', L: 'all', kind: 'word' };
+const DS105 = { q: '', L: 'cur', kind: 'word', stt: 'all', lim: 50 };   // L: 'cur' — урок, на котором сейчас идёт курс (список короткий); stt: все / учу / новые
 function dictRows105(){
   const q = DS105.q.trim().toLowerCase(), qn = pyNorm103(q), latin = /^[a-zA-Züǖǘǚǜāáǎàēéěèīíǐìōóǒòūúǔùü\s]+$/.test(q);
   const match = x => !q || x.hz.includes(q) || (latin && qn && pyNorm103(x.py).includes(qn)) || String(x.ru || '').toLowerCase().includes(q);
@@ -6807,30 +6826,43 @@ function dictRows105(){
   if(DS105.kind !== 'word') CHARS.forEach(c => rows.push({ id: c.id, hz: c.hz, py: c.py, ru: c.ru, L: c.L, k: 'char' }));
   const known = new Set(rows.map(r => r.hz));
   const extra = (DS105.kind === 'char' ? [] : GLOSS21.filter(g => !known.has(g[0]) && g[0].length > 0).map(g => ({ id: '', hz: g[0], py: g[1], ru: g[3], L: 0, k: 'extra', src: g[4] })));
-  return rows.filter(r => (DS105.L === 'all' || r.L === +DS105.L) && match(r)).concat(DS105.L === 'all' ? extra.filter(match) : []);
+  const L = dsLesson114(), stOk = r => DS105.stt === 'all' || !r.id || (DS105.stt === 'learn') === !!st.prog[r.id];
+  return rows.filter(r => (L === 'all' || r.L === +L) && stOk(r) && match(r)).concat(L === 'all' && DS105.stt === 'all' ? extra.filter(match) : []);
 }
 function dictRowHTML105(r){
   return '<div class="dr"' + (r.id ? ' data-open="' + esc(r.id) + '"' : '') + '><button class="play sm" type="button" aria-label="Послушать" ' + (r.id ? 'data-pl="' + esc(r.id) + '"' : 'data-dtts="' + esc(r.hz) + '"') + '>' + icon('volume') + '</button>' +
     '<div class="dm"><span class="hzs">' + esc(r.hz) + '</span> <i class="py">' + esc(r.py) + '</i><div class="ru">' + esc(r.ru || '') + (r.src ? ' <small class="src21">(' + esc(r.src) + ')</small>' : '') + '</div></div>' +
     '<span class="dl">' + (r.L ? 'Урок ' + r.L : 'книга') + '</span></div>';
 }
+// выбранный урок: 'cur' заменяем номером текущего урока курса (или «все», если курс не начат)
+function dsLesson114(){ if(DS105.q.trim()) return 'all';   // поиск идёт по всем урокам
+  if(DS105.L !== 'cur') return DS105.L; try{ const n = nextNode(); return n && n.L > 0 ? String(n.L) : 'all'; }catch(e){ return 'all'; } }
 function dictRender105(){
   const rows = dictRows105(), box = document.getElementById('dres'); if(!box) return;
-  if(!rows.length){ box.innerHTML = '<p class="small" style="text-align:center;margin:24px 0">Ничего не найдено. Попробуй другое слово или «Все уроки».</p>'; return; }
-  const groups = {}; rows.forEach(r => { (groups[r.L] = groups[r.L] || []).push(r); });
-  box.innerHTML = '<p class="small">Найдено: ' + rows.length + '. Нажми на строку — откроется карточка слова, на значок — звук.</p>' +
-    Object.keys(groups).sort((a, b) => (+a || 99) - (+b || 99)).map(L => '<h3 class="dh">' + (+L ? 'Урок ' + L : 'Слова из книги вне уроков') + ' <small>' + groups[L].length + '</small></h3>' + groups[L].map(dictRowHTML105).join('')).join('');
+  if(!rows.length){ box.innerHTML = '<p class="small" style="text-align:center;margin:24px 0">Ничего не найдено. Попробуй другое слово, «Все» или другой фильтр.</p>'; return; }
+  const part = rows.slice(0, DS105.lim), grouped = dsLesson114() === 'all';
+  let h = '<p class="small">Найдено: ' + rows.length + '. Нажми на строку — карточка слова, на значок — звук.</p>';
+  if(grouped){
+    const groups = {}; part.forEach(r => { (groups[r.L] = groups[r.L] || []).push(r); });
+    h += Object.keys(groups).sort((a, b) => (+a || 99) - (+b || 99)).map(L => '<h3 class="dh">' + (+L ? 'Урок ' + L : 'Слова из книги вне уроков') + ' <small>' + groups[L].length + '</small></h3>' + groups[L].map(dictRowHTML105).join('')).join('');
+  } else h += part.map(dictRowHTML105).join('');
+  if(rows.length > part.length) h += '<button type="button" class="b" id="dmore114" style="width:100%;margin-top:10px">Показать ещё ' + Math.min(50, rows.length - part.length) + ' из ' + (rows.length - part.length) + '</button>';
+  box.innerHTML = h;
+  const m = document.getElementById('dmore114'); if(m) m.onclick = () => { DS105.lim += 50; dictRender105(); };
 }
 function viewDict(){
-  const lessons = Array.from({ length: NL }, (_, i) => i + 1);
-  view.innerHTML = '<h1 class="ptitle">Словарь</h1>' +
+  const cur = dsLesson114(), chips = [['all', 'Все']].concat(Array.from({ length: NL }, (_, i) => [String(i + 1), String(i + 1)]));
+  const seg = (id, arr, val) => '<div class="seg" role="tablist" id="' + id + '">' + arr.map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (val === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+  view.innerHTML = '<div class="dfix114" id="dfix">' +
     '<div class="dsearch"><input id="dq" type="search" inputmode="search" autocomplete="off" placeholder="Найти: иероглиф, пиньинь или по-русски" value="' + esc(DS105.q) + '" aria-label="Поиск по словарю"></div>' +
-    '<div class="dfilter"><select id="dlsn" aria-label="Урок"><option value="all">Все уроки</option>' + lessons.map(l => '<option value="' + l + '"' + (String(DS105.L) === String(l) ? ' selected' : '') + '>Урок ' + l + '</option>').join('') + '</select>' +
-    '<div class="seg" role="tablist" id="dkind">' + [['word', 'Слова'], ['char', 'Знаки'], ['all', 'Всё']].map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (DS105.kind === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div></div>' +
+    '<div class="dchips114" id="dlsn" role="tablist" aria-label="Урок"><span class="dcl114">Урок</span>' + chips.map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="drow114">' + seg('dkind', [['word', 'Слова'], ['char', 'Знаки'], ['all', 'Всё']], DS105.kind) + seg('dstt', [['all', 'Все'], ['learn', 'Учу'], ['new', 'Новые']], DS105.stt) + '</div></div>' +
     '<div id="dres"></div>';
-  $('#dq').oninput = e => { DS105.q = e.target.value; dictRender105(); };
-  $('#dlsn').onchange = e => { DS105.L = e.target.value; dictRender105(); };
-  $('#dkind').onclick = e => { const b = e.target.closest('button'); if(!b) return; DS105.kind = b.dataset.k; document.querySelectorAll('#dkind button').forEach(x => x.classList.toggle('on', x === b)); dictRender105(); };
+  const hh = document.querySelector('header'); if(hh) $('#dfix').style.top = (hh.offsetHeight - 1) + 'px';
+  $('#dq').oninput = e => { DS105.q = e.target.value; DS105.lim = 50; document.querySelectorAll('#dlsn button').forEach(x => x.classList.toggle('on', !DS105.q.trim() && x.dataset.k === dsLesson114())); dictRender105(); };
+  const pick = (id, key) => $('#' + id).onclick = e => { const b = e.target.closest('button'); if(!b) return; DS105[key] = b.dataset.k; DS105.lim = 50; document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); dictRender105(); };
+  pick('dkind', 'kind'); pick('dstt', 'stt'); pick('dlsn', 'L');
+  const on = document.querySelector('#dlsn button.on'); if(on) $('#dlsn').scrollLeft = Math.max(0, on.offsetLeft - 60);   // выбранный урок виден в полосе
   dictRender105();
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dtts]'); if(b){ e.stopPropagation(); playAudio('nw' + b.dataset.dtts, b.dataset.dtts); } }, true);
@@ -6988,7 +7020,6 @@ function paintHero107(){
   if(v) v.style.strokeDashoffset = (C * (1 - t.pc)).toFixed(1); if(lb) lb.textContent = t.label;
 }
 setInterval(() => { try{ paintHero107(); }catch(e){} }, 5000);
-try{ route(); }catch(e){ console.error('route107', e); }
 /* =====================================================================
    Раздел как в приложении (ночная работа 28–29.11): короткий ответ после задания, подробности — по нажатию, серия верных ответов,
    живые подписи («Отлично!», «Запомни:»), вибрация при ошибке, праздничный экран результата.
@@ -7200,9 +7231,10 @@ function viewHub107(){
         const how = document.getElementById('how111'); if(how) how.remove();
         if(ach){ const h3 = ach.querySelector('h3'), d = document.createElement('details'); d.className = 'ach107 dt11'; d.innerHTML = '<summary>' + (h3 ? h3.innerHTML : 'Награды') + '</summary>'; if(h3) h3.remove(); while(ach.firstChild) d.appendChild(ach.firstChild); ach.replaceWith(d); }
         const set = byLbl(/^Настройки/), rate = document.getElementById('rating') && document.getElementById('rating').closest('.card');
-        const anchor = view.querySelector('details.ach107') || tl;
-        if(anchor && set) anchor.after(set);
-        if(set && rate) set.after(rate);
+        const achD = view.querySelector('details.ach107'), rateC = rate;
+        if(tl && set) tl.after(set);                       // сначала настройки — самое нужное
+        if(set && achD) set.after(achD);                   // потом награды (свёрнуты)
+        if(achD && rateC) achD.after(rateC); else if(set && rateC) set.after(rateC);
         const more = document.createElement('details'); more.className = 'dt11'; more.id = 'more114'; more.innerHTML = '<summary>Подробная статистика и данные</summary>';
         view.appendChild(more);
         const dyn = document.getElementById('dyn57'); if(dyn) more.appendChild(dyn);
@@ -7323,6 +7355,23 @@ function dswWire114(){
     return r;
   };
 }
+
+// Защита от «белого экрана»: если экран не рисуется (например, в сохранённом состоянии остался раздел, который сломался),
+// один раз возвращаемся на «Путь», а не оставляем сайт с нерабочими кнопками.
+{
+  const route_114 = route;
+  route = function(){
+    try{ return route_114.apply(this, arguments); }
+    catch(e){
+      console.error('route114', e);
+      if(st.tab === 'path' && st.ls === 'hub') return;       // «Путь» тоже упал — больше не пытаемся
+      st.tab = 'path'; st.ls = 'hub'; try{ save(); }catch(e2){}
+      try{ return route_114.apply(this, arguments); }catch(e3){ console.error('route114b', e3); }
+    }
+  };
+}
+// Первый показ экрана — после загрузки ВСЕХ модулей (раньше он шёл в середине и падал на сохранённом «Справочнике» или «Практике»)
+try{ route(); }catch(e){ console.error('route114i', e); }
 </script>
 </body>
 </html>
