@@ -45,7 +45,7 @@
     if(!NEXT) return r;
     try{
       let off = false; try{ off = !!localStorage.getItem(KEY); }catch(e){}
-      if(!off && !st.sl && doneSec107() <= 3 && !view.querySelector('.place117c')){
+      if(!off && !st.sl && doneSec107() === 0 && !view.querySelector('.place117c')){
         const hero = view.querySelector('.hero107');
         if(hero){
           hero.insertAdjacentHTML('afterend', '<section class="login116 place117c"><b>Уже учили китайский?</b><p>Пройди короткий тест (12 вопросов, около 3 минут): сайт предложит, с какого урока начать.</p><div class="login116r"><button class="b pri" type="button" id="pl117s">Пройти тест</button><button class="b" type="button" id="pl117x">Не нужно</button></div></section>');
