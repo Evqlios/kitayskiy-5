@@ -1,7 +1,14 @@
 /* ---------- 3. Озвучка после ответа ---------- */
 // Задания «Грамматика», «Фонетика», «СГУ» показывают верный ответ иероглифами, но не звучали. Теперь после ответа он звучит:
 // ищем предложение/слово с такой записью (есть своя запись), иначе — голос системы.
-let lastSnd = -1e9; function playAudio(){ lastSnd = performance.now(); return pa8.apply(this, arguments); }
+let lastSnd = -1e9;
+// Воспроизведение звука. Прежние слои playAudio → pa8 сведены в одну функцию: запоминаем время звука; если «звук сам» выключен и это не нажатие
+// на кнопку звука (меньше 600 мс назад) — молчим; иначе играем через playAudio0 (009).
+function playAudio(id, text, sp){
+  lastSnd = performance.now();
+  if(st.auto === false && performance.now() - manualT > 600) return;
+  return playAudio0(id, text, sp);
+}
 function speakHz8(text){
   const t = text.replace(/[，。！？、\s]/g, '');
   const s = SENTS.find(x => x.hz.replace(/[，。！？、\s]/g, '') === t); if(s) return playItem(s);

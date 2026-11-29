@@ -6,8 +6,4 @@ let manualT = -1e9;
 document.addEventListener('click', e => {
   if(e.target.closest && e.target.closest('[data-play],[data-pl],[data-pls],[data-say],.play,#snd,#pall,.tile,[data-open],#dp')) manualT = performance.now();
 }, true);
-function pa8(id, text, sp){
-  if(st.auto === false && performance.now() - manualT > 600) return;
-  return playAudio0(id, text, sp);
-}
 

@@ -3068,14 +3068,6 @@ function cardOf(p){
   return { s: days, df: 5, st: 2, sp: null, lr: Math.min(Date.now(), (p.d || Date.now()) - days * 864e5) };
 }
 const lvl = c => c.st !== 2 ? 0 : c.s < 2 ? 1 : c.s < 5 ? 2 : c.s < 14 ? 3 : c.s < 45 ? 4 : c.s < 120 ? 5 : 6;
-function grade18(id, ok, rating){
-  const now = Date.now(), r = rating || (ok ? 3 : 1);
-  const p = st.prog[id] || (st.prog[id] = { b: 0, d: 0, n: 0, c: 0 });
-  const o = fsReview(cardOf(p), r, now);
-  p.n++; if(r > 1) p.c++;
-  p.s = o.c.s; p.df = o.c.df; p.st = o.c.st; p.sp = o.c.sp; p.lr = o.c.lr; p.d = o.due; p.b = lvl(o.c);
-  save();
-}
 function fsPreview(id){
   const now = Date.now(), c = cardOf(st.prog[id]), out = {};
   [2, 3, 4].forEach(r => { out[r] = fmtIv(fsReview(c, r, now).due - now); });
@@ -3494,10 +3486,6 @@ let manualT = -1e9;
 document.addEventListener('click', e => {
   if(e.target.closest && e.target.closest('[data-play],[data-pl],[data-pls],[data-say],.play,#snd,#pall,.tile,[data-open],#dp')) manualT = performance.now();
 }, true);
-function pa8(id, text, sp){
-  if(st.auto === false && performance.now() - manualT > 600) return;
-  return playAudio0(id, text, sp);
-}
 
 /* ---------- 11. Пиньинь над знаками (ruby) ----------
    Текст режем на слова по словарю сайта (самое длинное совпадение), над каждым словом — его пиньинь. */
@@ -4112,7 +4100,14 @@ new MutationObserver(ms => { for(const m of ms){ if(m.type === 'attributes') dec
 /* ---------- 3. Озвучка после ответа ---------- */
 // Задания «Грамматика», «Фонетика», «СГУ» показывают верный ответ иероглифами, но не звучали. Теперь после ответа он звучит:
 // ищем предложение/слово с такой записью (есть своя запись), иначе — голос системы.
-let lastSnd = -1e9; function playAudio(){ lastSnd = performance.now(); return pa8.apply(this, arguments); }
+let lastSnd = -1e9;
+// Воспроизведение звука. Прежние слои playAudio → pa8 сведены в одну функцию: запоминаем время звука; если «звук сам» выключен и это не нажатие
+// на кнопку звука (меньше 600 мс назад) — молчим; иначе играем через playAudio0 (009).
+function playAudio(id, text, sp){
+  lastSnd = performance.now();
+  if(st.auto === false && performance.now() - manualT > 600) return;
+  return playAudio0(id, text, sp);
+}
 function speakHz8(text){
   const t = text.replace(/[，。！？、\s]/g, '');
   const s = SENTS.find(x => x.hz.replace(/[，。！？、\s]/g, '') === t); if(s) return playItem(s);
@@ -5818,7 +5813,16 @@ document.addEventListener('click', e => {
   if(document.querySelector('#bres .res.no')){ SS.q[0].try18 = true; rsSave18(); }
 });
 // Оценка слова, которую ждали (SS.pend), поставлена любым путём (кнопка, ✕, «Назад») — больше не ждём.
-function grade(id){ const r = grade18.apply(this, arguments); if(SS && SS.pend === id){ SS.pend = null; rsSave18(); } return r; }
+// Оценка слова (интервальное повторение). Прежние слои grade18 → grade сведены в одну функцию.
+function grade(id, ok, rating){
+  const now = Date.now(), r = rating || (ok ? 3 : 1);
+  const p = st.prog[id] || (st.prog[id] = { b: 0, d: 0, n: 0, c: 0 });
+  const o = fsReview(cardOf(p), r, now);
+  p.n++; if(r > 1) p.c++;
+  p.s = o.c.s; p.df = o.c.df; p.st = o.c.st; p.sp = o.c.sp; p.lr = o.c.lr; p.d = o.due; p.b = lvl(o.c);
+  save();
+  if(SS && SS.pend === id){ SS.pend = null; rsSave18(); }
+}
 // Уход из раздела без ✕ (вкладка, «Занятие», синхронизация, другой раздел): невыбранная оценка = «Нормально», как у ✕.
 // Раньше она в этих случаях терялась, а задание задавалось заново; теперь задание при продолжении не повторяется.
 const pend18 = () => { if(SS && SS.pend) grade(SS.pend, true, 3); };

@@ -138,7 +138,16 @@ document.addEventListener('click', e => {
   if(document.querySelector('#bres .res.no')){ SS.q[0].try18 = true; rsSave18(); }
 });
 // Оценка слова, которую ждали (SS.pend), поставлена любым путём (кнопка, ✕, «Назад») — больше не ждём.
-function grade(id){ const r = grade18.apply(this, arguments); if(SS && SS.pend === id){ SS.pend = null; rsSave18(); } return r; }
+// Оценка слова (интервальное повторение). Прежние слои grade18 → grade сведены в одну функцию.
+function grade(id, ok, rating){
+  const now = Date.now(), r = rating || (ok ? 3 : 1);
+  const p = st.prog[id] || (st.prog[id] = { b: 0, d: 0, n: 0, c: 0 });
+  const o = fsReview(cardOf(p), r, now);
+  p.n++; if(r > 1) p.c++;
+  p.s = o.c.s; p.df = o.c.df; p.st = o.c.st; p.sp = o.c.sp; p.lr = o.c.lr; p.d = o.due; p.b = lvl(o.c);
+  save();
+  if(SS && SS.pend === id){ SS.pend = null; rsSave18(); }
+}
 // Уход из раздела без ✕ (вкладка, «Занятие», синхронизация, другой раздел): невыбранная оценка = «Нормально», как у ✕.
 // Раньше она в этих случаях терялась, а задание задавалось заново; теперь задание при продолжении не повторяется.
 const pend18 = () => { if(SS && SS.pend) grade(SS.pend, true, 3); };
