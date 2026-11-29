@@ -91,6 +91,21 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Сообщения об ошибках из браузера (по желанию пользователя, настройка «Отправлять отчёты об ошибках»): errors/{uid}_{ключ}.
+    // Один документ на человека и текст ошибки (повтор перезаписывает и увеличивает n). Читать нельзя никому (автор смотрит в консоли Firebase).
+    match /errors/{eid} {
+      allow read: if false;
+      allow create, update: if request.auth != null && eid.size() <= 80 && eid.matches(request.auth.uid + '_[A-Za-z0-9_-]{1,40}')
+        && request.resource.data.keys().hasOnly(['m', 'w', 'b', 'p', 'n', 'd'])
+        && request.resource.data.m is string && request.resource.data.m.size() <= 300
+        && request.resource.data.w is string && request.resource.data.w.size() <= 120
+        && request.resource.data.b is string && request.resource.data.b.size() <= 40
+        && request.resource.data.p is string && request.resource.data.p.size() <= 10
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 1000
+        && request.resource.data.d is int;
+      allow delete: if false;
+    }
+
     // Всё остальное закрыто (в том числе пробные коллекции groups и groupcodes: их можно удалить в консоли).
     match /{document=**} {
       allow read, write: if false;

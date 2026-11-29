@@ -58,6 +58,18 @@ await t('users: data 500000+ нельзя', false, () => setDoc(doc(u1, 'users/u
 await t('users: удалить нельзя', false, () => deleteDoc(doc(u1, 'users/u1')));
 await t('прочая коллекция закрыта', false, () => setDoc(doc(u1, 'misc/a'), { a: 1 }));
 
+// errors (сообщения об ошибках из браузера)
+const er = (o = {}) => ({ m: 'TypeError: x is undefined', w: 'beta.html:100', b: 'сборка 30', p: 'next', n: 1, d: 1700000000000, ...o });
+await t('errors: своя запись создаётся', true, () => setDoc(doc(u1, 'errors/u1_abc123'), er()));
+await t('errors: повтор обновляет (n растёт)', true, () => setDoc(doc(u1, 'errors/u1_abc123'), er({ n: 5 })));
+await t('errors: чужой uid в ключе нельзя', false, () => setDoc(doc(u1, 'errors/u2_abc123'), er()));
+await t('errors: без входа нельзя', false, () => setDoc(doc(anon, 'errors/x_abc'), er()));
+await t('errors: лишнее поле нельзя', false, () => setDoc(doc(u1, 'errors/u1_abc124'), er({ extra: 1 })));
+await t('errors: сообщение 301 знак нельзя', false, () => setDoc(doc(u1, 'errors/u1_abc125'), er({ m: 'x'.repeat(301) })));
+await t('errors: n = 0 нельзя', false, () => setDoc(doc(u1, 'errors/u1_abc126'), er({ n: 0 })));
+await t('errors: чтение нельзя даже автору записи', false, () => getDoc(doc(u1, 'errors/u1_abc123')));
+await t('errors: удалить нельзя', false, () => deleteDoc(doc(u1, 'errors/u1_abc123')));
+
 res.forEach(r => console.log(r.join(' ')));
 console.log('FAILS:', res.filter(r => r[0] === 'FAIL').length, 'of', res.length);
 await env.cleanup();

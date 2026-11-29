@@ -308,6 +308,12 @@ window.addEventListener('load', async () => {
     try{ await FBX.setDoc(FBX.doc(db, 'reports', user.uid + '_' + key), obj); return true; }
     catch(e){ return false; }
   };
+  // сообщения об ошибках браузера (errors/{uid}_{ключ}); шлёт модуль 118 только если пользователь разрешил в настройках. Возвращает true/false.
+  window.hzError = async (key, obj) => {
+    if(!user || !boot()) return false;
+    try{ await FBX.setDoc(FBX.doc(db, 'errors', user.uid + '_' + key), obj); return true; }
+    catch(e){ return false; }
+  };
 })();
 
   /* ===== site63: статистика заданий (анонимно) =====
