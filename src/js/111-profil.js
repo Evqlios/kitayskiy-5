@@ -31,9 +31,10 @@
         const how = document.getElementById('how111'); if(how) how.remove();
         if(ach){ const h3 = ach.querySelector('h3'), d = document.createElement('details'); d.className = 'ach107 dt11'; d.innerHTML = '<summary>' + (h3 ? h3.innerHTML : 'Награды') + '</summary>'; if(h3) h3.remove(); while(ach.firstChild) d.appendChild(ach.firstChild); ach.replaceWith(d); }
         const set = byLbl(/^Настройки/), rate = document.getElementById('rating') && document.getElementById('rating').closest('.card');
-        const anchor = view.querySelector('details.ach107') || tl;
-        if(anchor && set) anchor.after(set);
-        if(set && rate) set.after(rate);
+        const achD = view.querySelector('details.ach107'), rateC = rate;
+        if(tl && set) tl.after(set);                       // сначала настройки — самое нужное
+        if(set && achD) set.after(achD);                   // потом награды (свёрнуты)
+        if(achD && rateC) achD.after(rateC); else if(set && rateC) set.after(rateC);
         const more = document.createElement('details'); more.className = 'dt11'; more.id = 'more114'; more.innerHTML = '<summary>Подробная статистика и данные</summary>';
         view.appendChild(more);
         const dyn = document.getElementById('dyn57'); if(dyn) more.appendChild(dyn);

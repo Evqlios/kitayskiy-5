@@ -37,7 +37,6 @@ function route9(){
   const fn = t === 'path' ? viewPath : inStudy ? ({ learn: viewLearn, write: viewWrite, wlist: viewWList, quiz: viewQuiz, build: viewBuild, voice: viewVoice, topic: viewTopic, sit: viewSit12, theory: viewTheory13, dict: viewDict, hub: viewHub107, dialog13: viewDialog13, roles13: viewRoles13 })[sub] : viewStats;
   fn();
   if(t === 'stats'){
-    view.insertAdjacentHTML('afterbegin', '<h1 class="ptitle">Профиль</h1>');
     const rb = $('#setRuby'), host = rb && rb.closest('.card');
     if(host){
       host.insertAdjacentHTML('beforeend', themeCard());

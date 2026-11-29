@@ -240,3 +240,11 @@ nav .tab{max-width:none;width:100%}
 .dchips114 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .drow114{display:flex;gap:8px;flex-wrap:wrap}.drow114 .seg{flex:1;min-width:150px}
 .drow114{flex-wrap:nowrap}.drow114 .seg{flex:1 1 0;min-width:0}.drow114 .seg button{padding:8px 4px;font-size:13px;min-width:0}
+
+/* три кнопки панели на одном уровне: у всех иконка в одинаковой «коробке» 44 px, «Путь» выделен цветным кружком без подъёма */
+nav .tab .ic,nav .tab.tabc .ic{box-sizing:content-box;width:26px;height:26px;padding:9px;margin:0;border:0;border-radius:50%;box-shadow:none;background:none}
+nav .tab.tabc .ic{background:var(--acc);color:#fff}
+nav .tab.on:not(.tabc) .ic{color:var(--acc)}
+nav .tab.tabc .nt{margin-top:0}
+nav .tab{gap:0;justify-content:center}
+.me107{padding:10px 14px!important}
