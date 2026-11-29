@@ -257,3 +257,6 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .plate{border:1.5px solid var(--edge)}
 .mav107{box-shadow:none!important;border:0!important}
 .nc107 em{display:none}
+
+/* Тумблеры настроек: общее правило input[type=checkbox]{20×20} из app.css сжимало их до кружка — возвращаем размер дорожки */
+.tg11 input[type=checkbox]{width:46px;height:28px}
