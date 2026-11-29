@@ -34,3 +34,20 @@ function dswWire114(){
     return r;
   };
 }
+
+// Защита от «белого экрана»: если экран не рисуется (например, в сохранённом состоянии остался раздел, который сломался),
+// один раз возвращаемся на «Путь», а не оставляем сайт с нерабочими кнопками.
+{
+  const route_114 = route;
+  route = function(){
+    try{ return route_114.apply(this, arguments); }
+    catch(e){
+      console.error('route114', e);
+      if(st.tab === 'path' && st.ls === 'hub') return;       // «Путь» тоже упал — больше не пытаемся
+      st.tab = 'path'; st.ls = 'hub'; try{ save(); }catch(e2){}
+      try{ return route_114.apply(this, arguments); }catch(e3){ console.error('route114b', e3); }
+    }
+  };
+}
+// Первый показ экрана — после загрузки ВСЕХ модулей (раньше он шёл в середине и падал на сохранённом «Справочнике» или «Практике»)
+try{ route(); }catch(e){ console.error('route114i', e); }

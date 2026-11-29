@@ -100,4 +100,3 @@ function paintHero107(){
   if(v) v.style.strokeDashoffset = (C * (1 - t.pc)).toFixed(1); if(lb) lb.textContent = t.label;
 }
 setInterval(() => { try{ paintHero107(); }catch(e){} }, 5000);
-try{ route(); }catch(e){ console.error('route107', e); }

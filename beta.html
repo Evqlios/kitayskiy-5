@@ -5984,7 +5984,7 @@ function route25(){
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
 const VERSION25 = 'Beta';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site88.html)
-const BUILD25 = '29.11.2026 · сборка 24';
+const BUILD25 = '29.11.2026 · сборка 25';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -6647,7 +6647,7 @@ async function ts13Flush(){
   if(location.hash === '#taskstats') setTimeout(ts13View, 800);
   window.ts13View = ts13View; window.ts13Flush = ts13Flush; window.TS13 = () => TS13;
   
-  route();
+  try{ route(); }catch(e){ console.error('route101', e); }   // первый показ: часть модулей (словарь, меню практики) ниже по порядку ещё не загружена — не даём ошибке оборвать загрузку остальных
 })();
 
 /* =====================================================================
@@ -7020,7 +7020,6 @@ function paintHero107(){
   if(v) v.style.strokeDashoffset = (C * (1 - t.pc)).toFixed(1); if(lb) lb.textContent = t.label;
 }
 setInterval(() => { try{ paintHero107(); }catch(e){} }, 5000);
-try{ route(); }catch(e){ console.error('route107', e); }
 /* =====================================================================
    Раздел как в приложении (ночная работа 28–29.11): короткий ответ после задания, подробности — по нажатию, серия верных ответов,
    живые подписи («Отлично!», «Запомни:»), вибрация при ошибке, праздничный экран результата.
@@ -7356,6 +7355,23 @@ function dswWire114(){
     return r;
   };
 }
+
+// Защита от «белого экрана»: если экран не рисуется (например, в сохранённом состоянии остался раздел, который сломался),
+// один раз возвращаемся на «Путь», а не оставляем сайт с нерабочими кнопками.
+{
+  const route_114 = route;
+  route = function(){
+    try{ return route_114.apply(this, arguments); }
+    catch(e){
+      console.error('route114', e);
+      if(st.tab === 'path' && st.ls === 'hub') return;       // «Путь» тоже упал — больше не пытаемся
+      st.tab = 'path'; st.ls = 'hub'; try{ save(); }catch(e2){}
+      try{ return route_114.apply(this, arguments); }catch(e3){ console.error('route114b', e3); }
+    }
+  };
+}
+// Первый показ экрана — после загрузки ВСЕХ модулей (раньше он шёл в середине и падал на сохранённом «Справочнике» или «Практике»)
+try{ route(); }catch(e){ console.error('route114i', e); }
 </script>
 </body>
 </html>
