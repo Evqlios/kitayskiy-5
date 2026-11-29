@@ -72,3 +72,18 @@ const OKW107 = ['Верно!', 'Отлично!', 'Точно!', 'Так дер�
     }catch(e){ console.error('end107', e); }
   }
 }
+
+/* Клавиатура на компьютере (как в приложениях-тренажёрах): Enter — «Дальше» / «Понятно» / «Проверить», цифры 1–4 — вариант ответа. В полях ввода не мешает. */
+document.addEventListener('keydown', e => {
+  if(!SS || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && e.key !== 'Enter') return;
+  if(document.getElementById('dlg106')) return;
+  if(e.key === 'Enter'){
+    if(tag === 'BUTTON') return;                                     // на кнопке Enter и так нажмёт её
+    const btn = document.getElementById('snx') || [...document.querySelectorAll('#view button')].find(b => /^(Дальше|Далее|Итог|Понятно|Проверить)/.test(b.textContent.trim()) && !b.disabled);
+    if(btn){ e.preventDefault(); btn.click(); }
+  }else if(/^[1-9]$/.test(e.key) && !document.querySelector('#stask .fb')){
+    const o = document.querySelectorAll('#view .opts .opt')[+e.key - 1]; if(o){ e.preventDefault(); o.click(); }
+  }
+});

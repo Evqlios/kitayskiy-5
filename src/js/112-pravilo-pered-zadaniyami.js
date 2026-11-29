@@ -15,7 +15,7 @@ function rulesFor112(L, node){
   buildSession = function(L, node){
     const out = buildSession_rl.apply(this, arguments);
     if(!Array.isArray(out) || !/^(gram|sent|phon)$/.test(node)) return out;
-    const arts = rulesFor112(L, node).slice(0, 2).filter(x => !RULESEEN112.has(x.id));   // по одной карточке на правило, не больше двух
+    const arts = rulesFor112(L, node).filter(x => !RULESEEN112.has(x.id)).slice(0, 1);   // одна карточка за раздел (следующее правило — при следующем заходе); остальные — во вкладке «Теория»
     if(!arts.length) return out;
     return arts.map(x => ({ k: 'show', rulelist: [x], ruleKey: x.id })).concat(out);
   };
