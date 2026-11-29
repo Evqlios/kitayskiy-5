@@ -6,11 +6,18 @@ function repText13(it, type, note){
   const nm = (REP13.find(a => a[0] === type) || [0, type])[1];
   return 'Ошибка в «' + (it.hz || it.id) + '» (' + it.id + '): ' + nm + (note ? ' — ' + note : '');
 }
+// Шторка разбора. Прежние слои sheetRender13 → sheetRender сведены в одну функцию: сначала шторка рисуется (или закрывается, если стека нет),
+// потом под карточкой добавляется «Нашли ошибку? Сообщите».
 function sheetRender(){
-  sheetRender13();
-  const top = SH[SH.length - 1], it = top && byId(top), box = $('#sbody');
-  if(!it || !box) return;
-  box.insertAdjacentHTML('beforeend', '<div class="rep13" data-rep13="' + it.id + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>');
+  const sh = $('#sheet'), top = SH[SH.length - 1];
+  if(!top){ sh.classList.remove('on'); document.body.style.overflow = ''; return; }
+  $('#sbody').innerHTML = sheetBody(top);
+  const it = byId(top); if(it && top[0] !== 's') $('#sbody').querySelectorAll('.card > [data-play]').forEach(b => b.onclick = () => playItem(it));
+  $('#sback').disabled = SH.length < 2;
+  sh.classList.add('on'); document.body.style.overflow = 'hidden'; $('#sin').scrollTop = 0;
+  if(it && top[0] !== 's') playItem(it);
+  if(!it || !$('#sbody')) return;
+  $('#sbody').insertAdjacentHTML('beforeend', '<div class="rep13" data-rep13="' + it.id + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>');
 }
 document.addEventListener('click', async e => {
   const t = e.target, host = t.closest && t.closest('.rep13'); if(!host) return;

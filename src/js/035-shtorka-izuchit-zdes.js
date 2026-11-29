@@ -14,15 +14,6 @@ function sheetBody(id){
   const it = byId(id); if(!it) return '';
   return cardHTML(it, { tag: isChar(it) ? 'Знак' : 'Слово' }) + ctxHTML(it);
 }
-function sheetRender13(){
-  const sh = $('#sheet'), top = SH[SH.length - 1];
-  if(!top){ sh.classList.remove('on'); document.body.style.overflow = ''; return; }
-  $('#sbody').innerHTML = sheetBody(top);
-  const it = byId(top); if(it && top[0] !== 's') $('#sbody').querySelectorAll('.card > [data-play]').forEach(b => b.onclick = () => playItem(it));
-  $('#sback').disabled = SH.length < 2;
-  sh.classList.add('on'); document.body.style.overflow = 'hidden'; $('#sin').scrollTop = 0;
-  if(it && top[0] !== 's') playItem(it);
-}
 function openSheet(id){ if(!byId(id)) return; if(SH[SH.length - 1] !== id) SH.push(id); if(SH.length > 12) SH.shift(); sheetRender(); }
 function closeSheet(){ SH = []; stopAll(); sheetRender(); }
 function playById(id, sp){
