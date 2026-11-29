@@ -17,7 +17,7 @@ function viewLearn(){
   }
   /* ---------- вёрстка ---------- */
   const stats = '<div class="lbl">' + (srs
-    ? '<span style="color:var(--ok)">пора повторить ' + dueC + '</span> · <span style="color:var(--acc)">новых ' + newC + '</span> · помню ' + items.filter(i => memState(i.id) === 'know').length
+    ? '<span style="color:var(--ok)">к повторению ' + dueC + '</span> · помню ' + items.filter(i => memState(i.id) === 'know').length
     : (st.idx + 1) + ' из ' + items.length) + '</div>';
   const modeRow = '<div class="seg" style="width:100%;margin-bottom:8px">' +
     '<button data-lm="srs" class="' + (srs ? 'on' : '') + '" style="flex:1;padding:8px 2px;font-size:13px">Повторение</button>' +

@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
     if (t.k === 'type') { const inp = document.querySelector('#stask input'); if (!inp) return 'no-input'; inp.value = t.exp; inp.dispatchEvent(new Event('input', { bubbles: true })); const c = [...document.querySelectorAll('#stask button')].find(b => /Проверить/.test(b.textContent)); if (!c) return 'no-check2'; c.click(); return 'type'; }
     return 'unknown:' + t.k;
   });
-  for (const L of [1, 2, 6]) {
+  for (const L of [1, 2, 6, 12]) {
     const nodes = await p.evaluate(L => NODES.filter(([n]) => nodeAv7(L, n)).map(x => x[0]), L);
     for (const n of nodes) {
       await p.evaluate(([L, n]) => { stopAll(); SS = null; startSession(L, n, true); }, [L, n]); await p.waitForTimeout(250);
