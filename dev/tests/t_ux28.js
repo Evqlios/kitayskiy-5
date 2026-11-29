@@ -37,7 +37,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   const cover = await p.evaluate(() => { const e = D.sgu.filter(x => x.t === 'build' && x.pyp); return { n: e.length, ok: e.filter(x => convertPyp103(x)).length }; });
   if (cover.ok < 55) bad('сконвертировано мало заданий: ' + JSON.stringify(cover));
   // новые слова до заданий: у раздела СГУ урока 6 первым идёт список, он считается как «посмотрел» и не ломает счёт
-  const pre = await p.evaluate(() => { startSession10(6, 'sgu'); const f = SS.q[0]; return { show: f.k === 'show', list: !!f.nwlist, n: f.nwlist ? f.nwlist.length : 0 }; });
+  const pre = await p.evaluate(() => { let f; for (let i = 0; i < 10; i++) { stopAll(); SS = null; startSession10(6, 'sgu'); f = SS.q[0]; if (f.nwlist) break; }   /* из 12 случайных заданий иногда нет ни одного нового слова — тогда списка нет, и это правильно: пробуем ещё */ return { show: f.k === 'show', list: !!f.nwlist, n: f.nwlist ? f.nwlist.length : 0 }; });
   if (!pre.show || !pre.list || !pre.n) bad('нет списка новых слов перед заданиями: ' + JSON.stringify(pre));
   await p.waitForTimeout(300);
   const btn = await p.evaluate(() => (document.getElementById('snx') || {}).textContent); if (!/дальше/i.test(btn || '')) bad('кнопка списка: ' + btn);
