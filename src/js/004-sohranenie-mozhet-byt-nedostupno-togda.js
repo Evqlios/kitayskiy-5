@@ -44,7 +44,7 @@ function cleanState(o){
   put('tab', pickIn(tab, ['path', 'study', 'words', 'practice', 'topic', 'stats'])); put('theme', pickIn(o.theme, ['auto', 'light', 'dark'])); put('ls', pickIn(o.ls, ['hub', 'dict', 'learn', 'write', 'wlist', 'quiz', 'build', 'voice', 'topic', 'sit', 'theory', 'dialog13', 'roles13'])); put('sw', pickIn(sw, ['learn', 'write'])); put('sp', pickIn(sp, ['quiz', 'build', 'voice']));
   put('pm', pickIn(o.pm, ['on', 'off']));   // единый переключатель пиньиня
   put('deck', pickIn(o.deck, ['char', 'word'])); put('speed', pickIn(o.speed, ['s', 'm', 'n'])); put('voice', pickIn(o.voice, ['m', 'f'])); put('vf', pickIn(o.vf, ['f1', 'f4'])); put('vm', pickIn(o.vm, ['m6', 'm3', 'm5'])); put('qmode', pickIn(o.qmode, ['mix', 'py', 'tone', 'ru', 'hz', 'listen']));
-  if(typeof o.scope === 'string' && /^(core|all|opt|l([1-9]|10))$/.test(o.scope)) s.scope = o.scope;
+  if(typeof o.scope === 'string' && /^(core|prog|all|opt|l([1-9]|1[0-5]))$/.test(o.scope)) s.scope = o.scope;
   ['tiles', 'extra', 'listenMode', 'auto', 'qhint', 'tcum', 'ruby', 'rr', 'sfx'].forEach(k => put(k, bool(o[k])));
   ['idx', 'widx'].forEach(k => { if(Number.isFinite(o[k])) s[k] = clampN(o[k], 999); });
   if(Number.isFinite(o.ttopic)) s.ttopic = Math.max(1, Math.min(5, Math.floor(o.ttopic)));

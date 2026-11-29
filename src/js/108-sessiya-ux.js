@@ -59,7 +59,7 @@ const OKW107 = ['Верно!', 'Отлично!', 'Точно!', 'Так дер�
       if(card && !card.dataset.end107){
         card.dataset.end107 = '1'; card.classList.add('end107');
         const on = card.querySelectorAll('.stars107 i.on').length, lbl = card.querySelector('.lbl'), small = card.querySelector('.small'), ru = card.querySelector('.ru');
-        const head = on === 3 ? 'Блестяще!' : on === 2 ? 'Хорошо!' : 'Раздел пройден';
+        const head = on === 3 ? 'Блестяще!' : on === 2 ? 'Хорошо!' : 'Упражнение пройдено';
         if(lbl){ card.insertAdjacentHTML('afterbegin', '<h2 class="end-h107">' + head + '</h2>'); lbl.classList.add('end-l107'); }
         if(small){
           const txt = small.textContent, m = /Очки: \+(\d+)/.exec(txt);

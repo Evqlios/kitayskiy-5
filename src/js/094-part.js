@@ -49,7 +49,7 @@ function failView20(L, node, nt, errs, acc, misses){
     '<div class="ru">С первого раза верно: ' + (nt - errs) + ' из ' + nt + ' (' + Math.round(acc * 100) + '%)</div><div class="small">' + rule + '</div></div>' +
     (misses.length ? '<div class="box"><h3>Ошибки (' + misses.length + ')</h3>' + missRows20(misses) + (misses.length < errs ? '<div class="small">Часть ошибок была до перерыва и не сохранилась.</div>' : '') + '</div>' : '') +
     '<div class="row">' + (misses.length ? '<button class="b pri" id="f20fix">Повторить ошибки (' + misses.length + ') ▶</button>' : '') + '</div>' +
-    '<div class="row"><button class="b' + (misses.length ? '' : ' pri') + '" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти раздел заново') + '</button><button class="b" id="f20map">К карте</button></div>';
+    '<div class="row"><button class="b' + (misses.length ? '' : ' pri') + '" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти упражнение заново') + '</button><button class="b" id="f20map">К карте</button></div>';
   if(misses.length) $('#f20fix').onclick = () => startFix20(L, node, misses);
   $('#f20re').onclick = () => startSession(L, node, true);
   $('#f20map').onclick = () => { SS = null; st.open = L; route(); };
@@ -59,8 +59,8 @@ function fixEnd20(S){
   const L = S.L, node = S.orig20 || 'test', isTest = node === 'test';
   st.xp = (st.xp || 0) + (S.first - S.shows) * 2; save(); updChip();
   view.innerHTML = '<div class="card"><div class="lbl">Разбор ошибок — готово</div><div class="ru">С первого раза верно: ' + S.first + ' из ' + S.total + '</div>' +
-    '<div class="small">Это тренировка: зачёт ' + (isTest ? 'теста' : 'раздела') + ' она не меняет. Слова, на которых ошибся, вернутся в повторение.</div></div>' +
-    '<div class="row"><button class="b pri" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти раздел заново') + ' ▶</button></div><div class="row"><button class="b" id="f20map">К карте</button></div>';
+    '<div class="small">Это тренировка: зачёт ' + (isTest ? 'теста' : 'упражнения') + ' она не меняет. Слова, на которых ошибся, вернутся в повторение.</div></div>' +
+    '<div class="row"><button class="b pri" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти упражнение заново') + ' ▶</button></div><div class="row"><button class="b" id="f20map">К карте</button></div>';
   $('#f20re').onclick = () => startSession(L, node, true);
   $('#f20map').onclick = () => { SS = null; st.open = L; route(); };
   SS = null;

@@ -1,7 +1,8 @@
 /* ===== область занятий ===== */
 function inScope(it){
-  const s = st.scope;
-  if(s === 'core') return it.core;
+  let s = st.scope;
+  if(s === 'core') s = 'prog';                      // прежняя «обязательная часть» теперь — «Пройденное»: до текущего урока курса
+  if(s === 'prog'){ let m = NL; try{ const n = nextNode(); if(n) m = n.L; }catch(e){} return it.L <= m; }
   if(s === 'all') return true;
   if(s === 'opt') return !it.core;
   return it.L === parseInt(s.slice(1), 10);

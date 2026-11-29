@@ -18,7 +18,7 @@ function ring107(pc, label, cls){
   return '<svg class="ring107 ' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="v" cx="32" cy="32" r="26" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - Math.max(0, Math.min(1, pc)))).toFixed(1) + '"/></svg>' + (label != null ? '<b class="rl107">' + label + '</b>' : '');
 }
 function nodeBtn107(L, n, nx){
-  const meta = NODES.find(x => x[0] === n) || [n, '', n, ''], s = nodeStars(L, n), part = Math.round(100 * nodeFrac17(L, n)), cur = nx && nx.L === L && nx.n === n;
+  const meta0 = NODES.find(x => x[0] === n) || [n, '', n, ''], meta = [meta0[0], meta0[1], nodeLabel29(L, n, meta0[2]), meta0[3]], s = nodeStars(L, n), part = Math.round(100 * nodeFrac17(L, n)), cur = nx && nx.L === L && nx.n === n;
   const st3 = [1, 2, 3].map(i => '<i class="' + (i <= s ? 'on' : '') + '">' + icon('star') + '</i>').join('');
   return '<button class="nb107' + (s ? ' done' : '') + (cur ? ' cur' : '') + '" type="button" data-go="' + L + ':' + n + '" aria-label="' + esc(meta[2]) + (s ? ', звёзд: ' + s : cur ? ', следующий шаг' : '') + '">' +
     '<span class="nc107">' + (s ? icon('check') : icon(NODEIC107[n] || 'dot')) + (cur ? '<em>СТАРТ</em>' : '') + '</span>' +
@@ -66,20 +66,21 @@ function viewPathMap(){
   const cur = st.open || firstOpen(), nx = nextNode(), t = todayParts(), lv = level107(st.xp || 0), k = streakNow(), due = dueCount(), dg = dueGram17().length, ne = errCount56();
   let tot = 0, got = 0; for(let L = 1; L <= NL; L++) NODES.forEach(([n]) => { if(!nodeAv7(L, n)) return; tot++; got += nodeFrac17(L, n); });
   const next = nx ? { go: nx.L + ':' + nx.n, t: 'Продолжить', s: 'Урок ' + nx.L + ' · ' + nx.nm } : { go: 'rev', t: 'Повторить', s: 'Курс пройден: закрепляем слова' };
-  let h = '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div><div class="hrow107">' +
+  // Главное действие сразу под приветствием панды; цифры (серия, цель, очки, уровень) — ниже и компактнее
+  const cta = '<button class="cta107" type="button" data-go="' + next.go + '"><span>' + next.t + '</span><small>' + esc(next.s) + '</small><i>' + icon('arrow-right') + '</i></button>';
+  const dues = ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
+      (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '');
+  const stats = '<div class="hrow107">' +
     '<div class="hst107 fire' + (k ? ' on' : '') + '">' + icon('flame') + '<b>' + k + '</b><small>' + plural7(k, 'день', 'дня', 'дней') + ' подряд</small></div>' +
     '<div class="hgoal107"><div class="hg107">' + ring107(t.pc, t.label) + '</div><small>цель на сегодня</small></div>' +
     '<div class="hst107 xp">' + icon('star') + '<b>' + (st.xp || 0) + '</b><small>очков</small></div></div>' +
-    '<div class="lvl107"><div class="lt107"><b>Уровень ' + lv.n + ' · ' + esc(lv.name) + '</b><span class="hz">' + esc(lv.zh) + '</span></div><div class="lb107"><i style="width:' + Math.round(lv.pc * 100) + '%"></i></div><small>' + (lv.to ? 'До следующего уровня: ' + lv.left + ' очков' : 'Высший уровень') + '</small></div>' +
-    '<button class="cta107" type="button" data-go="' + next.go + '"><span>' + next.t + '</span><small>' + esc(next.s) + '</small><i>' + icon('arrow-right') + '</i></button>' +
-    ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
-      (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '') +
-    '</section>';
+    '<div class="lvl107"><div class="lt107"><b>Уровень ' + lv.n + ' · ' + esc(lv.name) + '</b><span class="hz">' + esc(lv.zh) + '</span></div><div class="lb107"><i style="width:' + Math.round(lv.pc * 100) + '%"></i></div></div>';
+  let h = '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div>' + cta + dues + stats + '</section>';
   // Прогресс курса: одна тонкая полоса «уроков пройдено X из 15» (раньше были башни «Великая стена» — выглядели как Lego)
   { let full = 0; for(let L = 1; L <= NL; L++){ const sg = NODES.filter(([n]) => nodeAv7(L, n)); if(sg.length && sg.every(([n]) => nodeStars(L, n))) full++; }
-    h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + ' · разделов ' + fmt17(got) + ' из ' + tot + '</small></div><div class="wb107"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
+    h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + '</small></div><div class="wb107"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
   BOOKSEC107.forEach(([a, b, ru, zh, c]) => {
-    h += '<h2 class="bs107 c-' + c + '"><small>Раздел ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
+    h += '<h2 class="bs107 c-' + c + '"><small>Часть ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
     for(let L = a; L <= b && L <= NL; L++) h += unit107(L, cur, nx);
   });
   view.innerHTML = h;

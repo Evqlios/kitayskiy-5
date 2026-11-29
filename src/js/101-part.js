@@ -28,10 +28,10 @@ window.addEventListener('load', async () => {
 
 [WORDS, CHARS, SENTS].forEach(a => a.forEach(x => { x.core = true; }));   // уроки 9–10 теперь обязательные
 (function init(){
-  const opts = [['all', 'Все уроки 1–' + NL]];
+  const opts = [['prog', 'Пройденное (до текущего урока)'], ['all', 'Все уроки 1–' + NL]];
   for(let L = 1; L <= NL; L++) opts.push(['l' + L, 'Урок ' + L + topicOf(L)]);
   $('#scopeSel').innerHTML = opts.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join('');
-  $('#scopeSel').value = st.scope;
+  $('#scopeSel').value = st.scope === 'core' ? 'prog' : st.scope;
   $('#rateSel').value = st.speed || 'm';
   $('#rateSel').onchange = e => { st.speed = e.target.value; save(); toast('Скорость: ' + e.target.selectedOptions[0].textContent.replace('🔊 ', '')); };
   $('#scopeSel').onchange = e => { st.scope = e.target.value; st.idx = 0; save(); route(); };

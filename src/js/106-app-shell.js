@@ -21,7 +21,7 @@ function exitSession106(){
 async function askExit106(){
   if(!SS) return;
   const prog = SS.answered || 0;
-  const go = await confirmDlg({ title: 'Выйти из раздела?', text: prog ? 'Твой прогресс в разделе сохранится: продолжишь с этого места.' : 'Ты ещё ничего не прошёл в этом разделе.', stay: 'Остаться', go: 'Выйти' });
+  const go = await confirmDlg({ title: 'Выйти из упражнения?', text: prog ? 'Твой прогресс сохранится: продолжишь с этого места.' : 'Ты ещё ничего не прошёл в этом упражнении.', stay: 'Остаться', go: 'Выйти' });
   if(go) exitSession106();
 }
 {

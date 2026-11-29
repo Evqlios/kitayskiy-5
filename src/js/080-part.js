@@ -44,7 +44,7 @@ function dyn57HTML(){
       '<div class="dw57">' + (r.m === null ? 'слов помню: —' : 'слов помню: <b>' + r.m + '</b>' + d) + '</div></div>';
   }).join('');
   return '<div class="card d57" id="dyn57"><b class="h11">Моя динамика</b><p class="small dz57">' + freezeLine57() + '</p>' + body +
-    (has === 0 ? '<p class="small">Пока нет занятий. Пройди первый раздел на «Пути»: здесь появится динамика по неделям.</p>' : has < 2 ? '<p class="small">Прошлые недели появятся здесь, когда позанимаешься неделю.</p>' : '') + '</div>';
+    (has === 0 ? '<p class="small">Пока нет занятий. Пройди первое упражнение на «Пути»: здесь появится динамика по неделям.</p>' : has < 2 ? '<p class="small">Прошлые недели появятся здесь, когда позанимаешься неделю.</p>' : '') + '</div>';
 }
 function viewStats(){
   viewStats0();
@@ -75,7 +75,7 @@ function viewStats(){
       '<label class="tg11"><input type="checkbox" id="setAuto" ' + (st.auto !== false ? 'checked' : '') + '><span>Звук сам, когда появляются иероглифы</span></label>' +
       '<label class="tg11"><input type="checkbox" id="setRuby" ' + (st.ruby !== false ? 'checked' : '') + '><span>Пиньинь над иероглифами</span></label>' +
       '<div class="sl11"><div class="slt11"><span>Подсветка при озвучке</span><b id="hloV"></b></div><input type="range" id="setHlo" min="-300" max="300" step="25" aria-label="Сдвиг подсветки"><div class="slh11"><span>раньше</span><span>позже</span></div></div></div>' +
-    '<details class="dt11"><summary>По урокам</summary><div class="ls-grid11">' + lessons.join('') + '</div><p class="small">Пройдено разделов в уроках: ' + fmt17(pd) + ' из ' + pt + '</p></details>' +
+    '<details class="dt11"><summary>По урокам</summary><div class="ls-grid11">' + lessons.join('') + '</div><p class="small">Пройдено упражнений в уроках: ' + fmt17(pd) + ' из ' + pt + '</p></details>' +
     '<details class="dt11" id="d11b"><summary>Перенос и сброс данных</summary></details>';
   const host = $('#d11b'); if(dlc) host.appendChild(dlc); if(bak) host.appendChild(bak);   // «Проверку звука» из статистики убрали: пользователю она ничего не говорит
   wireVoice65($('#voiceSeg'));

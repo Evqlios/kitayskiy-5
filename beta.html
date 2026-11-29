@@ -1218,6 +1218,10 @@ nav .tab{gap:0;justify-content:center}
 .tn115 .py{font-size:20px}.tn115 .hz{font-size:24px}.tn115 .ru{font-weight:700}.tn115 small{grid-column:1/-1;color:var(--mut);font-size:12px}
 /* закреплённая кнопка внутри карточки (правило, слова, введение): подложка цвета карточки, а не страницы */
 #stask .card>.row:last-child{background:linear-gradient(to bottom,transparent,var(--card) 28%)}
+
+.hubg114{margin:18px 2px 8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.ht107.rec114{border-color:var(--acc);position:relative}
+.rb114{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#fff;font:700 11px/16px var(--f-ui,inherit);font-style:normal}
 /* =====================================================================
    Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
    тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
@@ -1413,7 +1417,7 @@ function cleanState(o){
   put('tab', pickIn(tab, ['path', 'study', 'words', 'practice', 'topic', 'stats'])); put('theme', pickIn(o.theme, ['auto', 'light', 'dark'])); put('ls', pickIn(o.ls, ['hub', 'dict', 'learn', 'write', 'wlist', 'quiz', 'build', 'voice', 'topic', 'sit', 'theory', 'dialog13', 'roles13'])); put('sw', pickIn(sw, ['learn', 'write'])); put('sp', pickIn(sp, ['quiz', 'build', 'voice']));
   put('pm', pickIn(o.pm, ['on', 'off']));   // единый переключатель пиньиня
   put('deck', pickIn(o.deck, ['char', 'word'])); put('speed', pickIn(o.speed, ['s', 'm', 'n'])); put('voice', pickIn(o.voice, ['m', 'f'])); put('vf', pickIn(o.vf, ['f1', 'f4'])); put('vm', pickIn(o.vm, ['m6', 'm3', 'm5'])); put('qmode', pickIn(o.qmode, ['mix', 'py', 'tone', 'ru', 'hz', 'listen']));
-  if(typeof o.scope === 'string' && /^(core|all|opt|l([1-9]|10))$/.test(o.scope)) s.scope = o.scope;
+  if(typeof o.scope === 'string' && /^(core|prog|all|opt|l([1-9]|1[0-5]))$/.test(o.scope)) s.scope = o.scope;
   ['tiles', 'extra', 'listenMode', 'auto', 'qhint', 'tcum', 'ruby', 'rr', 'sfx'].forEach(k => put(k, bool(o[k])));
   ['idx', 'widx'].forEach(k => { if(Number.isFinite(o[k])) s[k] = clampN(o[k], 999); });
   if(Number.isFinite(o.ttopic)) s.ttopic = Math.max(1, Math.min(5, Math.floor(o.ttopic)));
@@ -1555,8 +1559,9 @@ function bindPlay(it, root){
 
 /* ===== область занятий ===== */
 function inScope(it){
-  const s = st.scope;
-  if(s === 'core') return it.core;
+  let s = st.scope;
+  if(s === 'core') s = 'prog';                      // прежняя «обязательная часть» теперь — «Пройденное»: до текущего урока курса
+  if(s === 'prog'){ let m = NL; try{ const n = nextNode(); if(n) m = n.L; }catch(e){} return it.L <= m; }
   if(s === 'all') return true;
   if(s === 'opt') return !it.core;
   return it.L === parseInt(s.slice(1), 10);
@@ -3697,8 +3702,10 @@ function subClick(e){
 
 /* ---------- 3. «Занятие»: что делать сейчас ---------- */
 function nodeAv28(L, n){ return n === 'sgu' ? lessonSgu(L).length > 0 : n === 'gram' ? lessonGram(L).length > 0 : n === 'phon' ? lessonPhon(L).length > 0 : true; }
+// Подпись упражнения: если слова урока разбиты на порции, первая называется «Слова, часть 1»
+function nodeLabel29(L, n, nm){ return (n === 'intro' && nodeAv7(L, 'intro2')) ? 'Слова, часть 1' : nm; }
 function nextNode(){
-  for(let L = 1; L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm }; }
+  for(let L = 1; L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; }
   return null;
 }
 const dueCount = () => WORD_DECK.filter(w => st.prog[w.id] && st.prog[w.id].d <= Date.now()).length;
@@ -3765,7 +3772,7 @@ function viewPath23(){
     if(due || dg) h += '<div class="due7"><div><b>Повторение сегодня</b><span>' + (due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '') + (due && dg ? ' · ' : '') + (dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : '') + '</span></div><button class="b" data-go="rev">🔁 Повторить</button></div>'; }
   const ne56 = errCount56();
   if(ne56) h += '<div class="due7"><div><b>Ошибки в заданиях: ' + ne56 + '</b><span>грамматика, фонетика, СГУ</span></div><button class="b" data-go="err">Повторить ошибки</button></div>';   // site56
-  h += '<h2 class="ptitle" style="margin-top:32px;margin-bottom:8px">Уроки 1–10</h2><p class="small" style="margin:0">Пройдено разделов: ' + fmt17(got) + ' из ' + tot + '. Раздел пройден, когда выполнен до конца; начатое засчитывается долей верных ответов (верно с первого раза на половину заданий — 0,5). Открыты все, можно начинать с любого.</p><div class="lessons">';
+  h += '<h2 class="ptitle" style="margin-top:32px;margin-bottom:8px">Уроки 1–10</h2><p class="small" style="margin:0">Пройдено упражнений: ' + fmt17(got) + ' из ' + tot + '. Раздел пройден, когда выполнен до конца; начатое засчитывается долей верных ответов (верно с первого раза на половину заданий — 0,5). Открыты все, можно начинать с любого.</p><div class="lessons">';
   for(let L = 1; L <= NL; L++){
     const wl = lessonWords(L), open = cur === L;
     const sg = NODES.filter(([n]) => nodeAv7(L, n)), dn = sg.reduce((a, [n]) => a + nodeFrac17(L, n), 0), full = sg.length && sg.every(([n]) => nodeStars(L, n));
@@ -4904,7 +4911,7 @@ function dyn57HTML(){
       '<div class="dw57">' + (r.m === null ? 'слов помню: —' : 'слов помню: <b>' + r.m + '</b>' + d) + '</div></div>';
   }).join('');
   return '<div class="card d57" id="dyn57"><b class="h11">Моя динамика</b><p class="small dz57">' + freezeLine57() + '</p>' + body +
-    (has === 0 ? '<p class="small">Пока нет занятий. Пройди первый раздел на «Пути»: здесь появится динамика по неделям.</p>' : has < 2 ? '<p class="small">Прошлые недели появятся здесь, когда позанимаешься неделю.</p>' : '') + '</div>';
+    (has === 0 ? '<p class="small">Пока нет занятий. Пройди первое упражнение на «Пути»: здесь появится динамика по неделям.</p>' : has < 2 ? '<p class="small">Прошлые недели появятся здесь, когда позанимаешься неделю.</p>' : '') + '</div>';
 }
 function viewStats(){
   viewStats0();
@@ -4935,7 +4942,7 @@ function viewStats(){
       '<label class="tg11"><input type="checkbox" id="setAuto" ' + (st.auto !== false ? 'checked' : '') + '><span>Звук сам, когда появляются иероглифы</span></label>' +
       '<label class="tg11"><input type="checkbox" id="setRuby" ' + (st.ruby !== false ? 'checked' : '') + '><span>Пиньинь над иероглифами</span></label>' +
       '<div class="sl11"><div class="slt11"><span>Подсветка при озвучке</span><b id="hloV"></b></div><input type="range" id="setHlo" min="-300" max="300" step="25" aria-label="Сдвиг подсветки"><div class="slh11"><span>раньше</span><span>позже</span></div></div></div>' +
-    '<details class="dt11"><summary>По урокам</summary><div class="ls-grid11">' + lessons.join('') + '</div><p class="small">Пройдено разделов в уроках: ' + fmt17(pd) + ' из ' + pt + '</p></details>' +
+    '<details class="dt11"><summary>По урокам</summary><div class="ls-grid11">' + lessons.join('') + '</div><p class="small">Пройдено упражнений в уроках: ' + fmt17(pd) + ' из ' + pt + '</p></details>' +
     '<details class="dt11" id="d11b"><summary>Перенос и сброс данных</summary></details>';
   const host = $('#d11b'); if(dlc) host.appendChild(dlc); if(bak) host.appendChild(bak);   // «Проверку звука» из статистики убрали: пользователю она ничего не говорит
   wireVoice65($('#voiceSeg'));
@@ -5743,7 +5750,7 @@ function failView20(L, node, nt, errs, acc, misses){
     '<div class="ru">С первого раза верно: ' + (nt - errs) + ' из ' + nt + ' (' + Math.round(acc * 100) + '%)</div><div class="small">' + rule + '</div></div>' +
     (misses.length ? '<div class="box"><h3>Ошибки (' + misses.length + ')</h3>' + missRows20(misses) + (misses.length < errs ? '<div class="small">Часть ошибок была до перерыва и не сохранилась.</div>' : '') + '</div>' : '') +
     '<div class="row">' + (misses.length ? '<button class="b pri" id="f20fix">Повторить ошибки (' + misses.length + ') ▶</button>' : '') + '</div>' +
-    '<div class="row"><button class="b' + (misses.length ? '' : ' pri') + '" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти раздел заново') + '</button><button class="b" id="f20map">К карте</button></div>';
+    '<div class="row"><button class="b' + (misses.length ? '' : ' pri') + '" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти упражнение заново') + '</button><button class="b" id="f20map">К карте</button></div>';
   if(misses.length) $('#f20fix').onclick = () => startFix20(L, node, misses);
   $('#f20re').onclick = () => startSession(L, node, true);
   $('#f20map').onclick = () => { SS = null; st.open = L; route(); };
@@ -5753,8 +5760,8 @@ function fixEnd20(S){
   const L = S.L, node = S.orig20 || 'test', isTest = node === 'test';
   st.xp = (st.xp || 0) + (S.first - S.shows) * 2; save(); updChip();
   view.innerHTML = '<div class="card"><div class="lbl">Разбор ошибок — готово</div><div class="ru">С первого раза верно: ' + S.first + ' из ' + S.total + '</div>' +
-    '<div class="small">Это тренировка: зачёт ' + (isTest ? 'теста' : 'раздела') + ' она не меняет. Слова, на которых ошибся, вернутся в повторение.</div></div>' +
-    '<div class="row"><button class="b pri" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти раздел заново') + ' ▶</button></div><div class="row"><button class="b" id="f20map">К карте</button></div>';
+    '<div class="small">Это тренировка: зачёт ' + (isTest ? 'теста' : 'упражнения') + ' она не меняет. Слова, на которых ошибся, вернутся в повторение.</div></div>' +
+    '<div class="row"><button class="b pri" id="f20re">' + (isTest ? 'Пройти тест заново' : 'Пройти упражнение заново') + ' ▶</button></div><div class="row"><button class="b" id="f20map">К карте</button></div>';
   $('#f20re').onclick = () => startSession(L, node, true);
   $('#f20map').onclick = () => { SS = null; st.open = L; route(); };
   SS = null;
@@ -6295,10 +6302,10 @@ window.addEventListener('load', async () => {
 
 [WORDS, CHARS, SENTS].forEach(a => a.forEach(x => { x.core = true; }));   // уроки 9–10 теперь обязательные
 (function init(){
-  const opts = [['all', 'Все уроки 1–' + NL]];
+  const opts = [['prog', 'Пройденное (до текущего урока)'], ['all', 'Все уроки 1–' + NL]];
   for(let L = 1; L <= NL; L++) opts.push(['l' + L, 'Урок ' + L + topicOf(L)]);
   $('#scopeSel').innerHTML = opts.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join('');
-  $('#scopeSel').value = st.scope;
+  $('#scopeSel').value = st.scope === 'core' ? 'prog' : st.scope;
   $('#rateSel').value = st.speed || 'm';
   $('#rateSel').onchange = e => { st.speed = e.target.value; save(); toast('Скорость: ' + e.target.selectedOptions[0].textContent.replace('🔊 ', '')); };
   $('#scopeSel').onchange = e => { st.scope = e.target.value; st.idx = 0; save(); route(); };
@@ -6917,7 +6924,7 @@ function exitSession106(){
 async function askExit106(){
   if(!SS) return;
   const prog = SS.answered || 0;
-  const go = await confirmDlg({ title: 'Выйти из раздела?', text: prog ? 'Твой прогресс в разделе сохранится: продолжишь с этого места.' : 'Ты ещё ничего не прошёл в этом разделе.', stay: 'Остаться', go: 'Выйти' });
+  const go = await confirmDlg({ title: 'Выйти из упражнения?', text: prog ? 'Твой прогресс сохранится: продолжишь с этого места.' : 'Ты ещё ничего не прошёл в этом упражнении.', stay: 'Остаться', go: 'Выйти' });
   if(go) exitSession106();
 }
 {
@@ -6953,7 +6960,7 @@ function ring107(pc, label, cls){
   return '<svg class="ring107 ' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="v" cx="32" cy="32" r="26" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - Math.max(0, Math.min(1, pc)))).toFixed(1) + '"/></svg>' + (label != null ? '<b class="rl107">' + label + '</b>' : '');
 }
 function nodeBtn107(L, n, nx){
-  const meta = NODES.find(x => x[0] === n) || [n, '', n, ''], s = nodeStars(L, n), part = Math.round(100 * nodeFrac17(L, n)), cur = nx && nx.L === L && nx.n === n;
+  const meta0 = NODES.find(x => x[0] === n) || [n, '', n, ''], meta = [meta0[0], meta0[1], nodeLabel29(L, n, meta0[2]), meta0[3]], s = nodeStars(L, n), part = Math.round(100 * nodeFrac17(L, n)), cur = nx && nx.L === L && nx.n === n;
   const st3 = [1, 2, 3].map(i => '<i class="' + (i <= s ? 'on' : '') + '">' + icon('star') + '</i>').join('');
   return '<button class="nb107' + (s ? ' done' : '') + (cur ? ' cur' : '') + '" type="button" data-go="' + L + ':' + n + '" aria-label="' + esc(meta[2]) + (s ? ', звёзд: ' + s : cur ? ', следующий шаг' : '') + '">' +
     '<span class="nc107">' + (s ? icon('check') : icon(NODEIC107[n] || 'dot')) + (cur ? '<em>СТАРТ</em>' : '') + '</span>' +
@@ -7001,20 +7008,21 @@ function viewPathMap(){
   const cur = st.open || firstOpen(), nx = nextNode(), t = todayParts(), lv = level107(st.xp || 0), k = streakNow(), due = dueCount(), dg = dueGram17().length, ne = errCount56();
   let tot = 0, got = 0; for(let L = 1; L <= NL; L++) NODES.forEach(([n]) => { if(!nodeAv7(L, n)) return; tot++; got += nodeFrac17(L, n); });
   const next = nx ? { go: nx.L + ':' + nx.n, t: 'Продолжить', s: 'Урок ' + nx.L + ' · ' + nx.nm } : { go: 'rev', t: 'Повторить', s: 'Курс пройден: закрепляем слова' };
-  let h = '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div><div class="hrow107">' +
+  // Главное действие сразу под приветствием панды; цифры (серия, цель, очки, уровень) — ниже и компактнее
+  const cta = '<button class="cta107" type="button" data-go="' + next.go + '"><span>' + next.t + '</span><small>' + esc(next.s) + '</small><i>' + icon('arrow-right') + '</i></button>';
+  const dues = ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
+      (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '');
+  const stats = '<div class="hrow107">' +
     '<div class="hst107 fire' + (k ? ' on' : '') + '">' + icon('flame') + '<b>' + k + '</b><small>' + plural7(k, 'день', 'дня', 'дней') + ' подряд</small></div>' +
     '<div class="hgoal107"><div class="hg107">' + ring107(t.pc, t.label) + '</div><small>цель на сегодня</small></div>' +
     '<div class="hst107 xp">' + icon('star') + '<b>' + (st.xp || 0) + '</b><small>очков</small></div></div>' +
-    '<div class="lvl107"><div class="lt107"><b>Уровень ' + lv.n + ' · ' + esc(lv.name) + '</b><span class="hz">' + esc(lv.zh) + '</span></div><div class="lb107"><i style="width:' + Math.round(lv.pc * 100) + '%"></i></div><small>' + (lv.to ? 'До следующего уровня: ' + lv.left + ' очков' : 'Высший уровень') + '</small></div>' +
-    '<button class="cta107" type="button" data-go="' + next.go + '"><span>' + next.t + '</span><small>' + esc(next.s) + '</small><i>' + icon('arrow-right') + '</i></button>' +
-    ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
-      (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '') +
-    '</section>';
+    '<div class="lvl107"><div class="lt107"><b>Уровень ' + lv.n + ' · ' + esc(lv.name) + '</b><span class="hz">' + esc(lv.zh) + '</span></div><div class="lb107"><i style="width:' + Math.round(lv.pc * 100) + '%"></i></div></div>';
+  let h = '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div>' + cta + dues + stats + '</section>';
   // Прогресс курса: одна тонкая полоса «уроков пройдено X из 15» (раньше были башни «Великая стена» — выглядели как Lego)
   { let full = 0; for(let L = 1; L <= NL; L++){ const sg = NODES.filter(([n]) => nodeAv7(L, n)); if(sg.length && sg.every(([n]) => nodeStars(L, n))) full++; }
-    h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + ' · разделов ' + fmt17(got) + ' из ' + tot + '</small></div><div class="wb107"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
+    h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + '</small></div><div class="wb107"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
   BOOKSEC107.forEach(([a, b, ru, zh, c]) => {
-    h += '<h2 class="bs107 c-' + c + '"><small>Раздел ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
+    h += '<h2 class="bs107 c-' + c + '"><small>Часть ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
     for(let L = a; L <= b && L <= NL; L++) h += unit107(L, cur, nx);
   });
   view.innerHTML = h;
@@ -7096,7 +7104,7 @@ const OKW107 = ['Верно!', 'Отлично!', 'Точно!', 'Так дер�
       if(card && !card.dataset.end107){
         card.dataset.end107 = '1'; card.classList.add('end107');
         const on = card.querySelectorAll('.stars107 i.on').length, lbl = card.querySelector('.lbl'), small = card.querySelector('.small'), ru = card.querySelector('.ru');
-        const head = on === 3 ? 'Блестяще!' : on === 2 ? 'Хорошо!' : 'Раздел пройден';
+        const head = on === 3 ? 'Блестяще!' : on === 2 ? 'Хорошо!' : 'Упражнение пройдено';
         if(lbl){ card.insertAdjacentHTML('afterbegin', '<h2 class="end-h107">' + head + '</h2>'); lbl.classList.add('end-l107'); }
         if(small){
           const txt = small.textContent, m = /Очки: \+(\d+)/.exec(txt);
@@ -7132,11 +7140,11 @@ document.addEventListener('keydown', e => {
    ===================================================================== */
 function doneSec107(){ return Object.values(st.pt || {}).filter(o => o && o.s > 0).length; }   // function, а не const: нужна «Пути» (модуль 107) уже при первом показе
 const ACH107 = [
-  ['first', 'star', 'Первый шаг', 'Пройди первый раздел', () => doneSec107() >= 1],
-  ['perfect', 'star', 'Три звезды', 'Пройди раздел на три звезды', () => Object.values(st.pt || {}).some(o => o && o.s >= 3)],
-  ['sec10', 'grid', 'Десять разделов', 'Пройди 10 разделов', () => doneSec107() >= 10],
-  ['sec50', 'grid', 'Пятьдесят разделов', 'Пройди 50 разделов', () => doneSec107() >= 50],
-  ['les1', 'book', 'Урок целиком', 'Пройди все разделы одного урока', () => lessonsFull10() >= 1],
+  ['first', 'star', 'Первый шаг', 'Пройди первое упражнение', () => doneSec107() >= 1],
+  ['perfect', 'star', 'Три звезды', 'Пройди упражнение на три звезды', () => Object.values(st.pt || {}).some(o => o && o.s >= 3)],
+  ['sec10', 'grid', 'Десять упражнений', 'Пройди 10 упражнений', () => doneSec107() >= 10],
+  ['sec50', 'grid', 'Пятьдесят упражнений', 'Пройди 50 упражнений', () => doneSec107() >= 50],
+  ['les1', 'book', 'Урок целиком', 'Пройди все упражнения одного урока', () => lessonsFull10() >= 1],
   ['les5', 'book', 'Пять уроков', 'Пройди пять уроков целиком', () => lessonsFull10() >= 5],
   ['les15', 'trophy', 'Весь курс', 'Пройди все 15 уроков', () => lessonsFull10() >= NL],
   ['str3', 'flame', 'Три дня подряд', 'Серия 3 дня', () => streakNow() >= 3],
@@ -7202,12 +7210,14 @@ const HUB107 = [
   ['topic', 'book', 'Топики', 'Выучи рассказ наизусть по шагам.'],
   ['sit', 'doc', 'Ситуации', 'Фразы из учебника, собранные по случаю.']
 ];
+// Плитки «Практики» по смыслу: слова и знаки / фразы и речь / рассказы
+const HUBG114 = [['Слова и знаки', ['learn', 'write', 'wlist', 'quiz']], ['Фразы и речь', ['build', 'voice', 'sit']], ['Рассказы', ['topic']]];
 function viewHub107(){
   const due = dueCount(), dg = dueGram17().length, ne = errCount56();
   view.innerHTML = '<h1 class="ptitle">Практика</h1><p class="small hubsub107">Тренируй то, что хочется. Порядок по урокам — на вкладке «Путь».</p>' +
     ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
       (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '') +
-    '<div class="hub107">' + HUB107.map(([k, ic, n, d]) => '<button type="button" class="ht107" data-hub="' + k + '"><span class="hi107">' + icon(ic) + '</span><b>' + n + '</b><small>' + d + '</small></button>').join('') + '</div>';
+    HUBG114.map(([title, keys]) => '<h3 class="hubg114">' + title + '</h3><div class="hub107">' + keys.map(k => HUB107.find(x => x[0] === k)).map(([k, ic, n, d]) => '<button type="button" class="ht107' + (k === 'learn' ? ' rec114' : '') + '" data-hub="' + k + '"><span class="hi107">' + icon(ic) + '</span><b>' + n + '</b>' + (k === 'learn' ? '<em class="rb114">Начни отсюда</em>' : '') + '<small>' + d + '</small></button>').join('') + '</div>').join('');
   view.onclick = e => {
     const g = e.target.closest('[data-go]'); if(g){ const v = g.dataset.go; startSession(0, v); return; }
     const h = e.target.closest('[data-hub]'); if(h){ st.ls = h.dataset.hub; save(); route(); }

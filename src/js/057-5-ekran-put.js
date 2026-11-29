@@ -11,7 +11,7 @@ function viewPath23(){
     if(due || dg) h += '<div class="due7"><div><b>Повторение сегодня</b><span>' + (due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '') + (due && dg ? ' · ' : '') + (dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : '') + '</span></div><button class="b" data-go="rev">🔁 Повторить</button></div>'; }
   const ne56 = errCount56();
   if(ne56) h += '<div class="due7"><div><b>Ошибки в заданиях: ' + ne56 + '</b><span>грамматика, фонетика, СГУ</span></div><button class="b" data-go="err">Повторить ошибки</button></div>';   // site56
-  h += '<h2 class="ptitle" style="margin-top:32px;margin-bottom:8px">Уроки 1–10</h2><p class="small" style="margin:0">Пройдено разделов: ' + fmt17(got) + ' из ' + tot + '. Раздел пройден, когда выполнен до конца; начатое засчитывается долей верных ответов (верно с первого раза на половину заданий — 0,5). Открыты все, можно начинать с любого.</p><div class="lessons">';
+  h += '<h2 class="ptitle" style="margin-top:32px;margin-bottom:8px">Уроки 1–10</h2><p class="small" style="margin:0">Пройдено упражнений: ' + fmt17(got) + ' из ' + tot + '. Раздел пройден, когда выполнен до конца; начатое засчитывается долей верных ответов (верно с первого раза на половину заданий — 0,5). Открыты все, можно начинать с любого.</p><div class="lessons">';
   for(let L = 1; L <= NL; L++){
     const wl = lessonWords(L), open = cur === L;
     const sg = NODES.filter(([n]) => nodeAv7(L, n)), dn = sg.reduce((a, [n]) => a + nodeFrac17(L, n), 0), full = sg.length && sg.every(([n]) => nodeStars(L, n));
