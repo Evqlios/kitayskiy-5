@@ -248,3 +248,7 @@ nav .tab.on:not(.tabc) .ic{color:var(--acc)}
 nav .tab.tabc .nt{margin-top:0}
 nav .tab{gap:0;justify-content:center}
 .me107{padding:10px 14px!important}
+/* приветствие: кнопка «Поехали» всегда в зоне видимости; если экран низкий — содержимое прокручивается, а не обрезается */
+#welcome.welcome{justify-content:safe center;overflow-y:auto}
+@media(max-height:900px){.welcome{gap:12px}.wl107{gap:8px}.wl107 li{padding:8px 12px}.wl107 li>span{width:40px;height:40px}.wh107 .seal{margin-bottom:8px}.wh107 h1{font-size:26px}.wh107 p{font-size:15px}}
+@media(max-height:700px){.wl107 li small,.wl107 li p{display:none}.wh107 p{display:none}}
