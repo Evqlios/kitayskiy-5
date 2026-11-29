@@ -22,7 +22,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   await p.click('.ht107[data-hub="quiz"]'); await p.waitForTimeout(400); if ((await p.evaluate(() => st.ls)) !== 'quiz') bad('плитка «Тест» не открыла тест');
   await p.click('#sub .hubbtn'); await p.waitForTimeout(300); if ((await p.evaluate(() => st.ls)) !== 'hub') bad('«‹ Меню» не вернуло в меню');
   // профиль и награды
-  await p.click('#nav >> text=Профиль'); await p.waitForTimeout(500);
+  await p.click('header .profbtn'); await p.waitForTimeout(500);
   const pr = await p.evaluate(() => ({ me: !!document.querySelector('.me107'), ach: document.querySelectorAll('.ai107').length, set: !!document.getElementById('setPm') && !!document.getElementById('setRR') }));
   if (!pr.me || pr.ach !== 16 || !pr.set) bad('профиль: ' + JSON.stringify(pr));
   // награда выдаётся при выполнении условия

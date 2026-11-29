@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { document.getElementById('welcome')?.remove(); localStorage.setItem('hz5how', '1'); }); await p.reload(); await p.waitForTimeout(1000); await p.evaluate(() => document.getElementById('welcome')?.remove());
     await p.evaluate(() => { document.querySelector('[data-tab="practice"]').click(); });
     await p.waitForTimeout(300);
-    await p.evaluate(() => { document.querySelector('#nav [data-tab="theory"]').click(); });
+    await p.evaluate(() => { st.tab='study'; st.ls='theory'; save(); route(); });
     await p.waitForTimeout(500); await p.screenshot({ path: `th_${name}_list.png` });
     out[name + '_cards'] = await p.evaluate(() => document.querySelectorAll('.th13c').length);
     out[name + '_first3'] = await p.evaluate(() => [...document.querySelectorAll('.th13c b')].slice(0, 3).map(x => x.textContent));
