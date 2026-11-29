@@ -189,7 +189,7 @@ const SHOT = process.env.SHOTDIR || '.';
 
   /* ---------- 6. «Статистика», тёмная тема, узкий экран ---------- */
   await p.evaluate(() => { WL.run = null; st.tab = 'stats'; route(); }); await p.waitForTimeout(300);
-  const stat = await p.evaluate(() => document.body.innerText); const wc = await p.evaluate(() => wlCount(wlAll().map(c => c.id))); if(!new RegExp('Пишу по памяти\\s*' + wc + '\\s*из 237').test(stat.replace(/\n/g, ' '))) bad('в «Статистике» нет строки «Пишу по памяти ' + wc + ' из 237»');
+  const stat = await p.evaluate(() => document.body.textContent); const wc = await p.evaluate(() => wlCount(wlAll().map(c => c.id))); if(!new RegExp('Пишу по памяти\\s*' + wc + '\\s*из 237').test(stat.replace(/\n/g, ' '))) bad('в «Статистике» нет строки «Пишу по памяти ' + wc + ' из 237»');
   await p.setViewportSize({ width: 320, height: 640 }); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; st.tab = 'study'; st.ls = 'wlist'; route(); }); await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(SHOT, 'wl_dark320.png'), fullPage: true });
   const hscroll = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth); if(hscroll) bad('горизонтальная прокрутка на 320 px');
