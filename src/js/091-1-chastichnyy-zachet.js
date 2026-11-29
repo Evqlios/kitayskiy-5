@@ -31,9 +31,9 @@ function commitPartial17(){
 }
 // Когда сохраняем: после ответа, при показе следующего задания, при ЛЮБОМ выходе (stopAll вызывает и ✕, и вкладки,
 // и route) и при уходе со страницы / сворачивании (на телефоне это и есть «закрыл браузер») — с немедленной записью на диск.
-function afterAnswer18(){ const r = afterAnswer17.apply(this, arguments); commitPartial17(); return r; }
 function renderTask18(){ commitPartial17(); return renderTask17.apply(this, arguments); }
-function stopAll(){ commitPartial17(); return stopAll17.apply(this, arguments); }
+// Остановка звука и записи прогресса раздела (три прежних слоя stopAll11 → stopAll17 → stopAll сведены в один)
+function stopAll(){ commitPartial17(); hlStop11(); playSeq++; try{ if(curAudio){ curAudio.pause(); curAudio = null; } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 addEventListener('pagehide', () => { commitPartial17(); flushSave(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden){ commitPartial17(); flushSave(); } });
 

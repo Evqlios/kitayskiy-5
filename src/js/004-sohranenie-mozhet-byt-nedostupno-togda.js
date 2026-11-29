@@ -1,7 +1,6 @@
 /* ===== сохранение (может быть недоступно — тогда работает только в памяти) ===== */
 const mem = {};
 function lsGet(k){ try{ const v = localStorage.getItem(k); return v === null ? mem[k] : v; }catch(e){ return mem[k]; } }
-function lsSet18(k, v){ mem[k] = v; try{ localStorage.setItem(k, v); }catch(e){} }
 const OLDTAB = { learn: ['words', 'learn'], quiz: ['practice', 'quiz'], build: ['practice', 'build'], voice: ['practice', 'voice'], write: ['words', 'write'] };
 let st = { deck:'char', scope:'core', tab:'path', sw:'learn', sp:'quiz', idx:0, prog:{}, tiles:true, extra:false, listenMode:false, qmode:'mix', auto:true };
 // всё, что приходит из localStorage или из кода импорта, проходит проверку: только ожидаемые ключи и типы

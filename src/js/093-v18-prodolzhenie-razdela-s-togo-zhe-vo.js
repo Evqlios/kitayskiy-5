@@ -131,10 +131,6 @@ function renderTask21(){
   return r;
 }
 // afterAnswer: помечаем, что на это задание ответили (до «Дальше»), и сразу пишем снимок
-function afterAnswer20(t, ok){
-  if(t && t.try18) ok = false;                                          // в «Собери фразу» уже была неверная попытка до выхода — не «с первого раза»
-  const r = afterAnswer18.call(this, t, ok); if(t) t.ans18 = true; rsSave18(); return r;
-}
 // «Собери фразу»: первая неверная попытка («Не совпало… одна попытка осталась») не трогает счётчики, а число попыток
 // живёт в локальной переменной экрана. Отмечаем её в задании, чтобы выход и вход не давали начать попытки заново.
 document.addEventListener('click', e => {
@@ -150,9 +146,4 @@ function route22(){ pend18(); if(SS && SH.length) closeSheet(); return route18.a
 // endSession: раздел пройден до конца — снимок больше не нужен
 function endSession20(){ if(SS) rsDel18(nodeKey(SS.L, SS.node)); return endSession18.apply(this, arguments); }
 
-// Основной прогресс (hz5v1) важнее снимков: если места в памяти браузера не хватило, удаляем снимки и пишем ещё раз.
-function lsSet24(k, v){
-  if(k === 'hz5v1'){ try{ localStorage.setItem(k, v); mem[k] = v; return; }catch(e){ try{ localStorage.removeItem(RS18_KEY); }catch(e2){} } }
-  return lsSet18.apply(this, arguments);
-}
 

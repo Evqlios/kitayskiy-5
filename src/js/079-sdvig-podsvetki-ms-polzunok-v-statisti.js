@@ -61,7 +61,6 @@ function tryPlay(c, k, text, onend){
   if(H && HL11 === H) H.seq = playSeq;
   return r;
 }
-function stopAll17(){ hlStop11(); return stopAll11.apply(this, arguments); }
 
 // нажали кнопку звука — запоминаем (для подсветки нужной строки и «звучащей» кнопки), даём отклик нажатия
 const SPKBTN11 = 'button.play, button.pl, button[data-say], #snd, #pall, #dp, #t10p, #t10all';

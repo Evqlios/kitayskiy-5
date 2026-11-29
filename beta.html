@@ -1541,7 +1541,6 @@ const WORD_DECK = WORDS.filter(w => w.kind !== 'sample');
 /* ===== сохранение (может быть недоступно — тогда работает только в памяти) ===== */
 const mem = {};
 function lsGet(k){ try{ const v = localStorage.getItem(k); return v === null ? mem[k] : v; }catch(e){ return mem[k]; } }
-function lsSet18(k, v){ mem[k] = v; try{ localStorage.setItem(k, v); }catch(e){} }
 const OLDTAB = { learn: ['words', 'learn'], quiz: ['practice', 'quiz'], build: ['practice', 'build'], voice: ['practice', 'voice'], write: ['words', 'write'] };
 let st = { deck:'char', scope:'core', tab:'path', sw:'learn', sp:'quiz', idx:0, prog:{}, tiles:true, extra:false, listenMode:false, qmode:'mix', auto:true };
 // всё, что приходит из localStorage или из кода импорта, проходит проверку: только ожидаемые ключи и типы
@@ -1636,7 +1635,6 @@ const topicOf = L => L2T[L] ? ' (топик ' + L2T[L] + ')' : '';
 /* ===== звук: сначала mp3 с мужским голосом (папка audio/), иначе голос браузера ===== */
 const audioFail = {};
 let curAudio = null;
-function stopAll11(){ playSeq++; try{ if(curAudio){ curAudio.pause(); curAudio = null; } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 let zhVoice = null;
 function pickVoice(){
   try{
@@ -3299,18 +3297,6 @@ function renderTask17(){
   if(t.k === 'show') return renderShow(t, box);
   if(t.k === 'mc') return renderMc(t, box);
   return renderBuild(t, box);
-}
-function afterAnswer17(t, ok){
-  if(!t.counted){
-    t.counted = true; SS.answered++; if(ok) SS.first++;
-    if(t.gid){
-      const gd = SS.gr || (SS.gr = {});                          // слова, уже оценённые в этой сессии: второе верное задание на то же слово повторно не оценивается (иначе 10 мин → сразу 2 суток)
-      if(ok && isWordId(t.gid)){ if(!gd[t.gid]){ gd[t.gid] = 1; grade(t.gid, true, 3); } }   // верный ответ по слову: оценка ставится сама («Нормально»); спрашивать «Трудно/Нормально/Легко» в курсе и в тесте не нужно (A.4)
-      else { if(isWordId(t.gid)) gd[t.gid] = 1; grade(t.gid, ok); }
-      if(isErrId(t.gid)) errMark56(t.gid, ok);   // site56: gram/phon/СГУ — неверный первый ответ в st.err, верный убирает
-    }
-  }
-  if(!ok && !t.retry){ const c = Object.assign({}, t, { retry: true, counted: true }); SS.q.push(c); }
 }
 // site56: учёт ошибок в заданиях gram/phon/СГУ
 function errMark56(id, ok){
@@ -4999,7 +4985,6 @@ function tryPlay(c, k, text, onend){
   if(H && HL11 === H) H.seq = playSeq;
   return r;
 }
-function stopAll17(){ hlStop11(); return stopAll11.apply(this, arguments); }
 
 // нажали кнопку звука — запоминаем (для подсветки нужной строки и «звучащей» кнопки), даём отклик нажатия
 const SPKBTN11 = 'button.play, button.pl, button[data-say], #snd, #pall, #dp, #t10p, #t10all';
@@ -5665,9 +5650,9 @@ function commitPartial17(){
 }
 // Когда сохраняем: после ответа, при показе следующего задания, при ЛЮБОМ выходе (stopAll вызывает и ✕, и вкладки,
 // и route) и при уходе со страницы / сворачивании (на телефоне это и есть «закрыл браузер») — с немедленной записью на диск.
-function afterAnswer18(){ const r = afterAnswer17.apply(this, arguments); commitPartial17(); return r; }
 function renderTask18(){ commitPartial17(); return renderTask17.apply(this, arguments); }
-function stopAll(){ commitPartial17(); return stopAll17.apply(this, arguments); }
+// Остановка звука и записи прогресса раздела (три прежних слоя stopAll11 → stopAll17 → stopAll сведены в один)
+function stopAll(){ commitPartial17(); hlStop11(); playSeq++; try{ if(curAudio){ curAudio.pause(); curAudio = null; } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 addEventListener('pagehide', () => { commitPartial17(); flushSave(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden){ commitPartial17(); flushSave(); } });
 
@@ -5844,10 +5829,6 @@ function renderTask21(){
   return r;
 }
 // afterAnswer: помечаем, что на это задание ответили (до «Дальше»), и сразу пишем снимок
-function afterAnswer20(t, ok){
-  if(t && t.try18) ok = false;                                          // в «Собери фразу» уже была неверная попытка до выхода — не «с первого раза»
-  const r = afterAnswer18.call(this, t, ok); if(t) t.ans18 = true; rsSave18(); return r;
-}
 // «Собери фразу»: первая неверная попытка («Не совпало… одна попытка осталась») не трогает счётчики, а число попыток
 // живёт в локальной переменной экрана. Отмечаем её в задании, чтобы выход и вход не давали начать попытки заново.
 document.addEventListener('click', e => {
@@ -5863,11 +5844,6 @@ function route22(){ pend18(); if(SS && SH.length) closeSheet(); return route18.a
 // endSession: раздел пройден до конца — снимок больше не нужен
 function endSession20(){ if(SS) rsDel18(nodeKey(SS.L, SS.node)); return endSession18.apply(this, arguments); }
 
-// Основной прогресс (hz5v1) важнее снимков: если места в памяти браузера не хватило, удаляем снимки и пишем ещё раз.
-function lsSet24(k, v){
-  if(k === 'hz5v1'){ try{ localStorage.setItem(k, v); mem[k] = v; return; }catch(e){ try{ localStorage.removeItem(RS18_KEY); }catch(e2){} } }
-  return lsSet18.apply(this, arguments);
-}
 
 /* =====================================================================
    v20 — экран незачёта и честный зачёт (блок A.2 + A.3 + A.5 плана).
@@ -5881,9 +5857,25 @@ function lsSet24(k, v){
    ===================================================================== */
 const SEC_PASS20 = 0.5;
 // первый неверный ответ на задание — запоминаем задание целиком (для списка и для «Повторить ошибки»)
+// Учёт ответа на задание. Прежние слои afterAnswer17 → 18 → 20 → afterAnswer сведены в одну функцию (порядок действий прежний):
+// 1) неверный с первой попытки запоминается для «Повторить ошибки»; 2) «Собери фразу» с неверной попыткой до выхода — не «с первого раза»;
+// 3) счётчики, оценка слова, ошибки gram/phon/СГУ, повтор неверного; 4) частичный зачёт, отметка «отвечено» и снимок для продолжения.
 function afterAnswer(t, ok){
   if(SS && !t.counted && (!ok || t.try18) && SS.node !== 'fix') (SS.miss20 = SS.miss20 || []).push(t);
-  return afterAnswer20.apply(this, arguments);
+  if(t && t.try18) ok = false;
+  if(!t.counted){
+    t.counted = true; SS.answered++; if(ok) SS.first++;
+    if(t.gid){
+      const gd = SS.gr || (SS.gr = {});                          // слова, уже оценённые в этой сессии: второе верное задание на то же слово повторно не оценивается (иначе 10 мин → сразу 2 суток)
+      if(ok && isWordId(t.gid)){ if(!gd[t.gid]){ gd[t.gid] = 1; grade(t.gid, true, 3); } }   // верный ответ по слову: оценка ставится сама («Нормально»); спрашивать «Трудно/Нормально/Легко» в курсе и в тесте не нужно (A.4)
+      else { if(isWordId(t.gid)) gd[t.gid] = 1; grade(t.gid, ok); }
+      if(isErrId(t.gid)) errMark56(t.gid, ok);   // site56: gram/phon/СГУ — неверный первый ответ в st.err, верный убирает
+    }
+  }
+  if(!ok && !t.retry){ const c = Object.assign({}, t, { retry: true, counted: true }); SS.q.push(c); }
+  commitPartial17();
+  if(t) t.ans18 = true;
+  rsSave18();
 }
 // чистая копия задания для повторной попытки: без отметок «отвечено», варианты в новом порядке
 function cleanTask20(t){
@@ -6128,8 +6120,12 @@ window.addEventListener('unhandledrejection', ev => errLog24('promise', ev.reaso
 // 2) не приняли запись — сообщаем; «хранилища нет вообще» (приватный режим, песочница) отличаем от «память заполнена»
 let quotaToast24 = 0;
 const lsDead24 = () => { try{ localStorage.setItem('hz5t', '1'); localStorage.removeItem('hz5t'); return false; }catch(e){ return !/quota/i.test(String(e && (e.name + e.message))) ; } };
+// Запись в localStorage (три прежних слоя lsSet18 → lsSet24 → lsSet сведены в один).
+// Основной прогресс (hz5v1) важнее снимков: если места в памяти браузера не хватило, удаляем снимки и пишем ещё раз.
 function lsSet(k, v){
-  const r = lsSet24.apply(this, arguments);
+  let r, done = false;
+  if(k === 'hz5v1'){ try{ localStorage.setItem(k, v); mem[k] = v; done = true; }catch(e){ try{ localStorage.removeItem(RS18_KEY); }catch(e2){} } }
+  if(!done){ mem[k] = v; try{ localStorage.setItem(k, v); }catch(e){} }
   if(k === 'hz5v1'){
     let saved = false;
     try{ saved = localStorage.getItem(k) === String(v); }catch(e){}

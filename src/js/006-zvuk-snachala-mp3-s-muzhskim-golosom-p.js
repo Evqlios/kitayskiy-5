@@ -1,7 +1,6 @@
 /* ===== звук: сначала mp3 с мужским голосом (папка audio/), иначе голос браузера ===== */
 const audioFail = {};
 let curAudio = null;
-function stopAll11(){ playSeq++; try{ if(curAudio){ curAudio.pause(); curAudio = null; } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 let zhVoice = null;
 function pickVoice(){
   try{

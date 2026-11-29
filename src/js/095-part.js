@@ -170,8 +170,12 @@ window.addEventListener('unhandledrejection', ev => errLog24('promise', ev.reaso
 // 2) не приняли запись — сообщаем; «хранилища нет вообще» (приватный режим, песочница) отличаем от «память заполнена»
 let quotaToast24 = 0;
 const lsDead24 = () => { try{ localStorage.setItem('hz5t', '1'); localStorage.removeItem('hz5t'); return false; }catch(e){ return !/quota/i.test(String(e && (e.name + e.message))) ; } };
+// Запись в localStorage (три прежних слоя lsSet18 → lsSet24 → lsSet сведены в один).
+// Основной прогресс (hz5v1) важнее снимков: если места в памяти браузера не хватило, удаляем снимки и пишем ещё раз.
 function lsSet(k, v){
-  const r = lsSet24.apply(this, arguments);
+  let r, done = false;
+  if(k === 'hz5v1'){ try{ localStorage.setItem(k, v); mem[k] = v; done = true; }catch(e){ try{ localStorage.removeItem(RS18_KEY); }catch(e2){} } }
+  if(!done){ mem[k] = v; try{ localStorage.setItem(k, v); }catch(e){} }
   if(k === 'hz5v1'){
     let saved = false;
     try{ saved = localStorage.getItem(k) === String(v); }catch(e){}

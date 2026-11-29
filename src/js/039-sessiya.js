@@ -23,18 +23,6 @@ function renderTask17(){
   if(t.k === 'mc') return renderMc(t, box);
   return renderBuild(t, box);
 }
-function afterAnswer17(t, ok){
-  if(!t.counted){
-    t.counted = true; SS.answered++; if(ok) SS.first++;
-    if(t.gid){
-      const gd = SS.gr || (SS.gr = {});                          // слова, уже оценённые в этой сессии: второе верное задание на то же слово повторно не оценивается (иначе 10 мин → сразу 2 суток)
-      if(ok && isWordId(t.gid)){ if(!gd[t.gid]){ gd[t.gid] = 1; grade(t.gid, true, 3); } }   // верный ответ по слову: оценка ставится сама («Нормально»); спрашивать «Трудно/Нормально/Легко» в курсе и в тесте не нужно (A.4)
-      else { if(isWordId(t.gid)) gd[t.gid] = 1; grade(t.gid, ok); }
-      if(isErrId(t.gid)) errMark56(t.gid, ok);   // site56: gram/phon/СГУ — неверный первый ответ в st.err, верный убирает
-    }
-  }
-  if(!ok && !t.retry){ const c = Object.assign({}, t, { retry: true, counted: true }); SS.q.push(c); }
-}
 // site56: учёт ошибок в заданиях gram/phon/СГУ
 function errMark56(id, ok){
   const now = Date.now();
