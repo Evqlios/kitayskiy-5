@@ -7,19 +7,19 @@
 :root{
   --bg:#f2f2f2; --bg2:#e9e9ea; --card:#ffffff; --ink:#111111; --mut:#666666; --line:#e2e2e3; --edge:#cdcdd0;
   --acc:#c0301f; --acc-h:#9c2517; --acc-soft:#fbeae7; --on-acc:#ffffff;
-  --good:#12803c; --good-soft:#e2f4e8; --warn:#8a5700; --warn-soft:#fbf0d8; --bad:#c0301f;
+  --good:#12803c; --good-soft:#e2f4e8; --warn:#8a5700; --warn-soft:#fbf0d8; --bad:#a8123f;
   --chip:#e9e9ea; --gridc:#dedee0; --rad:14px; --r-ctl:12px; --grn:#12803c; --grn-soft:#e2f4e8; --gold:#d99a00; --blu:#c0301f;
   --f-head:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
   --bg:#151515; --bg2:#2a2a2b; --card:#212121; --ink:#f5f5f5; --mut:#a3a3a6; --line:#323234; --edge:#4a4a4d;
-  --acc:#ff6b5a; --acc-h:#e0503f; --acc-soft:#3b2522; --on-acc:#1b0c0a;
-  --good:#4cc77a; --good-soft:#1c3427; --warn:#eebf55; --warn-soft:#3a3115; --bad:#ff7d74;
+  --acc:#f2685a; --acc-h:#d9503f; --acc-soft:#3b2522; --on-acc:#1b0c0a;
+  --good:#4cc77a; --good-soft:#1c3427; --warn:#eebf55; --warn-soft:#3a3115; --bad:#ff8fa8;
   --chip:#2a2a2b; --gridc:#38383a; --grn:#4cc77a; --grn-soft:#1c3427; --gold:#e8b84a; --blu:#ff6b5a}}
 :root[data-theme=dark]{
   --bg:#151515; --bg2:#2a2a2b; --card:#212121; --ink:#f5f5f5; --mut:#a3a3a6; --line:#323234; --edge:#4a4a4d;
-  --acc:#ff6b5a; --acc-h:#e0503f; --acc-soft:#3b2522; --on-acc:#1b0c0a;
-  --good:#4cc77a; --good-soft:#1c3427; --warn:#eebf55; --warn-soft:#3a3115; --bad:#ff7d74;
+  --acc:#f2685a; --acc-h:#d9503f; --acc-soft:#3b2522; --on-acc:#1b0c0a;
+  --good:#4cc77a; --good-soft:#1c3427; --warn:#eebf55; --warn-soft:#3a3115; --bad:#ff8fa8;
   --chip:#2a2a2b; --gridc:#38383a; --grn:#4cc77a; --grn-soft:#1c3427; --gold:#e8b84a; --blu:#ff6b5a}
 
 html,body{background:var(--bg)}
@@ -243,3 +243,17 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .bs107 small{letter-spacing:.4px}
 .vlist66 button.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .vlist66 button.on b{font-weight:600}
+
+/* по замечаниям критика: развести акцент и ошибку, меньше красного в тексте */
+.opt.right{background:var(--good-soft)!important;border-color:transparent!important;box-shadow:none;color:var(--ink)!important}
+.opt.wrong{background:color-mix(in srgb,var(--bad) 14%,var(--card))!important;border-color:transparent!important;box-shadow:none;color:var(--ink)!important}
+.opt.wrong::after{content:"×";margin-left:6px;color:var(--bad);font-weight:700}
+.opt.right::after{content:"✓";margin-left:6px;color:var(--good);font-weight:700}
+.fb.no .t{color:var(--bad)}
+.fb.no{box-shadow:inset 3px 0 0 var(--bad)}
+.py,i.py,.ex .py,.dr .py,.nwpre .nwrow .py{color:var(--mut)}
+.card>.py,.sess .card .py{color:var(--ink)}
+.ex13 i{color:var(--mut)}
+.plate{border:1.5px solid var(--edge)}
+.mav107{box-shadow:none!important;border:0!important}
+.nc107 em{display:none}
