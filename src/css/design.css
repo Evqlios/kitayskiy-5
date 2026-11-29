@@ -12,12 +12,12 @@
   --f-head:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#1a1612; --bg2:#231e18; --card:#2b251e; --ink:#f6efe4; --mut:#b9ad9c; --line:#41382d; --edge:#5a4e3f;
+  --bg:#1a1612; --bg2:#231e18; --card:#2b251e; --ink:#f6efe4; --mut:#c6baa8; --line:#4c4034; --edge:#6d5e4b;
   --acc:#ff7a5c; --acc-h:#e25e41; --acc-soft:#4a2a22; --on-acc:#2a0f08;
   --good:#5fd896; --good-soft:#1f3a2b; --warn:#f2c35a; --warn-soft:#3d3014; --bad:#ff8a78;
   --chip:#352d24; --gridc:#4a4033; --grn:#5fd896; --grn-soft:#1f3a2b; --gold:#ffc83d; --blu:#74b0ff}}
 :root[data-theme=dark]{
-  --bg:#1a1612; --bg2:#231e18; --card:#2b251e; --ink:#f6efe4; --mut:#b9ad9c; --line:#41382d; --edge:#5a4e3f;
+  --bg:#1a1612; --bg2:#231e18; --card:#2b251e; --ink:#f6efe4; --mut:#c6baa8; --line:#4c4034; --edge:#6d5e4b;
   --acc:#ff7a5c; --acc-h:#e25e41; --acc-soft:#4a2a22; --on-acc:#2a0f08;
   --good:#5fd896; --good-soft:#1f3a2b; --warn:#f2c35a; --warn-soft:#3d3014; --bad:#ff8a78;
   --chip:#352d24; --gridc:#4a4033; --grn:#5fd896; --grn-soft:#1f3a2b; --gold:#ffc83d; --blu:#74b0ff}
@@ -112,9 +112,9 @@ nav .tab .ic{width:26px;height:26px}
 :root[data-theme=dark] button.play{background:var(--acc);color:var(--on-acc)}
 :root[data-theme=dark] button.play:hover{background:var(--acc-h)}
 :root[data-theme=dark] .seg{background:#14110d;border:1px solid var(--line)}
-:root[data-theme=dark] .seg button.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+:root[data-theme=dark] .seg button.on{background:#6a382a;color:#ffd9cf;font-weight:800;box-shadow:inset 0 0 0 2px var(--acc)}
 :root[data-theme=dark] .dr{border-bottom-color:var(--line)}
-:root[data-theme=dark] .toast{background:#f6efe4;color:#2b251e}
+:root[data-theme=dark] .toast{background:#3a3128;color:#f6efe4;border:1px solid var(--edge)}
 :root[data-theme=dark] .banner{background:var(--bg2)}
 :root[data-theme=dark] input,:root[data-theme=dark] select{background:var(--bg2);color:var(--ink);border-color:var(--edge)}
 :root[data-theme=dark] .dchips114 button{background:var(--bg2)}
@@ -122,7 +122,13 @@ nav .tab .ic{width:26px;height:26px}
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]) button.play{background:var(--acc);color:var(--on-acc)}
   :root:not([data-theme=light]) .seg{background:#14110d;border:1px solid var(--line)}
-  :root:not([data-theme=light]) .seg button.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
-  :root:not([data-theme=light]) .toast{background:#f6efe4;color:#2b251e}
+  :root:not([data-theme=light]) .seg button.on{background:#6a382a;color:#ffd9cf;font-weight:800;box-shadow:inset 0 0 0 2px var(--acc)}
+  :root:not([data-theme=light]) .toast{background:#3a3128;color:#f6efe4;border:1px solid var(--edge)}
   :root:not([data-theme=light]) .dchips114 button.on{background:var(--acc);color:var(--on-acc)}
 }
+
+:root[data-theme=dark] .tg11 input{background:#6d5e4b}
+:root[data-theme=dark] .tg11 input:checked{background:var(--good)}
+:root[data-theme=dark] .band107,:root[data-theme=dark] .bs107{filter:saturate(.75) brightness(.85)}
+:root[data-theme=dark] .lb107,:root[data-theme=dark] .wb107{background:#4c4034}
+:root[data-theme=dark] .unit107.open,:root[data-theme=dark] .unit107.cur{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
