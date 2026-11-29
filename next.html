@@ -1900,7 +1900,9 @@ function modesFor(it){
   if(toneOptions(it)) m.push('tone');
   return m;
 }
-function distract10(it, n, key){
+// Подбор неверных вариантов (похожие знаки). Прежние слои distract10 → distract сведены в одну функцию: ключ сравнения «омофоны не считаются разными» (noHom10, 070).
+function distract(it, n, key){
+  key = noHom10(it, key);
   const pool = deckAll().filter(x => x.id !== it.id);
   const scored = pool.map(x => ({ x, s: sim(it, x) + Math.random() * 2.5 })).sort((p, q) => q.s - p.s);
   const seen = new Set([key(it)]); const out = [];
@@ -3095,7 +3097,9 @@ const lessonWords = L => WORD_DECK.filter(w => w.L === L && isPlain(w));
 const poolUpTo = L => { const p = WORD_DECK.filter(w => w.L <= L && isPlain(w)); return p.length >= 8 ? p : WORD_DECK.filter(isPlain); };
 const lessonSents = L => SENTS.filter(s => !s.dup && s.L === L);
 const lessonSgu = L => SG.filter(e => e.L === L);
-function distW10(it, n, pool, key){
+// То же для слов урока (пул задан). Прежние слои distW10 → distW сведены в одну функцию.
+function distW(it, n, pool, key){
+  key = noHom10(it, key);
   const sc = pool.filter(x => x.id !== it.id).map(x => ({ x, s: sim(it, x) + Math.random() * 2.5 })).sort((a, b) => b.s - a.s);
   const seen = new Set([key(it)]), out = [];
   for(const { x } of sc){ const k = key(x); if(!seen.has(k)){ seen.add(k); out.push(x); if(out.length === n) break; } }
@@ -4299,8 +4303,6 @@ const snd10 = it => String(it && !it.tokens ? (it.disp || it.py || '') : '').toL
 const sameSnd10 = (a, b) => { const x = snd10(a), y = snd10(b); return !!x && x === y; };
 // Хитрость: у «омофона» ключ такой же, как у правильного ответа, а генератор пропускает варианты с уже виденным ключом.
 const noHom10 = (it, key) => key(it) !== it.hz ? key : (x => (x.id !== it.id && sameSnd10(it, x)) ? key(it) : key(x));
-function distW(it, n, pool, key){ return distW10(it, n, pool, noHom10(it, key)); }
-function distract(it, n, key){ return distract10(it, n, noHom10(it, key)); }
 
 /* ---------- 2. возврат на место ---------- */
 let RET10 = null, LAST10 = null, NAV10 = false, KEY10 = '';

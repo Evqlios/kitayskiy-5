@@ -19,7 +19,9 @@ const lessonWords = L => WORD_DECK.filter(w => w.L === L && isPlain(w));
 const poolUpTo = L => { const p = WORD_DECK.filter(w => w.L <= L && isPlain(w)); return p.length >= 8 ? p : WORD_DECK.filter(isPlain); };
 const lessonSents = L => SENTS.filter(s => !s.dup && s.L === L);
 const lessonSgu = L => SG.filter(e => e.L === L);
-function distW10(it, n, pool, key){
+// То же для слов урока (пул задан). Прежние слои distW10 → distW сведены в одну функцию.
+function distW(it, n, pool, key){
+  key = noHom10(it, key);
   const sc = pool.filter(x => x.id !== it.id).map(x => ({ x, s: sim(it, x) + Math.random() * 2.5 })).sort((a, b) => b.s - a.s);
   const seen = new Set([key(it)]), out = [];
   for(const { x } of sc){ const k = key(x); if(!seen.has(k)){ seen.add(k); out.push(x); if(out.length === n) break; } }

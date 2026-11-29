@@ -27,7 +27,9 @@ function modesFor(it){
   if(toneOptions(it)) m.push('tone');
   return m;
 }
-function distract10(it, n, key){
+// Подбор неверных вариантов (похожие знаки). Прежние слои distract10 → distract сведены в одну функцию: ключ сравнения «омофоны не считаются разными» (noHom10, 070).
+function distract(it, n, key){
+  key = noHom10(it, key);
   const pool = deckAll().filter(x => x.id !== it.id);
   const scored = pool.map(x => ({ x, s: sim(it, x) + Math.random() * 2.5 })).sort((p, q) => q.s - p.s);
   const seen = new Set([key(it)]); const out = [];
