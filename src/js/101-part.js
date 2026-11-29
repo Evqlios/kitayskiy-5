@@ -8,6 +8,7 @@
 window.addEventListener('load', async () => {
   try{
     const okHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if(VERSION25 === 'Next') return;                 // тестовая страница без воркера: он бы вытеснил воркер боевой страницы (в одной области только один)
     if(!('serviceWorker' in navigator) || !okHost || !/\/(site\d+|beta)\.html$/.test(location.pathname)) return;
     const sc = new URL('./', location.href).pathname, me = /^site\d+$/.test(VERSION25) ? +VERSION25.replace(/\D/g, '') : 1000;   // Beta новее любого siteNN
     // site51: страница СТАРОЙ версии (закладка, окно иконки, откат) не должна откатывать воркер назад: если в области уже стоит воркер новее — не регистрируем

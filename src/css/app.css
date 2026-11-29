@@ -267,3 +267,5 @@ nav .tab{gap:0;justify-content:center}
 
 .nohear114{margin-top:10px;text-align:center}.nohear114 .b{padding:6px 12px;min-height:36px;font-size:13px}.nohear114 .cp{display:block;margin-bottom:6px;font-weight:700;color:var(--acc)}
 .nohear114 .cp[hidden]{display:none}
+
+.nxbadge{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;padding:2px 8px;border-radius:99px;background:#7a1d94;color:#fff;font:700 11px/16px var(--f-ui,inherit);letter-spacing:.5px;pointer-events:none;opacity:.85}
