@@ -1210,6 +1210,8 @@ nav .tab{gap:0;justify-content:center}
 #welcome.welcome{justify-content:safe center;overflow-y:auto}
 @media(max-height:900px){.welcome{gap:12px}.wl107{gap:8px}.wl107 li{padding:8px 12px}.wl107 li>span{width:40px;height:40px}.wh107 .seal{margin-bottom:8px}.wh107 h1{font-size:26px}.wh107 p{font-size:15px}}
 @media(max-height:700px){.wl107 li small,.wl107 li p{display:none}.wh107 p{display:none}}
+/* «Письмо»: поле уменьшается по высоте экрана, чтобы кнопки «Заново / Знак / Обводи» не прятались под нижней панелью */
+#steps ~ .pad{width:min(100%,max(210px,calc(100dvh - 590px)));max-width:100%;margin-left:auto;margin-right:auto}
 /* =====================================================================
    Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
    тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
