@@ -88,7 +88,7 @@ function nextBtn10(t, fbHTML, ok){
 function renderShow15(t, box){
   const it = t.it;
   // Слово на экране — только знак, пиньинь, значение и звук; разбор знака и примеры свёрнуты («Подробнее»), чтобы не перегружать новичка.
-  const shows = SS.tasks.filter(x => x.k === 'show' && !x.nwlist && !x.intro15), pos = shows.indexOf(t) + 1;
+  const shows = SS.tasks.filter(x => x.k === 'show' && !x.nwlist && !x.intro15 && !x.primer && !x.rulelist), pos = shows.indexOf(t) + 1;
   const more = '<div class="chips">' + chips(it) + '</div>' + ctxHTML(it, { fold: true });
   box.innerHTML = cardHTML(it, { src: false, tag: (t.name ? 'Имя из урока' : 'Новое слово') + (pos ? ' · ' + pos + ' из ' + shows.length : '') }) + (more ? '<details class="dt11 more113"><summary>Подробнее: разбор знака, примеры</summary>' + more + '</details>' : '') + '<div class="row"><button class="b pri" id="snx">Запомнил ▶</button></div>';
   bindPlay(it, box); playItem(it);

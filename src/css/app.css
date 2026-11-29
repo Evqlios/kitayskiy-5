@@ -254,3 +254,7 @@ nav .tab{gap:0;justify-content:center}
 @media(max-height:700px){.wl107 li small,.wl107 li p{display:none}.wh107 p{display:none}}
 /* «Письмо»: поле уменьшается по высоте экрана, чтобы кнопки «Заново / Знак / Обводи» не прятались под нижней панелью */
 #steps ~ .pad{width:min(100%,max(210px,calc(100dvh - 590px)));max-width:100%;margin-left:auto;margin-right:auto}
+
+.primer115 .py{color:var(--acc);font-weight:700}
+.tn115{display:grid;grid-template-columns:56px 40px 1fr;align-items:center;gap:4px 8px;width:100%;margin:6px 0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tn115 .py{font-size:20px}.tn115 .hz{font-size:24px}.tn115 .ru{font-weight:700}.tn115 small{grid-column:1/-1;color:var(--mut);font-size:12px}
