@@ -228,3 +228,15 @@ details.ach107[open]>summary{margin-bottom:10px}
 .vlist66 button span,.vlist66 button i{display:none!important}
 .slh11{display:none}
 @media(max-width:360px){.profbtn{padding:0 8px;gap:3px;height:40px}.profbtn .ic{width:20px;height:20px}.profbtn b{font-size:12px}}
+nav{grid-template-columns:repeat(3,1fr)!important;justify-items:stretch}
+nav .tab{max-width:none;width:100%}
+
+/* словарь: закреплённая панель поиска и фильтров, уроки — полоса чипов */
+.dfix114{position:sticky;z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px}
+.dchips114{display:flex;gap:6px;overflow-x:auto;margin:8px 0 6px;padding-bottom:2px;scrollbar-width:none;align-items:center}
+.dchips114::-webkit-scrollbar{display:none}
+.dchips114 .dcl114{flex:none;font-size:12px;color:var(--mut);margin-right:2px}
+.dchips114 button{flex:none;min-width:40px;height:36px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px var(--f-ui,inherit);cursor:pointer}
+.dchips114 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.drow114{display:flex;gap:8px;flex-wrap:wrap}.drow114 .seg{flex:1;min-width:150px}
+.drow114{flex-wrap:nowrap}.drow114 .seg{flex:1 1 0;min-width:0}.drow114 .seg button{padding:8px 4px;font-size:13px;min-width:0}
