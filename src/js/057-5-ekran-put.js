@@ -19,7 +19,7 @@ function viewPath23(){
       esc(LTITLE[L] || wl.slice(0, 5).map(w => w.hz).join(' ') + (topicOf(L) ? ' ·' + topicOf(L) : '')) + '</span></span><span class="lst">' + fmt17(dn) + ' из ' + sg.length + icon('chevron-right') + '</span></button>' +
       '<div class="lpr"><i style="width:' + Math.round(100 * dn / Math.max(1, sg.length)) + '%"></i></div>';
     if(open){
-      h += '<div class="nodes">' + NODES.filter(x => (x[0] !== 'intro2' || L === 6) && !nodeHid(x[0])).map(([n, ic, nm, ds]) => {
+      h += '<div class="nodes">' + NODES.filter(x => (!/^intro[2-4]$/.test(x[0]) || nodeAv7(L, x[0])) && !nodeHid(x[0])).map(([n, ic, nm, ds]) => {
         const s = nodeStars(L, n), av = nodeAv7(L, n);
         return '<button class="node' + (s ? ' done' : '') + (av ? '' : ' off') + '" data-go="' + L + ':' + n + '"><span class="ni2">' + ic + '</span><b>' + nm + '</b><small>' + (av ? ds : 'упражнения этого урока ещё не добавлены') + '</small>' + partBadge17(L, n, s) + '<span class="stars" aria-label="Результат: ' + s + ' из 3">' + [1, 2, 3].map(i => icon(i <= s ? 'dot' : 'ring')).join('') + '</span></button>';
       }).join('') + '</div>';

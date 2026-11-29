@@ -47,14 +47,16 @@ function viewLearn(){
     const flipFn = () => {
       const r = $('#flipRow'); if(r) r.style.display = 'none';
       const bk = $('#back'); if(!bk) return;
-      bk.innerHTML = cardHTML(it, { tag: 'Ответ' }) +
-        (typeof ctxHTML === 'function' ? ctxHTML(it, { fold: true }) : '') +
-        '<div class="lbl" style="margin-top:12px">Насколько легко вспомнилось?</div>' +
+      // Обратная сторона: знак уже виден выше, поэтому не повторяем его. Коротко: пиньинь, значение, сразу кнопки оценки; подробности свёрнуты.
+      const tn = (typeof toneHint === 'function' && toneHint(it)) ? '<div class="tn">' + esc(toneHint(it)) + '</div>' : '';
+      const more = (typeof ctxHTML === 'function' ? ctxHTML(it, { fold: true }) : '');
+      bk.innerHTML = '<div class="card ans113"><div class="py">' + esc(pyOf(it)) + '</div><div class="ru">' + esc(it.ru) + '</div>' + (it.note ? '<div class="note">' + esc(it.note) + '</div>' : '') + tn + '</div>' +
         '<div class="row fsrs-row">' +
           '<button class="b fsrs-btn" data-r="1" style="border-color:#e74c3c;color:#e74c3c">Ещё раз</button>' +
           '<button class="b fsrs-btn" data-r="3" style="border-color:var(--ok);color:var(--ok)">Помню</button>' +
           '<button class="b fsrs-btn" data-r="4" style="border-color:var(--acc);color:var(--acc)">Легко</button>' +
-        '</div>';
+        '</div>' +
+        (more ? '<details class="dt11 more113"><summary>Подробнее: состав, где встречается</summary>' + more + '</details>' : '');
       bk.style.display = '';
       bindPlay(it, bk);
       bk.querySelectorAll('[data-r]').forEach(btn => btn.onclick = () => {

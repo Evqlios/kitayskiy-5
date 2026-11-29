@@ -70,7 +70,7 @@ function endSession(){
   if(!S) return endSession20.apply(this, arguments);
   if(S.node === 'fix') return fixEnd20(S);
   if(S.node === 'err') return errEnd56(S);
-  if(S.node === 'rev' || /^intro2?$/.test(S.node)) return endSession20.apply(this, arguments);   // у них зачёта по точности нет
+  if(S.node === 'rev' || /^intro[2-4]?$/.test(S.node)) return endSession20.apply(this, arguments);   // у них зачёта по точности нет
   const nt = S.total - S.shows, got = S.first - S.shows, errs = nt - got, acc = nt > 0 ? got / nt : 1;
   const isTest = S.node === 'test', pass = nt <= 0 || (isTest ? errs <= allowErr15(nt) : S.node === 'warm' || acc >= SEC_PASS20);
   const L = S.L, node = S.node, k = nodeKey(L, node), misses = (S.miss20 || []).slice();

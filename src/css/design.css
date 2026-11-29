@@ -102,6 +102,4 @@ nav .tab .ic{width:26px;height:26px}
 @media(max-width:360px){
   .sess .sh select{display:none}
   .sess .sh .pybtn .pyst{display:none}
-  .wr107{grid-template-columns:repeat(5,1fr)}
-  .tw107{height:50px}
 }

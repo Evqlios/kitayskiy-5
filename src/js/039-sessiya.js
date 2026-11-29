@@ -159,9 +159,9 @@ function endSession15(){
   st.xp = (st.xp || 0) + gain15; save(); updChip();
   const idx = NODES.findIndex(([n]) => n === S.node);
   let nxt = null; if(S.node !== 'rev'){ for(let j = idx + 1; j < NODES.length; j++){ const n = NODES[j][0]; if(typeof nodeAv7 === 'function' ? !nodeAv7(S.L, n) : (n === 'sgu' && !lessonSgu(S.L).length)) continue; nxt = { L: S.L, n, nm: NODES[j][2] }; break; } if(!nxt && S.L < NL) nxt = { L: S.L + 1, n: 'intro', nm: 'Слова' }; }
-  const sh = /^intro2?$/.test(S.node) ? 3 : stars;
+  const sh = /^intro[2-4]?$/.test(S.node) ? 3 : stars;
   view.innerHTML = '<div class="card"><div class="lbl">' + (S.node === 'rev' ? 'Повторение' : 'Урок ' + S.L + ' · ' + esc(idx > -1 ? NODES[idx][2] : 'Разминка')) + ' — готово</div><div class="stars-big">' + [1, 2, 3].map(i => '<span class="' + (i <= sh ? '' : 'off') + '">★</span>').join('') + '</div>' +
-    '<div class="ru">' + (/^intro2?$/.test(S.node) ? 'Слова просмотрены: ' + S.total : 'С первого раза верно: ' + (S.first - S.shows) + ' из ' + nt + ' (' + Math.round(acc * 100) + '%)') + '</div><div class="small">Три точки: не меньше 90% ответов верно с первого раза. Две: от 70%. Одна: раздел пройден.</div><div class="small">Очки: +' + gain15 + ' (10 за раздел + 2 за каждый ответ верно с первого раза). Всего: ' + st.xp + '</div></div>' +
+    '<div class="ru">' + (/^intro[2-4]?$/.test(S.node) ? 'Слова просмотрены: ' + S.total : 'С первого раза верно: ' + (S.first - S.shows) + ' из ' + nt + ' (' + Math.round(acc * 100) + '%)') + '</div><div class="small">Три точки: не меньше 90% ответов верно с первого раза. Две: от 70%. Одна: раздел пройден.</div><div class="small">Очки: +' + gain15 + ' (10 за раздел + 2 за каждый ответ верно с первого раза). Всего: ' + st.xp + '</div></div>' +
     '<div class="row">' + (nxt ? '<button class="b pri" id="sn">Дальше: ' + (nxt.L !== S.L ? 'урок ' + nxt.L + ' · ' : '') + esc(nxt.nm) + ' ▶</button>' : '') + '</div><div class="row"><button class="b" id="sa">Ещё раз</button><button class="b" id="sm">К карте</button></div>';
   if(nxt) $('#sn').onclick = () => startSession(nxt.L, nxt.n);
   $('#sa').onclick = () => startSession(S.L, S.node);

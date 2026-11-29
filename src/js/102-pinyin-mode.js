@@ -6,7 +6,7 @@
    ===================================================================== */
 const pmOff = () => st.pm === 'off';
 function pmNeed(){
-  if(SS && /^(phon|tone|intro2)$/.test(SS.node)) return true;                       // пиньинь — предмет раздела
+  if(SS && /^(phon|tone|intro[2-4])$/.test(SS.node)) return true;                       // пиньинь — предмет раздела
   return st.tab === 'study' && (st.ls === 'theory' || st.ls === 'quiz' && st.qmode === 'py' || st.ls === 'quiz' && st.qmode === 'tone');
 }
 function pmApply(){

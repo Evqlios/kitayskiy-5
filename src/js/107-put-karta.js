@@ -12,7 +12,7 @@ function level107(xp){
   return { n: i + 1, name: cur[1], zh: cur[2], from: cur[0], to: nx ? nx[0] : null, pc: nx ? (xp - cur[0]) / (nx[0] - cur[0]) : 1, left: nx ? nx[0] - xp : 0 };
 }
 const BOOKSEC107 = [[1, 5, 'Давайте познакомимся', '我们认识一下儿', 'a'], [6, 10, 'Мои друзья', '我的朋友', 'b'], [11, 15, 'Я и моя семья', '我和我的家', 'c']];
-const NODEIC107 = { intro: 'cards', intro2: 'cards', listen: 'ear', sign: 'search', tone: 'wave', phon: 'letters', gram: 'note', sent: 'grid', sgu: 'book', test: 'trophy' };
+const NODEIC107 = { intro: 'cards', intro2: 'cards', intro3: 'cards', intro4: 'cards', listen: 'ear', sign: 'search', tone: 'wave', phon: 'letters', gram: 'note', sent: 'grid', sgu: 'book', test: 'trophy' };
 function ring107(pc, label, cls){
   const C = 2 * Math.PI * 26;
   return '<svg class="ring107 ' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="v" cx="32" cy="32" r="26" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - Math.max(0, Math.min(1, pc)))).toFixed(1) + '"/></svg>' + (label != null ? '<b class="rl107">' + label + '</b>' : '');
@@ -75,10 +75,9 @@ function viewPathMap(){
     ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
       (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '') +
     '</section>';
-  // «Великая стена»: 15 башен — по одной на урок; башня загорается, когда урок пройден целиком
-  { let full = 0; const tw = [];
-    for(let L = 1; L <= NL; L++){ const sg = NODES.filter(([n]) => nodeAv7(L, n)), ok = sg.length && sg.every(([n]) => nodeStars(L, n)); if(ok) full++; tw.push('<button type="button" class="tw107' + (ok ? ' full' : '') + (nx && nx.L === L ? ' cur' : '') + '" data-les="' + L + '" aria-label="Урок ' + L + (ok ? ', пройден' : '') + '"><span></span><b>' + L + '</b></button>'); }
-    h += '<section class="wall107"><div class="wt107"><b>Великая стена</b><small>' + full + ' из ' + NL + ' башен · разделов ' + fmt17(got) + ' из ' + tot + '</small></div><div class="wr107">' + tw.join('') + '</div></section>'; }
+  // Прогресс курса: одна тонкая полоса «уроков пройдено X из 15» (раньше были башни «Великая стена» — выглядели как Lego)
+  { let full = 0; for(let L = 1; L <= NL; L++){ const sg = NODES.filter(([n]) => nodeAv7(L, n)); if(sg.length && sg.every(([n]) => nodeStars(L, n))) full++; }
+    h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + ' · разделов ' + fmt17(got) + ' из ' + tot + '</small></div><div class="wb107"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
   BOOKSEC107.forEach(([a, b, ru, zh, c]) => {
     h += '<h2 class="bs107 c-' + c + '"><small>Раздел ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
     for(let L = a; L <= b && L <= NL; L++) h += unit107(L, cur, nx);

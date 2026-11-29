@@ -67,8 +67,8 @@ function cleanState(o){
   if(Number.isFinite(o.nt)) s.nt = Math.max(0, Math.min(2, Math.floor(o.nt)));   // «Тоны в заданиях» (0–2)
   put('wlm', pickIn(o.wlm, ['py', 'ru', 'snd'])); put('wlg', pickIn(o.wlg, ['mi', 'tian', 'cell', 'none'])); put('wlt', pickIn(o.wlt, ['auto', 'paper'])); put('wlr', bool(o.wlr)); if(Number.isFinite(o.wlk)) s.wlk = Math.max(1, Math.min(NL, Math.floor(o.wlk))); if(Number.isFinite(o.wls)) s.wls = clampN(o.wls, 999); if(Number.isFinite(o.wlh)) s.wlh = clampN(o.wlh, 999);
   if(o.wr) s.wr = cleanMap(o.wr, /^[cw]\d{3}$/, v => Number.isFinite(v) ? clampN(v, 9999) : null);
-  if(o.pt) s.pt = cleanMap(o.pt, /^\d{1,2}:(intro|intro2|listen|sign|tone|gram|phon|sent|sgu|test)$/, v => v && typeof v === 'object' ? { s: clampN(v.s, 3), n: clampN(v.n, 9999) } : null);
-  if(o.pp) s.pp = cleanMap(o.pp, /^\d{1,2}:(intro|intro2|listen|sign|tone|gram|phon|sent|sgu)$/, v => { const c = Number.isFinite(v) ? clampN(v, 99) : 0; return c > 0 ? c : null; });   // v17: доли начатых разделов (0 и мусор не храним)
+  if(o.pt) s.pt = cleanMap(o.pt, /^\d{1,2}:(intro|intro[2-4]|listen|sign|tone|gram|phon|sent|sgu|test)$/, v => v && typeof v === 'object' ? { s: clampN(v.s, 3), n: clampN(v.n, 9999) } : null);
+  if(o.pp) s.pp = cleanMap(o.pp, /^\d{1,2}:(intro|intro[2-4]|listen|sign|tone|gram|phon|sent|sgu)$/, v => { const c = Number.isFinite(v) ? clampN(v, 99) : 0; return c > 0 ? c : null; });   // v17: доли начатых разделов (0 и мусор не храним)
   if(o.tp) s.tp = cleanMap(o.tp, /^[a-z]{2,8}\|[0-9]\|[01]$/, v => v && typeof v === 'object' ? { best: clampN(v.best, 999), total: clampN(v.total, 999) } : null);
   return s;
 }

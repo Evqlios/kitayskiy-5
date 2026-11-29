@@ -8,7 +8,7 @@
 
 const RS18_KEY = 'hz5rs', RS18_TTL = 7 * 864e5, RS18_MAX = 10;
 // разделы урока + итоговый тест (тест продолжается тоже: счётчик «верно с первого раза» сохраняется вместе со снимком)
-const RS18_OK = n => /^(intro|intro2|listen|sign|tone|gram|phon|sent|sgu|test)$/.test(n);
+const RS18_OK = n => /^(intro|intro[2-4]|listen|sign|tone|gram|phon|sent|sgu|test)$/.test(n);
 let RES18 = null,     // снимок, который сейчас подставляется вместо новой сборки заданий (между startSession и первым renderTask)
   BAN18 = false;      // показать плашку «Продолжаем…» на первом задании после продолжения
 
