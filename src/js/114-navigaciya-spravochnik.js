@@ -20,7 +20,7 @@
   };
 }
 // переключатель «Слова | Правила» над словарём и теорией
-function dswHTML114(){ return '<div class="seg dsw114" role="tablist"><button type="button" data-dsw="dict" class="' + (st.ls === 'dict' ? 'on' : '') + '">Слова</button><button type="button" data-dsw="theory" class="' + (st.ls === 'theory' ? 'on' : '') + '">Правила</button></div>'; }
+function dswHTML114(){ return '<div class="seg dsw114" role="group"><button type="button" data-dsw="dict" class="' + (st.ls === 'dict' ? 'on' : '') + '">Слова</button><button type="button" data-dsw="theory" class="' + (st.ls === 'theory' ? 'on' : '') + '">Правила</button></div>'; }
 function dswWire114(){
   const sw = view.querySelector('.dsw114'); if(!sw) return;
   sw.onclick = e => { const b = e.target.closest('[data-dsw]'); if(!b || b.dataset.dsw === st.ls) return; st.tab = 'study'; st.ls = b.dataset.dsw; save(); route(); };

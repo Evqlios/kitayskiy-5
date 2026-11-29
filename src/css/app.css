@@ -67,7 +67,7 @@ body.rron .rr{display:revert}
 .uby107{padding:2px 14px 16px}
 .goal107{margin:0 0 6px;padding:10px 12px;background:var(--bg2);border-radius:14px;font-size:14px;line-height:1.4}
 .st107{margin-top:14px}
-.st107 h4{display:flex;align-items:center;gap:8px;margin:0;font-size:16px}
+.st107 h3{display:flex;align-items:center;gap:8px;margin:0;font-size:16px}
 .sn107{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800}
 .sd107{margin:3px 0 8px;font-size:12.5px;color:var(--mut);line-height:1.35}
 .nrow107{display:flex;flex-wrap:wrap;gap:10px 6px}
@@ -274,3 +274,5 @@ nav .tab{gap:0;justify-content:center}
 .login116 b{display:block;font-size:16px;margin-bottom:4px}
 .login116 p{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.4}
 .login116r{display:flex;gap:8px}.login116r .b{flex:1;min-height:44px}
+.sr107{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st107 h3{font-weight:600}

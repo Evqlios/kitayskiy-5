@@ -42,7 +42,7 @@ function unit107(L, cur, nx){
       if(i === 2){ if(typeof dlgOf13 === 'function' && dlgOf13(L)) acts.push(['roles', 'user', 'Читать по ролям']); if(lessonSents(L).length) acts.push(['dlg', 'doc', 'Фразы урока']); acts.push(['voice', 'mic', 'Скажи вслух']); }
       const ths = th.filter(a => (THSTAGE13[a.id] ?? 2) === i);
       if(!ns.length && !acts.length && !ths.length && i !== 0) return;
-      h += '<section class="st107"><h4><span class="sn107">' + (i + 1) + '</span>' + esc(nm) + '</h4><p class="sd107">' + esc(ds) + '</p>' +
+      h += '<section class="st107"><h3><span class="sn107">' + (i + 1) + '</span>' + esc(nm) + '</h3><p class="sd107">' + esc(ds) + '</p>' +
         '<div class="nrow107">' + ns.map(k => nodeBtn107(L, k, nx)).join('') + '</div>' +
         ((acts.length || ths.length || i === 0) ? '<div class="chips107">' + (i === 0 ? '<button class="chip107" type="button" data-dictl="' + L + '">' + icon('book') + 'Слова урока</button>' : '') + acts.map(([k, ic, t]) => '<button class="chip107" type="button" data-act13="' + k + ':' + L + '">' + icon(ic) + esc(t) + '</button>').join('') + ths.map(a => '<button class="chip107 th" type="button" data-th13="' + a.id + '">' + icon('bulb') + 'Правило: ' + esc(a.t) + '</button>').join('') + '</div>' : '') + '</section>';
     });

@@ -39,10 +39,10 @@ function dictRender105(){
 }
 function viewDict(){
   const cur = dsLesson114(), chips = [['all', 'Все']].concat(Array.from({ length: NL }, (_, i) => [String(i + 1), String(i + 1)]));
-  const seg = (id, arr, val) => '<div class="seg" role="tablist" id="' + id + '">' + arr.map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (val === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+  const seg = (id, arr, val) => '<div class="seg" role="group" id="' + id + '">' + arr.map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (val === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
   view.innerHTML = '<div class="dfix114" id="dfix">' +
     '<div class="dsearch"><input id="dq" type="search" inputmode="search" autocomplete="off" placeholder="Найти: иероглиф, пиньинь или по-русски" value="' + esc(DS105.q) + '" aria-label="Поиск по словарю"></div>' +
-    '<div class="dchips114" id="dlsn" role="tablist" aria-label="Урок"><span class="dcl114">Урок</span>' + chips.map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="dchips114" id="dlsn" role="group" aria-label="Урок"><span class="dcl114">Урок</span>' + chips.map(([k, n]) => '<button type="button" data-k="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
     '<div class="drow114">' + seg('dkind', [['word', 'Слова'], ['char', 'Знаки'], ['all', 'Всё']], DS105.kind) + seg('dstt', [['all', 'Все'], ['learn', 'Учу'], ['new', 'Новые']], DS105.stt) + '</div></div>' +
     '<div id="dres"></div>';
   const hh = document.querySelector('header'); if(hh) $('#dfix').style.top = (hh.offsetHeight - 1) + 'px';

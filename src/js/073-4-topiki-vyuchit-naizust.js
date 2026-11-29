@@ -52,7 +52,7 @@ function viewLearn10(){
   const t = TL10.t, step = TL10.step, o = tlGet(t);
   stopAll(); chainTok++;
   view.innerHTML = '<div class="t10top"><button class="t10back" id="t10b" aria-label="К списку топиков">← Топики</button><span>Топик ' + t + ' · ' + esc(TNAME10[t]) + '</span></div>' +
-    '<div class="t10steps" role="tablist">' + TSTEP10.map((nm, i) => '<button role="tab" data-st="' + (i + 1) + '" class="' + (step === i + 1 ? 'on' : '') + ((o.d || o.s > i) ? ' done' : '') + '" aria-selected="' + (step === i + 1) + '"><b>' + (i + 1) + '</b><span>' + nm + '</span></button>').join('') + '</div>' +
+    '<div class="t10steps" role="group">' + TSTEP10.map((nm, i) => '<button role="tab" data-st="' + (i + 1) + '" class="' + (step === i + 1 ? 'on' : '') + ((o.d || o.s > i) ? ' done' : '') + '" aria-selected="' + (step === i + 1) + '"><b>' + (i + 1) + '</b><span>' + nm + '</span></button>').join('') + '</div>' +
     '<div id="t10body"></div>';
   $('#t10b').onclick = t10Back;
   view.onclick = e => { const b = e.target.closest('[data-st]'); if(b){ TL10.step = +b.dataset.st; viewLearn10(); } };

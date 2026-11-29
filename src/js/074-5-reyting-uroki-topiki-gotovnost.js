@@ -66,7 +66,7 @@ async function renderRating11(){
   let rows; try{ rows = await loadBoard(); }catch(e){ box.style.opacity = ''; box.style.pointerEvents = ''; box.innerHTML = head + '<p class="small">' + (/http403/.test(String(e)) ? 'Нет доступа к рейтингу: правила базы ещё не обновлены.' : 'Не удалось загрузить. Проверь интернет и нажми «Обновить».') + '</p><div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>'; wireRating(); return; }
   const all = RT10 === 'all';
   rows.sort(all ? (a, b) => b.r - a.r || b.p - a.p || b.l - a.l || b.m - a.m : (a, b) => b.s - a.s || b.k - a.k || b.m - a.m);
-  const tab = '<div class="seg rtab" role="tablist"><button data-rt="wk" class="' + (all ? '' : 'on') + '">Неделя</button><button data-rt="all" class="' + (all ? 'on' : '') + '">Знания</button></div>';
+  const tab = '<div class="seg rtab" role="group"><button data-rt="wk" class="' + (all ? '' : 'on') + '">Неделя</button><button data-rt="all" class="' + (all ? 'on' : '') + '">Знания</button></div>';
   const th = all ? '<tr><th>#</th><th>Ник</th><th>Готов</th><th>Уроки</th><th>Топики</th><th>Слов</th></tr>' : '<tr><th>#</th><th>Ник</th><th>Мин.</th><th>Серия, дн.</th></tr>';
   const rowHTML = (r, i) => '<tr' + (r.id === u.uid ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(r.n) + '</td>' + (all ? '<td><b>' + r.r + '%</b></td><td>' + r.l + '/' + NL + '</td><td>' + r.p + '/5</td><td>' + r.m + '</td>' : '<td>' + Math.floor(r.s / 60) + '</td><td>' + r.k + '</td>') + '</tr>';
   // site45: в таблице первые 100 строк; если ты ниже сотого места — под ними отдельной строкой твоё место (номер настоящий)
