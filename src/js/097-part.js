@@ -24,6 +24,8 @@ function sguTask(e){
   }catch(err){}
   return t;
 }
+// Панель «Дальше» с разбором ответа. Прежние слои nextBtn10 → nextBtn26 → nextBtn сведены в одну функцию (порядок действий прежний):
+// 1) подсказка «Ты выбрал / Почему не так» над разбором; 2) сама панель (карточка разбора, оценка слова, кнопка); 3) прозрачная обёртка и ссылка «Нашли ошибку?».
 function nextBtn(t, fbHTML, ok){
   let html = fbHTML;
   try{
@@ -38,6 +40,26 @@ function nextBtn(t, fbHTML, ok){
       }
     }
   }catch(err){}
-  return nextBtn26.call(this, t, html, ok);
+  fbHTML = html;
+  show: {
+  const f = document.createElement('div');
+    f.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><div class="t">' + (ok ? 'Верно ✓' : 'Неверно ✗') + '</div>' + fbHTML + whyTask(t) + (t.src ? '<span class="src">Источник: ' + esc(t.src) + '</span>' : '') + '</div>' + (t.gid ? '<div class="rep13" data-rep13="' + esc(String(t.gid)) + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>' : '') + '<div class="row"><button class="b pri" id="snx">Дальше ▶</button></div>';   // site55: жалоба в панели ответа — ПЕРЕД рядом кнопок, иначе .row перестаёт быть последним и «Дальше» не липнет к низу (CSS #stask .row:last-child)
+    $('#stask').appendChild(f);
+    if(t.defer && ok){
+      const pv = fsPreview(t.gid);
+      f.querySelector('.row').outerHTML = '<div class="row rate">' + [[2, 'Трудно'], [3, 'Нормально'], [4, 'Легко']].map(([r, n]) => '<button class="b' + (r === 3 ? ' pri' : '') + '" data-r="' + r + '">' + n + '<small>' + pv[r] + '</small></button>').join('') + '</div>';
+      f.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { grade(t.gid, true, +b.dataset.r); SS.pend = null; t.defer = false; SS.q.shift(); renderTask(); });
+      f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      break show;
+    }
+    if(!ok && t.gid && isWordId(t.gid) && st.prog[t.gid]) f.querySelector('.fb').insertAdjacentHTML('beforeend', '<div class="small" style="margin-top:6px">Повторим через ' + fmtIv(st.prog[t.gid].d - Date.now()) + '</div>');
+    $('#snx').onclick = () => { SS.q.shift(); renderTask(); };
+    f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  const box = document.getElementById('stask'), f = box && box.lastElementChild;
+  if(f && !f.className) f.style.display = 'contents';
+  // site62: под разбором ответа — заметная ссылка «Нашли ошибку? Сообщите» (раньше кнопка была только в карточке слова)
+  const q = (typeof SS !== 'undefined' && SS && SS.q && SS.q[0]) || t, id = String((q && (q.gid || q.id)) || (t && (t.gid || t.id)) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if(box && id && !box.querySelector('.rep13')) box.insertAdjacentHTML('beforeend', '<div class="rep13" data-rep13="' + id + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>');
 }
 

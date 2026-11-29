@@ -58,21 +58,6 @@ function errEnd56(S){
   $('#e56map').onclick = () => { SS = null; route(); };
   SS = null;
 }
-function nextBtn10(t, fbHTML, ok){
-  const f = document.createElement('div');
-  f.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><div class="t">' + (ok ? 'Верно ✓' : 'Неверно ✗') + '</div>' + fbHTML + whyTask(t) + (t.src ? '<span class="src">Источник: ' + esc(t.src) + '</span>' : '') + '</div>' + (t.gid ? '<div class="rep13" data-rep13="' + esc(String(t.gid)) + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>' : '') + '<div class="row"><button class="b pri" id="snx">Дальше ▶</button></div>';   // site55: жалоба в панели ответа — ПЕРЕД рядом кнопок, иначе .row перестаёт быть последним и «Дальше» не липнет к низу (CSS #stask .row:last-child)
-  $('#stask').appendChild(f);
-  if(t.defer && ok){
-    const pv = fsPreview(t.gid);
-    f.querySelector('.row').outerHTML = '<div class="row rate">' + [[2, 'Трудно'], [3, 'Нормально'], [4, 'Легко']].map(([r, n]) => '<button class="b' + (r === 3 ? ' pri' : '') + '" data-r="' + r + '">' + n + '<small>' + pv[r] + '</small></button>').join('') + '</div>';
-    f.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { grade(t.gid, true, +b.dataset.r); SS.pend = null; t.defer = false; SS.q.shift(); renderTask(); });
-    f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    return;
-  }
-  if(!ok && t.gid && isWordId(t.gid) && st.prog[t.gid]) f.querySelector('.fb').insertAdjacentHTML('beforeend', '<div class="small" style="margin-top:6px">Повторим через ' + fmtIv(st.prog[t.gid].d - Date.now()) + '</div>');
-  $('#snx').onclick = () => { SS.q.shift(); renderTask(); };
-  f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
 function renderShow15(t, box){
   const it = t.it;
   // Слово на экране — только знак, пиньинь, значение и звук; разбор знака и примеры свёрнуты («Подробнее»), чтобы не перегружать новичка.
