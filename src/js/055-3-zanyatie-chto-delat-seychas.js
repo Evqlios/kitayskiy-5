@@ -3,7 +3,7 @@ function nodeAv28(L, n){ return n === 'sgu' ? lessonSgu(L).length > 0 : n === 'g
 // Подпись упражнения: если слова урока разбиты на порции, первая называется «Слова, часть 1»
 function nodeLabel29(L, n, nm){ return (n === 'intro' && nodeAv7(L, 'intro2')) ? 'Слова, часть 1' : nm; }
 function nextNode(){
-  for(let L = 1; L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; }
+  for(let L = Math.max(1, Math.min(NL, st.sl || 1)); L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; }
   return null;
 }
 const dueCount = () => WORD_DECK.filter(w => st.prog[w.id] && st.prog[w.id].d <= Date.now()).length;

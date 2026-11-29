@@ -269,3 +269,8 @@ nav .tab{gap:0;justify-content:center}
 .nohear114 .cp[hidden]{display:none}
 
 .nxbadge{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;padding:2px 8px;border-radius:99px;background:#7a1d94;color:#fff;font:700 11px/16px var(--f-ui,inherit);letter-spacing:.5px;pointer-events:none;opacity:.85}
+
+.login116{margin:0 0 14px;padding:14px;border-radius:14px;background:var(--card)}
+.login116 b{display:block;font-size:16px;margin-bottom:4px}
+.login116 p{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.4}
+.login116r{display:flex;gap:8px}.login116r .b{flex:1;min-height:44px}

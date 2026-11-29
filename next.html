@@ -1227,6 +1227,11 @@ nav .tab{gap:0;justify-content:center}
 .nohear114 .cp[hidden]{display:none}
 
 .nxbadge{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;padding:2px 8px;border-radius:99px;background:#7a1d94;color:#fff;font:700 11px/16px var(--f-ui,inherit);letter-spacing:.5px;pointer-events:none;opacity:.85}
+
+.login116{margin:0 0 14px;padding:14px;border-radius:14px;background:var(--card)}
+.login116 b{display:block;font-size:16px;margin-bottom:4px}
+.login116 p{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.4}
+.login116r{display:flex;gap:8px}.login116r .b{flex:1;min-height:44px}
 /* =====================================================================
    Дизайн-слой «Телеграм» (сборка 28). Подключается ПОСЛЕДНИМ и перекрывает прежние значения.
    Идея: спокойный, «серьёзный» стиль мессенджера: плоские поверхности без рамок и теней, один голубой акцент, лёгкие шрифты,
@@ -1596,6 +1601,7 @@ function cleanState(o){
   ['err', 'errx'].forEach(k => { if(o[k]){ const e = cleanErr(o[k]); if(Object.keys(e).length) s[k] = e; } });   // site56
   // «Списки» (письмо по памяти): wl = { id знака: { l — время последней верной попытки, f — неверной (мс), n — попыток, k — верных } }; wlm/wlk/wls/wlr — настройки экрана
   if(o.wl) s.wl = cleanMap(o.wl, /^c\d{3}$/, v => v && typeof v === 'object' && (v.l > 0 || v.f > 0) ? { l: clampN(v.l, 4e12), f: clampN(v.f, 4e12), n: clampN(v.n, 9999), k: clampN(v.k, 9999) } : null);
+  if(Number.isFinite(o.sl) && o.sl >= 2) s.sl = Math.min(15, Math.floor(o.sl));   // «стартовый урок» после стартового теста: «Продолжить» ведёт с него (2–15)
   if(Number.isFinite(o.nt)) s.nt = Math.max(0, Math.min(2, Math.floor(o.nt)));   // «Тоны в заданиях» (0–2)
   put('wlm', pickIn(o.wlm, ['py', 'ru', 'snd'])); put('wlg', pickIn(o.wlg, ['mi', 'tian', 'cell', 'none'])); put('wlt', pickIn(o.wlt, ['auto', 'paper'])); put('wlr', bool(o.wlr)); if(Number.isFinite(o.wlk)) s.wlk = Math.max(1, Math.min(NL, Math.floor(o.wlk))); if(Number.isFinite(o.wls)) s.wls = clampN(o.wls, 999); if(Number.isFinite(o.wlh)) s.wlh = clampN(o.wlh, 999);
   if(o.wr) s.wr = cleanMap(o.wr, /^[cw]\d{3}$/, v => Number.isFinite(v) ? clampN(v, 9999) : null);
@@ -3862,7 +3868,7 @@ function nodeAv28(L, n){ return n === 'sgu' ? lessonSgu(L).length > 0 : n === 'g
 // Подпись упражнения: если слова урока разбиты на порции, первая называется «Слова, часть 1»
 function nodeLabel29(L, n, nm){ return (n === 'intro' && nodeAv7(L, 'intro2')) ? 'Слова, часть 1' : nm; }
 function nextNode(){
-  for(let L = 1; L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; }
+  for(let L = Math.max(1, Math.min(NL, st.sl || 1)); L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; }
   return null;
 }
 const dueCount = () => WORD_DECK.filter(w => st.prog[w.id] && st.prog[w.id].d <= Date.now()).length;
@@ -7588,6 +7594,92 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
       if(!t.counted){ t.counted = true; SS.answered++; SS.first++; SS.shows++; }
       SS.q.shift(); renderTask();
     };
+  };
+}
+/* =====================================================================
+   116 — подсказка гостю (по просьбе владельца): «Войди через Google, чтобы прогресс сохранялся и не приходилось проходить первый
+   уровень каждый раз». Показывается на «Пути» под приветствием, только тем, кто не вошёл в аккаунт и уже прошёл хотя бы одно упражнение;
+   «Позже» прячет её на 3 дня (в localStorage, не в состоянии: подсказка — личное дело этого устройства). Пока включено только на next.html (NEXT).
+   Библиотек нет: обычный JavaScript; вход запускает уже имеющаяся кнопка #acct.
+   ===================================================================== */
+{
+  const KEY = 'hz5hint116';
+  const isGuest = () => !(window.hzGetUser && window.hzGetUser());
+  const hidden = () => { try{ return Date.now() - (+localStorage.getItem(KEY) || 0) < 3 * 864e5; }catch(e){ return false; } };
+  const viewPath_116 = viewPath;
+  viewPath = function(){
+    const r = viewPath_116.apply(this, arguments);
+    if(!NEXT) return r;
+    try{
+      if(isGuest() && doneSec107() >= 1 && !hidden() && !view.querySelector('.login116')){
+        const hero = view.querySelector('.hero107');
+        if(hero){
+          hero.insertAdjacentHTML('afterend', '<section class="login116"><b>Сохрани прогресс</b><p>Войди через Google, чтобы прогресс сохранялся и не приходилось проходить первый уровень каждый раз.</p><div class="login116r"><button class="b pri" type="button" id="lg116">Войти через Google</button><button class="b" type="button" id="lx116">Позже</button></div></section>');
+          $('#lg116').onclick = () => { const a = document.getElementById('acct'); if(a) a.click(); };
+          $('#lx116').onclick = () => { try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){} const s = view.querySelector('.login116'); if(s) s.remove(); };
+        }
+      }
+    }catch(e){ console.error('login116', e); }
+    return r;
+  };
+}
+/* =====================================================================
+   117 — стартовый тест (по просьбе владельца: «стартовый тест для гостей»). 12 вопросов «что значит слово»: по 2 слова из уроков 1, 3, 5, 7, 10, 13.
+   Идём по порядку: пока оба слова группы угаданы — группа пройдена; первая группа с ошибкой — место, откуда начать (урок после последней пройденной).
+   Результат: рекомендуемый стартовый урок (st.sl). Звёзд за пропущенные уроки НЕ ставим: они остаются доступными на «Пути», а кнопка «Продолжить» стартует с рекомендованного.
+   Ответы теста не пишутся в прогресс слов (gid = null). Пока включено только на next.html (NEXT). Библиотек нет.
+   ===================================================================== */
+{
+  const GROUPS = [1, 3, 5, 7, 10, 13], KEY = 'hz5place117';
+  function placeTasks(){
+    const out = [];
+    GROUPS.forEach(L => {
+      const pool = poolUpTo(L), ws = shuffle(lessonWords(L).filter(w => isPlain(w))).slice(0, 2);
+      ws.forEach(w => { const t = mcWord(L, w, 'ru', pool); if(t){ t.gid = null; t.retry = true; t.audio = { id: w.id, text: w.hz }; t.grp = L; out.push(t); } });
+    });
+    return out;
+  }
+  const buildSession_pl = buildSession;
+  buildSession = function(L, node){ return (node === 'place' && NEXT) ? placeTasks() : buildSession_pl.apply(this, arguments); };
+  const afterAnswer_pl = afterAnswer;
+  afterAnswer = function(t, ok){
+    if(SS && SS.node === 'place' && t && t.grp){ SS.pl = SS.pl || {}; SS.pl[t.grp] = (SS.pl[t.grp] || 0) + (ok ? 1 : 0); }
+    return afterAnswer_pl.apply(this, arguments);
+  };
+  // где начать: первая группа, в которой не оба слова угаданы; урок после предыдущей группы (все пройдены — 14)
+  function placeStart(pl){
+    for(let k = 0; k < GROUPS.length; k++) if((pl[GROUPS[k]] || 0) < 2) return k === 0 ? 1 : GROUPS[k - 1] + 1;
+    return 14;
+  }
+  window.placeStart117 = placeStart;
+  const endSession_pl = endSession;
+  endSession = function(){
+    if(!(SS && SS.node === 'place')) return endSession_pl.apply(this, arguments);
+    const pl = SS.pl || {}, total = Object.values(pl).reduce((a, b) => a + b, 0), n = placeStart(pl);
+    SS = null;
+    view.innerHTML = '<div class="card place117"><div class="lbl">Стартовый тест</div><h2 style="margin:4px 0 8px">Угадано ' + total + ' из ' + (GROUPS.length * 2) + '</h2>' +
+      (n <= 1 ? '<p>Лучше начать с самого начала: слова первых уроков ещё не знакомы.</p>' : '<p>Рекомендуем начать с урока <b>' + n + '</b>. Уроки до него останутся доступны на «Пути», а «Продолжить» поведёт с урока ' + n + '.</p>') +
+      '<div class="row">' + (n > 1 ? '<button class="b pri" id="pl117go" type="button">Начать с урока ' + n + '</button><button class="b" id="pl117no" type="button">С урока 1</button>' : '<button class="b pri" id="pl117no" type="button">Начать с урока 1</button>') + '</div></div>';
+    const done = lesson => { if(lesson > 1) st.sl = lesson; else delete st.sl; save(); st.tab = 'path'; st.ls = 'hub'; route(); };
+    const g = document.getElementById('pl117go'); if(g) g.onclick = () => done(n);
+    document.getElementById('pl117no').onclick = () => done(1);
+  };
+  const viewPath_pl = viewPath;
+  viewPath = function(){
+    const r = viewPath_pl.apply(this, arguments);
+    if(!NEXT) return r;
+    try{
+      let off = false; try{ off = !!localStorage.getItem(KEY); }catch(e){}
+      if(!off && !st.sl && doneSec107() <= 3 && !view.querySelector('.place117c')){
+        const hero = view.querySelector('.hero107');
+        if(hero){
+          hero.insertAdjacentHTML('afterend', '<section class="login116 place117c"><b>Уже учили китайский?</b><p>Пройди короткий тест (12 вопросов, около 3 минут): сайт предложит, с какого урока начать.</p><div class="login116r"><button class="b pri" type="button" id="pl117s">Пройти тест</button><button class="b" type="button" id="pl117x">Не нужно</button></div></section>');
+          $('#pl117s').onclick = () => startSession(0, 'place', true);
+          $('#pl117x').onclick = () => { try{ localStorage.setItem(KEY, '1'); }catch(e){} const s = view.querySelector('.place117c'); if(s) s.remove(); };
+        }
+      }
+    }catch(e){ console.error('place117', e); }
+    return r;
   };
 }
 </script>

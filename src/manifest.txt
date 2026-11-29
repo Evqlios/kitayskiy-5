@@ -133,4 +133,6 @@ js/112-pravilo-pered-zadaniyami.js
 js/113-perevod-po-kasaniyu.js
 js/114-navigaciya-spravochnik.js
 js/115-vvedenie-pin-in-tony.js
+js/116-podskazka-gostyu.js
+js/117-startovyy-test.js
 html/99-tail.html
