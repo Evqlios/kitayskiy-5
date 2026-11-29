@@ -1,15 +1,17 @@
 /* ---------- 4. серия дней = 6 минут активной работы ---------- */
 // Считаем секунды, пока вкладка видна и пользователь что-то нажимал/листал за последние 20 с. Нажал «Дальше» → идёт время; ушёл варить кофе → стоп.
 const GOAL7 = 360;
+// Цель на день: по умолчанию 6 минут; на next.html можно выбрать 3, 5, 10 или 15 (st.gm, настройка в «Профиле»)
+const goalSec = () => (typeof NEXT !== 'undefined' && NEXT && st.gm >= 1) ? st.gm * 60 : GOAL7;
 const actSec = () => (st.act && st.act.d === today()) ? st.act.s : 0;
 let lastInput7 = Date.now();
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { lastInput7 = Date.now(); }, { passive: true, capture: true }));
 function todayParts(){
-  const s = actSec(), m = Math.floor(s / 60), done = s >= GOAL7, k = streakNow(), fz = !done && k > 0 && skGap57(st.sk) === 2;   // fz: вчера пропуск, спасёт заморозка
+  const s = actSec(), m = Math.floor(s / 60), done = s >= goalSec(), g = goalSec() / 60, k = streakNow(), fz = !done && k > 0 && skGap57(st.sk) === 2;   // fz: вчера пропуск, спасёт заморозка
   return {
-    pc: Math.min(1, s / GOAL7), done, label: Math.min(m, 6) + '/6',
-    h: done ? 'Норма на сегодня выполнена' : 'Сегодня ' + m + ' из 6 минут',
-    p: done ? 'Серия: ' + days7(k) + '. Можно продолжить: каждая минута закрепляет слова.' : (fz ? 'Вчера был пропуск: заморозка сохранит серию ' + days7(k) + ', если сегодня наберётся 6 минут.' : k ? 'Серия ' + days7(k) + ' продолжится, когда наберётся 6 минут занятий.' : 'Серия начнётся, когда наберётся 6 минут занятий.')
+    pc: Math.min(1, s / goalSec()), done, label: Math.min(m, g) + '/' + g,
+    h: done ? 'Норма на сегодня выполнена' : 'Сегодня ' + m + ' из ' + g + ' ' + plural7(g, 'минуты', 'минут', 'минут'),
+    p: done ? 'Серия: ' + days7(k) + '. Можно продолжить: каждая минута закрепляет слова.' : (fz ? 'Вчера был пропуск: заморозка сохранит серию ' + days7(k) + ', если сегодня наберётся ' + g + ' мин.' : k ? 'Серия ' + days7(k) + ' продолжится, когда наберётся 6 минут занятий.' : 'Серия начнётся, когда наберётся 6 минут занятий.')
   };
 }
 function paintToday(){
@@ -24,13 +26,13 @@ setInterval(() => {
   if(document.hidden || Date.now() - lastInput7 > 20000) return;
   const was = actSec(), now = was + 1;
   st.act = { d: today(), s: now }; if(typeof wkTick === 'function') wkTick();
-  if(now === GOAL7){
+  if(now === goalSec()){
     const fz = streakNow() > 0 && skGap57(st.sk) === 2;   // site57: серию спасёт заморозка
     bumpStreak(); wkKnown57(); save(); updChip();
     const c = document.querySelector('.hdr-chip'); if(c){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     toast('Серия: ' + days7(streakNow()) + (fz ? '. Заморозка закрыла вчерашний пропуск' : '. Норма на сегодня выполнена'));
   }else if(now % 30 === 0){ wkKnown57(); save(); }
-  if(now % 5 === 0 || now === GOAL7) paintToday();
+  if(now % 5 === 0 || now === goalSec()) paintToday();
 }, 1000);
 document.addEventListener('visibilitychange', () => { if(document.hidden) save(); });
 function bumpStreak(){

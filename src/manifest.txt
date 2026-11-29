@@ -136,4 +136,5 @@ js/115-vvedenie-pin-in-tony.js
 js/116-podskazka-gostyu.js
 js/117-startovyy-test.js
 js/118-oshibki-avtoru.js
+js/119-cel-dnya.js
 html/99-tail.html
