@@ -35,7 +35,7 @@
     view.innerHTML = '<div class="card place117"><div class="lbl">Стартовый тест</div><h2 style="margin:4px 0 8px">Угадано ' + total + ' из ' + (GROUPS.length * 2) + '</h2>' +
       (n <= 1 ? '<p>Лучше начать с самого начала: слова первых уроков ещё не знакомы.</p>' : '<p>Рекомендуем начать с урока <b>' + n + '</b>. Уроки до него останутся доступны на «Пути», а «Продолжить» поведёт с урока ' + n + '.</p>') +
       '<div class="row">' + (n > 1 ? '<button class="b pri" id="pl117go" type="button">Начать с урока ' + n + '</button><button class="b" id="pl117no" type="button">С урока 1</button>' : '<button class="b pri" id="pl117no" type="button">Начать с урока 1</button>') + '</div></div>';
-    const done = lesson => { if(lesson > 1) st.sl = lesson; else delete st.sl; save(); st.tab = 'path'; st.ls = 'hub'; route(); };
+    const done = lesson => { try{ localStorage.setItem(KEY, '1'); }catch(e){} if(lesson > 1) st.sl = lesson; else delete st.sl; save(); st.tab = 'path'; st.ls = 'hub'; route(); };
     const g = document.getElementById('pl117go'); if(g) g.onclick = () => done(n);
     document.getElementById('pl117no').onclick = () => done(1);
   };

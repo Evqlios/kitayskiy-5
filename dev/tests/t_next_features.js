@@ -13,6 +13,10 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.click('#lx116'); await p.evaluate(() => route()); await p.waitForTimeout(200);
   if (await p.$('#lg116')) bad.push('next: подсказка вернулась после «Позже»');
   await p.close();
+  // next: карточки появляются уже на ПЕРВОМ показе экрана при загрузке (раньше первый route() шёл до модулей 116–119)
+  { const ctx = await br.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { try{ if(!localStorage.getItem('hz5v1')) localStorage.setItem('hz5v1', JSON.stringify({ tab: 'path', pt: { '1:intro': { s: 2, n: 1 } } })); }catch(e){} });
+    const q = await ctx.newPage(); await q.goto('file://' + path.join(root, 'next.html')); await q.waitForTimeout(900); await q.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove()); await q.waitForTimeout(200);
+    if (!(await q.$('#lg116'))) bad.push('next: подсказка гостю не видна на первом показе экрана'); await ctx.close(); }
   // next: стартовый тест — 6 верных подряд (группы уроков 1, 3, 5) → начать с урока 6; прогресс слов не пишется
   p = await open('next.html'); await p.evaluate(() => { st.tab = 'path'; route(); }); await p.waitForTimeout(300);
   if (!(await p.$('#pl117s'))) bad.push('next: нет карточки стартового теста');
