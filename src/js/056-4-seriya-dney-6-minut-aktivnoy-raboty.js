@@ -10,8 +10,8 @@ function todayParts(){
   const s = actSec(), m = Math.floor(s / 60), done = s >= goalSec(), g = goalSec() / 60, k = streakNow(), fz = !done && k > 0 && skGap57(st.sk) === 2;   // fz: вчера пропуск, спасёт заморозка
   return {
     pc: Math.min(1, s / goalSec()), done, label: Math.min(m, g) + '/' + g,
-    h: done ? 'Норма на сегодня выполнена' : 'Сегодня ' + m + ' из ' + g + ' ' + plural7(g, 'минуты', 'минут', 'минут'),
-    p: done ? 'Серия: ' + days7(k) + '. Можно продолжить: каждая минута закрепляет слова.' : (fz ? 'Вчера был пропуск: заморозка сохранит серию ' + days7(k) + ', если сегодня наберётся ' + g + ' мин.' : k ? 'Серия ' + days7(k) + ' продолжится, когда наберётся 6 минут занятий.' : 'Серия начнётся, когда наберётся 6 минут занятий.')
+    h: done ? 'Норма на сегодня выполнена' : 'Сегодня ' + m + ' из ' + g + ' ' + plural7(g, 'минута', 'минуты', 'минут'),
+    p: done ? 'Серия: ' + days7(k) + '. Можно продолжить: каждая минута закрепляет слова.' : (fz ? 'Вчера был пропуск: заморозка сохранит серию ' + days7(k) + ', если сегодня наберётся ' + g + ' мин.' : k ? 'Серия ' + days7(k) + ' продолжится, когда наберётся ' + g + ' ' + plural7(g, 'минута', 'минуты', 'минут') + ' занятий.' : 'Серия начнётся, когда наберётся ' + g + ' ' + plural7(g, 'минута', 'минуты', 'минут') + ' занятий.')
   };
 }
 function paintToday(){
@@ -26,7 +26,8 @@ setInterval(() => {
   if(document.hidden || Date.now() - lastInput7 > 20000) return;
   const was = actSec(), now = was + 1;
   st.act = { d: today(), s: now }; if(typeof wkTick === 'function') wkTick();
-  if(now === goalSec()){
+  // на next.html цель можно уменьшить в середине дня: засчитываем, когда набрано не меньше цели и серия за сегодня ещё не отмечена (bumpStreak сам идемпотентен)
+  if(typeof NEXT !== 'undefined' && NEXT ? (now >= goalSec() && !(st.sk && st.sk.d === today())) : now === goalSec()){
     const fz = streakNow() > 0 && skGap57(st.sk) === 2;   // site57: серию спасёт заморозка
     bumpStreak(); wkKnown57(); save(); updChip();
     const c = document.querySelector('.hdr-chip'); if(c){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }

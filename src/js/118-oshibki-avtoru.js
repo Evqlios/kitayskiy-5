@@ -7,14 +7,14 @@
    Не больше 10 разных ошибок за сеанс, отправка не чаще раза в 5 секунд. Библиотек нет: обычный JavaScript и готовый window.hzError.
    ===================================================================== */
 {
-  const Q = {}, SENT = new Set(); let timer = 0, distinct = 0;
+  const Q = {}, CNT = {}; let timer = 0, distinct = 0;   // CNT — сколько раз ошибка повторилась за сеанс (шлём накопленное число, а не только последнюю пачку)
   const hash = s => { let h = 5381; for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function flush(){
     timer = 0;
     if(!window.hzError) return;
     Object.keys(Q).forEach(k => {
-      const e = Q[k]; delete Q[k];
-      window.hzError(k, { m: e.m.slice(0, 300), w: e.w.slice(0, 120), b: String(BUILD25).slice(0, 40), p: NEXT ? 'next' : 'beta', n: Math.min(1000, e.n), d: Date.now() }).catch(() => {});
+      const e = Q[k]; delete Q[k]; CNT[k] = (CNT[k] || 0) + e.n;
+      window.hzError(k, { m: e.m.slice(0, 300), w: e.w.slice(0, 120), b: String(BUILD25).slice(0, 40), p: NEXT ? 'next' : 'beta', n: Math.min(1000, CNT[k]), d: Date.now() }).catch(() => {});
     });
   }
   const errLog_er = errLog24;

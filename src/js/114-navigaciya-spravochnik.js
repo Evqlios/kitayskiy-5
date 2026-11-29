@@ -49,8 +49,6 @@ function dswWire114(){
     }
   };
 }
-// Первый показ экрана — после загрузки ВСЕХ модулей (раньше он шёл в середине и падал на сохранённом «Справочнике» или «Практике»)
-try{ route(); }catch(e){ console.error('route114i', e); }
 
 // Метка тестовой страницы next.html, чтобы её нельзя было перепутать с боевой
 if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySelector('header .top'); if(top) top.insertAdjacentHTML('afterbegin', '<span class="nxbadge" title="Тестовая страница next.html">ТЕСТ</span>'); }catch(e){} }

@@ -3847,8 +3847,9 @@ function nodeAv28(L, n){ return n === 'sgu' ? lessonSgu(L).length > 0 : n === 'g
 // Подпись упражнения: если слова урока разбиты на порции, первая называется «Слова, часть 1»
 function nodeLabel29(L, n, nm){ return (n === 'intro' && nodeAv7(L, 'intro2')) ? 'Слова, часть 1' : nm; }
 function nextNode(){
-  for(let L = Math.max(1, Math.min(NL, st.sl || 1)); L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; }
-  return null;
+  const sl = (typeof NEXT !== 'undefined' && NEXT && st.sl > 1) ? Math.min(NL, st.sl) : 1;   // стартовый урок после стартового теста — пока только на next.html
+  const find = from => { for(let L = from; L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; } return null; };
+  return find(sl) || (sl > 1 ? find(1) : null);   // все уроки с рекомендованного пройдены — возвращаемся к пропущенным
 }
 const dueCount = () => WORD_DECK.filter(w => st.prog[w.id] && st.prog[w.id].d <= Date.now()).length;
 // Сначала повторяем то, что пора (интервальное повторение работает только при вовремя сделанных повторах), иначе идём дальше по курсу.
@@ -3867,8 +3868,8 @@ function todayParts(){
   const s = actSec(), m = Math.floor(s / 60), done = s >= goalSec(), g = goalSec() / 60, k = streakNow(), fz = !done && k > 0 && skGap57(st.sk) === 2;   // fz: вчера пропуск, спасёт заморозка
   return {
     pc: Math.min(1, s / goalSec()), done, label: Math.min(m, g) + '/' + g,
-    h: done ? 'Норма на сегодня выполнена' : 'Сегодня ' + m + ' из ' + g + ' ' + plural7(g, 'минуты', 'минут', 'минут'),
-    p: done ? 'Серия: ' + days7(k) + '. Можно продолжить: каждая минута закрепляет слова.' : (fz ? 'Вчера был пропуск: заморозка сохранит серию ' + days7(k) + ', если сегодня наберётся ' + g + ' мин.' : k ? 'Серия ' + days7(k) + ' продолжится, когда наберётся 6 минут занятий.' : 'Серия начнётся, когда наберётся 6 минут занятий.')
+    h: done ? 'Норма на сегодня выполнена' : 'Сегодня ' + m + ' из ' + g + ' ' + plural7(g, 'минута', 'минуты', 'минут'),
+    p: done ? 'Серия: ' + days7(k) + '. Можно продолжить: каждая минута закрепляет слова.' : (fz ? 'Вчера был пропуск: заморозка сохранит серию ' + days7(k) + ', если сегодня наберётся ' + g + ' мин.' : k ? 'Серия ' + days7(k) + ' продолжится, когда наберётся ' + g + ' ' + plural7(g, 'минута', 'минуты', 'минут') + ' занятий.' : 'Серия начнётся, когда наберётся ' + g + ' ' + plural7(g, 'минута', 'минуты', 'минут') + ' занятий.')
   };
 }
 function paintToday(){
@@ -3883,7 +3884,8 @@ setInterval(() => {
   if(document.hidden || Date.now() - lastInput7 > 20000) return;
   const was = actSec(), now = was + 1;
   st.act = { d: today(), s: now }; if(typeof wkTick === 'function') wkTick();
-  if(now === goalSec()){
+  // на next.html цель можно уменьшить в середине дня: засчитываем, когда набрано не меньше цели и серия за сегодня ещё не отмечена (bumpStreak сам идемпотентен)
+  if(typeof NEXT !== 'undefined' && NEXT ? (now >= goalSec() && !(st.sk && st.sk.d === today())) : now === goalSec()){
     const fz = streakNow() > 0 && skGap57(st.sk) === 2;   // site57: серию спасёт заморозка
     bumpStreak(); wkKnown57(); save(); updChip();
     const c = document.querySelector('.hdr-chip'); if(c){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
@@ -7571,8 +7573,6 @@ function dswWire114(){
     }
   };
 }
-// Первый показ экрана — после загрузки ВСЕХ модулей (раньше он шёл в середине и падал на сохранённом «Справочнике» или «Практике»)
-try{ route(); }catch(e){ console.error('route114i', e); }
 
 // Метка тестовой страницы next.html, чтобы её нельзя было перепутать с боевой
 if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySelector('header .top'); if(top) top.insertAdjacentHTML('afterbegin', '<span class="nxbadge" title="Тестовая страница next.html">ТЕСТ</span>'); }catch(e){} }
@@ -7671,7 +7671,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
     view.innerHTML = '<div class="card place117"><div class="lbl">Стартовый тест</div><h2 style="margin:4px 0 8px">Угадано ' + total + ' из ' + (GROUPS.length * 2) + '</h2>' +
       (n <= 1 ? '<p>Лучше начать с самого начала: слова первых уроков ещё не знакомы.</p>' : '<p>Рекомендуем начать с урока <b>' + n + '</b>. Уроки до него останутся доступны на «Пути», а «Продолжить» поведёт с урока ' + n + '.</p>') +
       '<div class="row">' + (n > 1 ? '<button class="b pri" id="pl117go" type="button">Начать с урока ' + n + '</button><button class="b" id="pl117no" type="button">С урока 1</button>' : '<button class="b pri" id="pl117no" type="button">Начать с урока 1</button>') + '</div></div>';
-    const done = lesson => { if(lesson > 1) st.sl = lesson; else delete st.sl; save(); st.tab = 'path'; st.ls = 'hub'; route(); };
+    const done = lesson => { try{ localStorage.setItem(KEY, '1'); }catch(e){} if(lesson > 1) st.sl = lesson; else delete st.sl; save(); st.tab = 'path'; st.ls = 'hub'; route(); };
     const g = document.getElementById('pl117go'); if(g) g.onclick = () => done(n);
     document.getElementById('pl117no').onclick = () => done(1);
   };
@@ -7702,14 +7702,14 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
    Не больше 10 разных ошибок за сеанс, отправка не чаще раза в 5 секунд. Библиотек нет: обычный JavaScript и готовый window.hzError.
    ===================================================================== */
 {
-  const Q = {}, SENT = new Set(); let timer = 0, distinct = 0;
+  const Q = {}, CNT = {}; let timer = 0, distinct = 0;   // CNT — сколько раз ошибка повторилась за сеанс (шлём накопленное число, а не только последнюю пачку)
   const hash = s => { let h = 5381; for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function flush(){
     timer = 0;
     if(!window.hzError) return;
     Object.keys(Q).forEach(k => {
-      const e = Q[k]; delete Q[k];
-      window.hzError(k, { m: e.m.slice(0, 300), w: e.w.slice(0, 120), b: String(BUILD25).slice(0, 40), p: NEXT ? 'next' : 'beta', n: Math.min(1000, e.n), d: Date.now() }).catch(() => {});
+      const e = Q[k]; delete Q[k]; CNT[k] = (CNT[k] || 0) + e.n;
+      window.hzError(k, { m: e.m.slice(0, 300), w: e.w.slice(0, 120), b: String(BUILD25).slice(0, 40), p: NEXT ? 'next' : 'beta', n: Math.min(1000, CNT[k]), d: Date.now() }).catch(() => {});
     });
   }
   const errLog_er = errLog24;
@@ -7768,6 +7768,12 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
     return r;
   };
 }
+/* =====================================================================
+   199 — первый показ экрана. ДОЛЖЕН БЫТЬ ПОСЛЕДНИМ МОДУЛЕМ в src/manifest.txt: все обёртки над viewPath, viewStats и т.д. (116–119 и далее)
+   должны уже стоять, иначе на первом показе карточки next.html (подсказка гостю, стартовый тест, настройки) не появятся, а const ниже по списку
+   окажутся в «мёртвой зоне» и сохранённый «Справочник»/«Практика» упадёт при загрузке. Новые модули добавлять ДО этого файла.
+   ===================================================================== */
+try{ route(); }catch(e){ console.error('route199', e); }
 </script>
 </body>
 </html>
