@@ -1206,6 +1206,18 @@ nav .tab.on:not(.tabc) .ic{color:var(--acc)}
 nav .tab.tabc .nt{margin-top:0}
 nav .tab{gap:0;justify-content:center}
 .me107{padding:10px 14px!important}
+/* приветствие: кнопка «Поехали» всегда в зоне видимости; если экран низкий — содержимое прокручивается, а не обрезается */
+#welcome.welcome{justify-content:safe center;overflow-y:auto}
+@media(max-height:900px){.welcome{gap:12px}.wl107{gap:8px}.wl107 li{padding:8px 12px}.wl107 li>span{width:40px;height:40px}.wh107 .seal{margin-bottom:8px}.wh107 h1{font-size:26px}.wh107 p{font-size:15px}}
+@media(max-height:700px){.wl107 li small,.wl107 li p{display:none}.wh107 p{display:none}}
+/* «Письмо»: поле уменьшается по высоте экрана, чтобы кнопки «Заново / Знак / Обводи» не прятались под нижней панелью */
+#steps ~ .pad{width:min(100%,max(210px,calc(100dvh - 590px)));max-width:100%;margin-left:auto;margin-right:auto}
+
+.primer115 .py{color:var(--acc);font-weight:700}
+.tn115{display:grid;grid-template-columns:56px 40px 1fr;align-items:center;gap:4px 8px;width:100%;margin:6px 0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tn115 .py{font-size:20px}.tn115 .hz{font-size:24px}.tn115 .ru{font-weight:700}.tn115 small{grid-column:1/-1;color:var(--mut);font-size:12px}
+/* закреплённая кнопка внутри карточки (правило, слова, введение): подложка цвета карточки, а не страницы */
+#stask .card>.row:last-child{background:linear-gradient(to bottom,transparent,var(--card) 28%)}
 /* =====================================================================
    Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
    тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
@@ -1620,7 +1632,7 @@ function viewLearn(){
   }
   /* ---------- вёрстка ---------- */
   const stats = '<div class="lbl">' + (srs
-    ? '<span style="color:var(--ok)">пора повторить ' + dueC + '</span> · <span style="color:var(--acc)">новых ' + newC + '</span> · помню ' + items.filter(i => memState(i.id) === 'know').length
+    ? '<span style="color:var(--ok)">к повторению ' + dueC + '</span> · помню ' + items.filter(i => memState(i.id) === 'know').length
     : (st.idx + 1) + ' из ' + items.length) + '</div>';
   const modeRow = '<div class="seg" style="width:100%;margin-bottom:8px">' +
     '<button data-lm="srs" class="' + (srs ? 'on' : '') + '" style="flex:1;padding:8px 2px;font-size:13px">Повторение</button>' +
@@ -3179,7 +3191,10 @@ function nextBtn10(t, fbHTML, ok){
 }
 function renderShow15(t, box){
   const it = t.it;
-  box.innerHTML = cardHTML(it, { tag: t.name ? 'Имя из урока' : 'Новое слово' }) + ctxHTML(it, { fold: true }) + '<div class="row"><button class="b pri" id="snx">Запомнил ▶</button></div>';
+  // Слово на экране — только знак, пиньинь, значение и звук; разбор знака и примеры свёрнуты («Подробнее»), чтобы не перегружать новичка.
+  const shows = SS.tasks.filter(x => x.k === 'show' && !x.nwlist && !x.intro15 && !x.primer && !x.rulelist), pos = shows.indexOf(t) + 1;
+  const more = '<div class="chips">' + chips(it) + '</div>' + ctxHTML(it, { fold: true });
+  box.innerHTML = cardHTML(it, { src: false, tag: (t.name ? 'Имя из урока' : 'Новое слово') + (pos ? ' · ' + pos + ' из ' + shows.length : '') }) + (more ? '<details class="dt11 more113"><summary>Подробнее: разбор знака, примеры</summary>' + more + '</details>' : '') + '<div class="row"><button class="b pri" id="snx">Запомнил ▶</button></div>';
   bindPlay(it, box); playItem(it);
   $('#snx').onclick = () => {
     if(!t.counted){ t.counted = true; SS.answered++; SS.first++; SS.shows++; if(!st.prog[it.id]) st.prog[it.id] = { b: 0, d: Date.now() + 3 * 60e3, n: 0, c: 0 }; save(); }   // только «увидел»: оценка будет по проверке
@@ -3507,7 +3522,7 @@ function speak(text, onend){
     pickVoice();
     const gv = voiceFor65(VNOW65), anyV = zhVoice;
     if(gv === null && anyV && !speak['w' + VNOW65]){ speak['w' + VNOW65] = 1; toast(VNOW65 === 'm' ? 'Не нашёл мужской китайский голос в системе, читает другой. Мужские записи диктора есть только для уроков 1–10.' : 'Не нашёл женский китайский голос в системе, читает другой.'); }
-    if(!zhVoice && !speak.w){ speak.w = 1; toast('Звук недоступен. Android: Настройки → Синтез речи → Google → Китайский. iPhone: Настройки → Универсальный доступ → Устная речь → Голоса → Китайский.'); }
+    if(!zhVoice && !speak.w){ speak.w = 1; toast('Нет китайского голоса. Android: Настройки → Синтез речи → Google. iPhone: Универсальный доступ → Устная речь.'); }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN'; if(gv || zhVoice) u.voice = gv || zhVoice; u.rate = SPD[spOverride || curSpeed()]; spOverride = null;
     if(onend){ u.onend = onend; u.onerror = onend; }
@@ -5983,8 +5998,8 @@ function route25(){
    какую именно версию открыл ученик или Илья на телефоне (кэш браузера может держать старую).
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
-const VERSION25 = 'site89';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site88.html)
-const BUILD25 = '29.11.2026 · сборка 25';
+const VERSION25 = 'site90';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site89.html)
+const BUILD25 = '29.11.2026 · сборка 26';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -7372,6 +7387,37 @@ function dswWire114(){
 }
 // Первый показ экрана — после загрузки ВСЕХ модулей (раньше он шёл в середине и падал на сохранённом «Справочнике» или «Практике»)
 try{ route(); }catch(e){ console.error('route114i', e); }
+/* =====================================================================
+   115 — короткое введение перед самыми первыми словами (по замечанию аудита): что такое пиньинь и четыре тона.
+   Без него слова урока 1 нельзя ни прочитать, ни правильно повторить. Одна карточка перед первой порцией слов урока 1;
+   считается как «посмотрел» (так же, как правило или список слов), в зачёт по точности не входит.
+   Библиотек не нужно: обычный JavaScript, готовые функции сайта (playAudio, esc, icon).
+   ===================================================================== */
+{
+  const buildSession_pr = buildSession;
+  buildSession = function(L, node){
+    const out = buildSession_pr.apply(this, arguments);
+    if(L === 1 && node === 'intro' && Array.isArray(out) && out.length && !RES18) return [{ k: 'show', primer: true }].concat(out);
+    return out;
+  };
+  const TONES115 = [['mā', '妈', 'мама', '1-й тон: ровный, высокий'], ['má', '麻', 'конопля', '2-й тон: вверх, как вопрос «а?»'], ['mǎ', '马', 'лошадь', '3-й тон: вниз и вверх'], ['mà', '骂', 'ругать', '4-й тон: резко вниз, как «а!»']];
+  const renderShow_pr = renderShow;
+  renderShow = function(t, box){
+    if(!t.primer) return renderShow_pr.apply(this, arguments);
+    box.classList.add('show107');                     // пиньинь на этой карточке виден всегда (его и объясняем)
+    box.innerHTML = '<div class="card primer115"><div class="lbl">Перед первыми словами</div><h2 style="margin:4px 0 8px">Как читать по-китайски</h2>' +
+      '<p style="margin:0 0 8px"><b>Пиньинь</b> — запись звучания латиницей: <span class="py">nǐ hǎo</span>. Над гласной стоит знак тона.</p>' +
+      '<p class="small" style="margin:0 0 8px">Тонов четыре, и они меняют значение. Нажми на строку — услышишь:</p>' +
+      TONES115.map((x, i) => '<button type="button" class="tn115" data-tn="' + i + '"><span class="py">' + x[0] + '</span><span class="hz">' + x[1] + '</span><span class="ru">' + x[2] + '</span><small>' + x[3] + '</small></button>').join('') +
+      '<p class="small" style="margin:10px 0 0">Кнопка «拼» вверху прячет пиньинь, когда будешь готов читать только иероглифы.</p>' +
+      '<div class="row"><button class="b pri" id="snx" type="button">Понятно, дальше ▶</button></div></div>';
+    box.querySelectorAll('[data-tn]').forEach(b => b.onclick = () => { const x = TONES115[+b.dataset.tn]; try{ playAudio('nw' + x[1], x[1]); }catch(e){} });
+    $('#snx').onclick = () => {
+      if(!t.counted){ t.counted = true; SS.answered++; SS.first++; SS.shows++; }
+      SS.q.shift(); renderTask();
+    };
+  };
+}
 </script>
 </body>
 </html>
