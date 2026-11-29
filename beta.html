@@ -1951,16 +1951,14 @@ function lcsMark(target, said){
   return hit;
 }
 function renderV(){
-  const it = V.it;
+  const it = V.it; V.showPy = (typeof pmOff === 'function') ? !pmOff() : true;   // пиньинь — по общему переключателю «拼» в шапке, отдельной галочки нет
   view.innerHTML = cardHTML(it, { py: V.showPy, tag: 'Прочитай вслух' }) +
-    '<div class="sw"><label><input type="checkbox" id="vp" ' + (V.showPy ? 'checked' : '') + '> показывать пиньинь</label></div>' +
     '<div class="row"><button class="b pri" id="mic">🎤 Говорить</button><button class="b" id="nv">Другая фраза</button></div>' +
     '<div class="row"><button class="b" id="rcb">🎙 Записать себя и сравнить интонацию</button></div><div id="rcres"></div>' +
     '<div id="vres"></div>' +
     '<p class="small">Распознаётся текст, а не качество тонов. Но неверный тон часто даёт другой иероглиф, и это видно в результате. Нужен интернет.</p>';
   bindPlay(it);
   rcAbort(); $('#rcb').onclick = () => rcStart(it, $('#rcres'));
-  $('#vp').onchange = e => { V.showPy = e.target.checked; V.keep = true; renderV(); };
   $('#nv').onclick = () => { V = null; viewVoice(); };
   $('#mic').onclick = () => {
     if(!SR){ $('#vres').innerHTML = '<div class="res no">В этом браузере нет распознавания речи (нужен Chrome на Android).</div>'; return; }
