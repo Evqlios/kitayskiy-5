@@ -1216,6 +1216,8 @@ nav .tab{gap:0;justify-content:center}
 .primer115 .py{color:var(--acc);font-weight:700}
 .tn115{display:grid;grid-template-columns:56px 40px 1fr;align-items:center;gap:4px 8px;width:100%;margin:6px 0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .tn115 .py{font-size:20px}.tn115 .hz{font-size:24px}.tn115 .ru{font-weight:700}.tn115 small{grid-column:1/-1;color:var(--mut);font-size:12px}
+/* закреплённая кнопка внутри карточки (правило, слова, введение): подложка цвета карточки, а не страницы */
+#stask .card>.row:last-child{background:linear-gradient(to bottom,transparent,var(--card) 28%)}
 /* =====================================================================
    Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
    тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
