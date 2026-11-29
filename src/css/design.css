@@ -95,9 +95,9 @@ nav .tab .ic{width:26px;height:26px}
 .cta107 i{background:rgba(255,255,255,.2)}
 .due107,.chip107{border:0;background:var(--bg2);border-radius:12px}
 .due107 b,.chip107{font-weight:600}
-.lb107,.wb107{background:var(--bg2)}
+.lb107,.cbar114{background:var(--bg2)}
 .lb107 i{background:var(--acc)}
-.wb107 i{background:var(--acc)}
+.cbar114 i{background:var(--acc)}
 .hst107 b,.hg107 .rl107,.ub107 .rl107{font-weight:600}
 .hst107.fire.on .ic{color:#e8820c;fill:#f6b25a}
 .hst107.xp .ic{color:var(--gold);fill:var(--gold)}
@@ -218,3 +218,7 @@ details.dt11{border-radius:12px;box-shadow:none}
 .ht107 small{grid-column:2;align-self:start}
 .ht107.rec114{box-shadow:none}
 .ht107{min-height:0!important;height:auto!important;align-content:center}
+.wl107 li{border:0}
+.wl107 li>span{background:var(--acc-soft);color:var(--acc)}
+.big107{font-weight:600!important;border-radius:12px!important}
+.wlink107{font-weight:500}

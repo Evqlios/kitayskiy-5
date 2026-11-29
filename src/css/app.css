@@ -204,7 +204,7 @@ body.pyoff:not(.pyneed) .show107 .py,body.pyoff:not(.pyneed) .show107 .rr{displa
 .bub107::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;background:var(--bg2);transform:translateY(-50%) rotate(45deg);border-radius:3px}
 
 .wall107{margin:6px 0 4px;padding:2px 2px 0}
-.wb107{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.wb107 i{display:block;height:100%;border-radius:99px;background:var(--good,#15703f);transition:width .4s}
+.cbar114{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.cbar114 i{display:block;height:100%;border-radius:99px;background:var(--good,#15703f);transition:width .4s}
 .ans113{text-align:center;padding:12px 14px}.ans113 .py{font-size:22px;font-weight:700}.ans113 .ru{font-size:18px;margin-top:4px}.more113{margin-top:12px}
 
 /* ===== навигация сборки 23 ===== */
