@@ -21,17 +21,25 @@
         $('#setPm').onchange = e => { st.pm = e.target.checked ? 'on' : 'off'; save(); pmApply(); };
         $('#setRR').onchange = e => { st.rr = e.target.checked; save(); document.body.classList.toggle('rron', !!st.rr); };
       }
-      const dEnd = document.getElementById('d11b');
-      if(dEnd && !document.getElementById('how111')){
-        dEnd.insertAdjacentHTML('beforebegin', '<details class="dt11" id="how111"><summary>Как пользоваться сайтом</summary><ul class="how111">' +
-          '<li><b>Путь.</b> Уроки учебника по порядку. Нажми большую кнопку «Продолжить» — сайт сам предложит следующий шаг.</li>' +
-          '<li><b>Звёзды.</b> За раздел — от одной до трёх звёзд: три, если с первого раза верно не меньше 90% ответов, две — от 70%.</li>' +
-          '<li><b>Практика.</b> Тренировки на любой вкус: карточки, письмо, тест, фразы, голос. Что и зачем — написано на плитках.</li>' +
-          '<li><b>Словарь.</b> Все слова и знаки: ищи по иероглифу, пиньиню (без тонов) или по-русски.</li>' +
-          '<li><b>Теория.</b> Правила учебника, самые трудные сверху.</li>' +
-          '<li><b>«拼».</b> Показать или скрыть пиньинь: можно учиться только по иероглифам.</li>' +
-          '<li><b>Очки и уровни.</b> За раздел 10 очков и по 2 за каждый верный с первого раза ответ; от очков растёт уровень.</li>' +
-          '<li><b>Серия.</b> Занимайся 6 минут в день. Один пропущенный день прощается (не чаще раза в неделю).</li></ul></details>');
+      // Компоновка профиля (сборка 23): сверху игрок и цифры, дальше только нужное — награды одной строкой, настройки, рейтинг.
+      // «По урокам», «Как пользоваться» убраны; динамика, подробная статистика, перенос/сброс и журнал ошибок — в одной свёрнутой секции внизу.
+      if(!document.getElementById('more114')){
+        const cards = [...view.querySelectorAll(':scope > .card')];
+        const byLbl = re => cards.find(c => re.test(c.textContent.trim()));
+        const tl = view.querySelector('.tiles11'), ach = view.querySelector('section.ach107');
+        const old = [...view.querySelectorAll(':scope > details.dt11')].find(d => /^По урокам/.test(d.textContent.trim())); if(old) old.remove();
+        const how = document.getElementById('how111'); if(how) how.remove();
+        if(ach){ const h3 = ach.querySelector('h3'), d = document.createElement('details'); d.className = 'ach107 dt11'; d.innerHTML = '<summary>' + (h3 ? h3.innerHTML : 'Награды') + '</summary>'; if(h3) h3.remove(); while(ach.firstChild) d.appendChild(ach.firstChild); ach.replaceWith(d); }
+        const set = byLbl(/^Настройки/), rate = document.getElementById('rating') && document.getElementById('rating').closest('.card');
+        const anchor = view.querySelector('details.ach107') || tl;
+        if(anchor && set) anchor.after(set);
+        if(set && rate) set.after(rate);
+        const more = document.createElement('details'); more.className = 'dt11'; more.id = 'more114'; more.innerHTML = '<summary>Подробная статистика и данные</summary>';
+        view.appendChild(more);
+        const dyn = document.getElementById('dyn57'); if(dyn) more.appendChild(dyn);
+        cards.filter(c => c !== set && c !== rate && c !== dyn && c.parentNode === view && /^(\d+%|Слова)/.test(c.textContent.trim())).forEach(c => more.appendChild(c));
+        const dEnd = document.getElementById('d11b'); if(dEnd) more.appendChild(dEnd);
+        const sm = [...view.querySelectorAll(':scope > .small')].find(x => /^Очки:/.test(x.textContent.trim())); if(sm) sm.remove();
       }
     }catch(e){ console.error('profil111', e); }
     return r;

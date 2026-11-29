@@ -14,8 +14,8 @@ function viewTheory13(){
       '<div class="th13src">Источник: ' + (/^СГУ/.test(a.src) ? '' : 'учебник, ') + esc(a.src) + '</div><div class="rep13" data-rep13="th_' + esc(a.id) + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div></article>' +
       '<div class="row th13nav">' + (prev ? '<button class="b" data-th="' + prev.id + '">‹ ' + esc(prev.t) + '</button>' : '') + (next ? '<button class="b" data-th="' + next.id + '">' + esc(next.t) + ' ›</button>' : '') + '</div>';
   } else {
-    view.innerHTML = '<section class="box"><h3>Теория</h3><div class="small">Правила из учебника, пересказанные коротко. Сначала то, что чаще всего путают (оценка составителя сайта). Возле каждой статьи указаны страницы книги.</div></section>' +
-      '<div class="th13l">' + THEORY13.map(x => '<button class="th13c" data-th="' + x.id + '"><span class="th13m">' + lv(x) + '<span>Урок ' + x.L + '</span></span><b>' + esc(x.t) + '</b><span class="th13d">' + esc(x.s) + '</span></button>').join('') + '</div>';
+    view.innerHTML = '<section class="box"><h3>Теория</h3><div class="small">Правила из учебника, пересказанные коротко, в порядке уроков.</div></section>' +
+      '<div class="th13l">' + THEORY13.map((x, i) => [x, i]).sort((p, q) => p[0].L - q[0].L || p[1] - q[1]).map(([x], i, arr) => (i && arr[i - 1][0].L === x.L ? '' : '<h4 class="th114">Урок ' + x.L + '</h4>') + '<button class="th13c" data-th="' + x.id + '"><b>' + esc(x.t) + '</b><span class="th13d">' + esc(x.s) + '</span></button>').join('') + '</div>';
   }
   view.onclick = e => {
     const o = e.target.closest('[data-th]'); if(o){ ST.open = o.dataset.th; viewTheory13(); window.scrollTo(0, 0); return; }

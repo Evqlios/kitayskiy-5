@@ -8,12 +8,12 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   const bad = m => out.problems.push(m);
   // навигация
   const nav = await p.$$eval('#nav button', e => e.map(x => x.textContent.trim()));
-  if (nav.join(',') !== 'Путь,Словарь,Теория,Практика,Профиль') bad('вкладки: ' + nav);
+  if (nav.join(',') !== 'Справочник,Путь,Практика') bad('вкладки: ' + nav);
   const w = await p.evaluate(() => { const r = [...document.querySelectorAll('#nav button')].map(x => x.getBoundingClientRect()); return r.every(x => x.right <= innerWidth + 1 && x.left >= 0); });
   if (!w) bad('вкладки выходят за экран');
   const cont = await p.evaluate(() => (document.querySelector('.cta107') || {}).textContent || ''); if (!/Продолжить/.test(cont) || !/Урок \d+/.test(cont)) bad('нет большой кнопки «Продолжить»: ' + cont);
   // словарь
-  await p.click('#nav >> text=Словарь'); await p.waitForTimeout(400);
+  await p.click('#nav >> text=Справочник'); await p.waitForTimeout(400);
   if (await p.$('#how29')) bad('на «Словаре» открылась справка «Как тут учиться»');
   await p.fill('#dq', 'карандаш'); await p.waitForTimeout(200); let t = await p.evaluate(() => document.getElementById('dres').innerText); if (!/铅笔/.test(t)) bad('поиск по-русски: ' + t.slice(0, 80));
   await p.fill('#dq', 'qianbi'); await p.waitForTimeout(200); t = await p.evaluate(() => document.getElementById('dres').innerText); if (!/铅笔/.test(t)) bad('поиск по пиньиню без тонов: ' + t.slice(0, 80));
@@ -21,9 +21,9 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   await p.click('.dr'); await p.waitForTimeout(400); if (!(await p.evaluate(() => getComputedStyle(document.getElementById('sheet')).display !== 'none'))) bad('карточка слова из словаря не открылась');
   await p.evaluate(() => closeSheet && closeSheet());
   // теория отдельной вкладкой
-  await p.click('#nav >> text=Теория'); await p.waitForTimeout(500);
+  await p.click('.dsw114 [data-dsw=theory]'); await p.waitForTimeout(500);
   const th = await p.evaluate(() => ({ on: [...document.querySelectorAll('#nav .on')].map(x => x.textContent.trim()), sub: document.getElementById('sub').style.display, how: !!document.getElementById('how29'), n: document.querySelectorAll('#view .th13c').length }));
-  if (th.on.join() !== 'Теория' || th.sub !== 'none' || th.how || th.n < 10) bad('теория: ' + JSON.stringify(th));
+  if (th.on.join() !== 'Справочник' || th.sub !== 'none' || th.how || th.n < 10) bad('теория: ' + JSON.stringify(th));
   // переключатель пиньиня
   await p.click('#nav >> text=Путь'); await p.waitForTimeout(300);
   await p.click('header .pybtn'); await p.waitForTimeout(200);

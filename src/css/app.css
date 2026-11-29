@@ -206,3 +206,24 @@ body.pyoff:not(.pyneed) .show107 .py,body.pyoff:not(.pyneed) .show107 .rr{displa
 .wall107{margin:6px 0 4px;padding:2px 2px 0}
 .wb107{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.wb107 i{display:block;height:100%;border-radius:99px;background:var(--good,#15703f);transition:width .4s}
 .ans113{text-align:center;padding:12px 14px}.ans113 .py{font-size:22px;font-weight:700}.ans113 .ru{font-size:18px;margin-top:4px}.more113{margin-top:12px}
+
+/* ===== навигация сборки 23 ===== */
+nav{justify-content:space-around}
+nav .tab{flex:1;max-width:140px}
+nav .tab.tabc{position:relative}
+nav .tab.tabc .ic{width:30px;height:30px;box-sizing:content-box;padding:13px;margin-top:-26px;border-radius:50%;background:var(--acc);color:#fff;border:4px solid var(--card);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+nav .tab.tabc.on .ic{background:var(--acc);color:#fff}
+nav .tab.tabc .nt{margin-top:-2px;font-weight:800}
+nav .tab.tabc.on::before{display:none}
+.profbtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;margin-left:auto}
+.profbtn .ic{width:22px;height:22px}.profbtn b{font-size:14px}
+.profbtn.on{border-color:var(--acc);color:var(--acc)}
+.dsw114{margin:0 0 12px}
+.th114{margin:18px 2px 6px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+details.ach107>summary{font-weight:800}
+details.ach107[open]>summary{margin-bottom:10px}
+/* настройки компактнее: голоса сеткой 2×, без пояснений и стрелок; подсказки-«слh» скрыты */
+.vlist66{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.vlist66 button{min-height:44px!important;padding:8px 12px!important}
+.vlist66 button span,.vlist66 button i{display:none!important}
+.slh11{display:none}

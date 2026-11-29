@@ -10,12 +10,12 @@ fixTab7();
 setTimeout(() => { const sel = $('#scopeSel'); if(sel && !sel.value) sel.value = 'all'; }, 0);
 /* Навигация (запрос владельца 28.11): пять понятных разделов. «Словарь» и «Теория» — свои вкладки (это подразделы st.ls = 'dict' | 'theory' внутри st.tab = 'study'),
    «Практика» — прежние подразделы «Учить». Кнопки «Продолжить» в панели больше нет: она — большая кнопка вверху «Пути». */
-const TABS7 = [['path', 'route', 'Путь', 'path'], ['dict', 'book', 'Словарь', 'dict'], ['theory', 'bulb', 'Теория', 'theory'], ['practice', 'grid', 'Практика', 'practice'], ['stats', 'user', 'Профиль', 'stats']];
-const navKey = () => st.tab === 'path' ? 'path' : st.tab === 'stats' ? 'stats' : st.ls === 'dict' ? 'dict' : st.ls === 'theory' ? 'theory' : 'practice';
+const TABS7 = [['dict', 'book', 'Справочник'], ['path', 'route', 'Путь'], ['practice', 'grid', 'Практика']];   // «Путь» в центре и крупнее; «Профиль» — кнопка в шапке; «Словарь» и «Теория» слиты в «Справочник»
+const navKey = () => st.tab === 'path' ? 'path' : st.tab === 'stats' ? '' : (st.ls === 'dict' || st.ls === 'theory') ? 'dict' : 'practice';
 const SUBS7 = [['learn', 'Карточки'], ['write', 'Письмо'], ['wlist', 'Списки'], ['quiz', 'Тест'], ['build', 'Фразы'], ['voice', 'Голос'], ['topic', 'Топики']];
 function renderNav23(){
   const cur = navKey();
-  $('#nav').innerHTML = TABS7.map(([k, i, n]) => '<button class="tab' + (cur === k ? ' on' : '') + '" data-tab="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + icon(i) + '<span class="nt">' + n + '</span></button>').join('');
+  $('#nav').innerHTML = TABS7.map(([k, i, n]) => '<button class="tab' + (k === 'path' ? ' tabc' : '') + (cur === k ? ' on' : '') + '" data-tab="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + icon(i) + '<span class="nt">' + n + '</span></button>').join('');
 }
 function renderSub(){
   const el = $('#sub');
@@ -53,7 +53,7 @@ function navClick(e){
   const b = e.target.closest('button'); if(!b) return;
   const k = b.dataset.tab;
   if(k === 'path' || k === 'stats'){ st.tab = k; }
-  else if(k === 'dict' || k === 'theory'){ st.tab = 'study'; st.ls = k; }
+  else if(k === 'dict' || k === 'theory'){ st.tab = 'study'; st.ls = (k === 'dict' && st.ls === 'theory') ? 'theory' : k; }
   else { st.tab = 'study'; st.ls = 'hub'; }   // «Практика» открывается меню занятий, а не последним подразделом
   save(); route();
 }

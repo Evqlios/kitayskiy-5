@@ -202,7 +202,7 @@ const a11y24 = () => {
 function route25(){
   const r = route24.apply(this, arguments);
   if(st.tab === 'stats' && errRead24().length && !document.getElementById('errcp24')){
-    view.insertAdjacentHTML('beforeend', '<div class="card" id="errbox24"><div class="lbl">Журнал ошибок: ' + errRead24().length + '</div><button class="b" id="errcp24">Скопировать журнал</button></div>');
+    (document.getElementById('more114') || view).insertAdjacentHTML('beforeend', '<div class="card" id="errbox24"><div class="lbl">Журнал ошибок: ' + errRead24().length + '</div><button class="b" id="errcp24">Скопировать журнал</button></div>');
     $('#errcp24').onclick = () => {
       const txt = JSON.stringify(errRead24(), null, 1);
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Журнал скопирован'), () => toast('Не удалось скопировать'));

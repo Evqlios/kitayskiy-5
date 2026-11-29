@@ -34,6 +34,7 @@ async function loadBoard0(){
     const l = Math.min(NL, +g('l') || 0), p = Math.min(5, +g('p') || 0);
     return { id: d.name.split('/').pop(), n: String(g('n') || '?').slice(0, 20), s: g('w') === w ? (+g('s') || 0) : 0, k: +g('k') || 0, m: +g('m') || 0, l, p, r: ready10(l, p) }; });
 }
+let RBOX29 = '';   // последняя показанная таблица рейтинга: при повторном открытии показываем её сразу, не «Загружаю…»
 let RT10 = 'wk';   // site62: вкладки «Неделя» (по умолчанию) и «Знания»; значение 'all' — «Знания»
 async function renderRating11(){
   const box = document.getElementById('rating'); if(!box) return;
@@ -58,9 +59,11 @@ async function renderRating11(){
       renderRating();
     }; return;
   }
-  box.innerHTML = head + '<p class="small">Загружаю…</p>';
+  // не мигаем: пока грузится новая таблица, остаётся прежняя (приглушённая), а не «Загружаю…»
+  if(RBOX29 && !box.querySelector('table.rt')) box.innerHTML = RBOX29;
+  if(RBOX29 && box.querySelector('table.rt')){ box.style.opacity = '.55'; box.style.pointerEvents = 'none'; } else box.innerHTML = head + '<p class="small">Загружаю…</p>';
   await publishMe();
-  let rows; try{ rows = await loadBoard(); }catch(e){ box.innerHTML = head + '<p class="small">' + (/http403/.test(String(e)) ? 'Нет доступа к рейтингу: правила базы ещё не обновлены.' : 'Не удалось загрузить. Проверь интернет и нажми «Обновить».') + '</p><div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>'; wireRating(); return; }
+  let rows; try{ rows = await loadBoard(); }catch(e){ box.style.opacity = ''; box.style.pointerEvents = ''; box.innerHTML = head + '<p class="small">' + (/http403/.test(String(e)) ? 'Нет доступа к рейтингу: правила базы ещё не обновлены.' : 'Не удалось загрузить. Проверь интернет и нажми «Обновить».') + '</p><div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>'; wireRating(); return; }
   const all = RT10 === 'all';
   rows.sort(all ? (a, b) => b.r - a.r || b.p - a.p || b.l - a.l || b.m - a.m : (a, b) => b.s - a.s || b.k - a.k || b.m - a.m);
   const tab = '<div class="seg rtab" role="tablist"><button data-rt="wk" class="' + (all ? '' : 'on') + '">Неделя</button><button data-rt="all" class="' + (all ? 'on' : '') + '">Знания</button></div>';
@@ -75,6 +78,8 @@ async function renderRating11(){
   const gnote = u.guest ? '<p class="small">Ты участвуешь как гость. Войди через Google (кнопка в шапке): ник и результат перейдут на аккаунт.</p>' : '';
   box.innerHTML = head + tab + '<table class="rt">' + th + tr + '</table>' + note + gnote + '<div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>';
   box.querySelector('.rtab').onclick = e => { const b = e.target.closest('[data-rt]'); if(!b) return; RT10 = b.dataset.rt; renderRating(); };
+  box.style.opacity = ''; box.style.pointerEvents = '';
+  RBOX29 = box.innerHTML;
   wireRating();
 }
 
