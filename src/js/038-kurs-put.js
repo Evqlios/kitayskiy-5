@@ -30,7 +30,7 @@ const fbWord = it => '<div class="ans">' + esc(it.hz) + '</div><div class="apy">
 function mcWord(L, it, mode, pool){
   if(mode === 'listen'){
     const os = shuffle([it].concat(distW(it, 3, pool, x => x.hz)));
-    return { k: 'mc', gid: it.id, auto: it, q: '<div class="lbl">Послушай и выбери знак</div><button class="play" data-pl="' + it.id + '" aria-label="Звук">🔊</button>', cols: 2,
+    return { k: 'mc', gid: it.id, auto: it, q: '<div class="lbl">Послушай и выбери знак</div><button class="play" data-pl="' + it.id + '" aria-label="Звук">🔊</button><div class="nohear114"><span class="cp" hidden>' + esc(it.disp) + ' — ' + esc(it.ru) + '</span><button type="button" class="b" data-showpy="1">Не слышно? Показать подсказку</button></div>', cols: 2,
       opts: os.map(o => ({ h: '<span class="h" style="font-size:30px">' + esc(o.hz) + '</span>', p: o.disp, ok: o.id === it.id, hz: true })), fb: fbWord(it) };
   }
   if(mode === 'ru'){

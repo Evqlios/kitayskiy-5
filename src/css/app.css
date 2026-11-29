@@ -264,3 +264,6 @@ nav .tab{gap:0;justify-content:center}
 .hubg114{margin:18px 2px 8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .ht107.rec114{border-color:var(--acc);position:relative}
 .rb114{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#fff;font:700 11px/16px var(--f-ui,inherit);font-style:normal}
+
+.nohear114{margin-top:10px;text-align:center}.nohear114 .b{padding:6px 12px;min-height:36px;font-size:13px}.nohear114 .cp{display:block;margin-bottom:6px;font-weight:700;color:var(--acc)}
+.nohear114 .cp[hidden]{display:none}

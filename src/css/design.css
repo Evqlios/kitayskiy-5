@@ -12,15 +12,15 @@
   --f-head:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#121316; --bg2:#1a1c21; --card:#1c1e24; --ink:#f4f2ed; --mut:#a8a69e; --line:#2c2f37; --edge:#454953;
-  --acc:#ff6b5a; --acc-h:#d94b3b; --acc-soft:#3a2220; --on-acc:#1b0c0a;
-  --good:#4cd58f; --good-soft:#173226; --warn:#f0bd52; --warn-soft:#352a0f; --bad:#ff7d70;
-  --chip:#262930; --gridc:#3a3d46; --grn:#4cd58f; --grn-soft:#173226; --gold:#ffc83d; --blu:#6aa9ff}}
+  --bg:#1a1612; --bg2:#231e18; --card:#2b251e; --ink:#f6efe4; --mut:#b9ad9c; --line:#41382d; --edge:#5a4e3f;
+  --acc:#ff7a5c; --acc-h:#e25e41; --acc-soft:#4a2a22; --on-acc:#2a0f08;
+  --good:#5fd896; --good-soft:#1f3a2b; --warn:#f2c35a; --warn-soft:#3d3014; --bad:#ff8a78;
+  --chip:#352d24; --gridc:#4a4033; --grn:#5fd896; --grn-soft:#1f3a2b; --gold:#ffc83d; --blu:#74b0ff}}
 :root[data-theme=dark]{
-  --bg:#121316; --bg2:#1a1c21; --card:#1c1e24; --ink:#f4f2ed; --mut:#a8a69e; --line:#2c2f37; --edge:#454953;
-  --acc:#ff6b5a; --acc-h:#d94b3b; --acc-soft:#3a2220; --on-acc:#1b0c0a;
-  --good:#4cd58f; --good-soft:#173226; --warn:#f0bd52; --warn-soft:#352a0f; --bad:#ff7d70;
-  --chip:#262930; --gridc:#3a3d46; --grn:#4cd58f; --grn-soft:#173226; --gold:#ffc83d; --blu:#6aa9ff}
+  --bg:#1a1612; --bg2:#231e18; --card:#2b251e; --ink:#f6efe4; --mut:#b9ad9c; --line:#41382d; --edge:#5a4e3f;
+  --acc:#ff7a5c; --acc-h:#e25e41; --acc-soft:#4a2a22; --on-acc:#2a0f08;
+  --good:#5fd896; --good-soft:#1f3a2b; --warn:#f2c35a; --warn-soft:#3d3014; --bad:#ff8a78;
+  --chip:#352d24; --gridc:#4a4033; --grn:#5fd896; --grn-soft:#1f3a2b; --gold:#ffc83d; --blu:#74b0ff}
 
 html,body{background:var(--bg)}
 h1,h2,h3,.ptitle,.fb .t,.end-h107,.lbl,.ptitle{font-family:var(--f-head)}
@@ -102,4 +102,27 @@ nav .tab .ic{width:26px;height:26px}
 @media(max-width:360px){
   .sess .sh select{display:none}
   .sess .sh .pybtn .pyst{display:none}
+}
+
+/* ===== тёмная тема: компоненты (сборка 27) ===== */
+:root[data-theme=dark] body,:root[data-theme=dark] html{background:var(--bg)}
+:root[data-theme=dark] header{background:var(--bg)}
+:root[data-theme=dark] nav{background:var(--card);border-top-color:var(--line)}
+:root[data-theme=dark] .card,:root[data-theme=dark] .box{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px rgba(0,0,0,.28)}
+:root[data-theme=dark] button.play{background:var(--acc);color:var(--on-acc)}
+:root[data-theme=dark] button.play:hover{background:var(--acc-h)}
+:root[data-theme=dark] .seg{background:#14110d;border:1px solid var(--line)}
+:root[data-theme=dark] .seg button.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+:root[data-theme=dark] .dr{border-bottom-color:var(--line)}
+:root[data-theme=dark] .toast{background:#f6efe4;color:#2b251e}
+:root[data-theme=dark] .banner{background:var(--bg2)}
+:root[data-theme=dark] input,:root[data-theme=dark] select{background:var(--bg2);color:var(--ink);border-color:var(--edge)}
+:root[data-theme=dark] .dchips114 button{background:var(--bg2)}
+:root[data-theme=dark] .dchips114 button.on{background:var(--acc);color:var(--on-acc)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) button.play{background:var(--acc);color:var(--on-acc)}
+  :root:not([data-theme=light]) .seg{background:#14110d;border:1px solid var(--line)}
+  :root:not([data-theme=light]) .seg button.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+  :root:not([data-theme=light]) .toast{background:#f6efe4;color:#2b251e}
+  :root:not([data-theme=light]) .dchips114 button.on{background:var(--acc);color:var(--on-acc)}
 }
