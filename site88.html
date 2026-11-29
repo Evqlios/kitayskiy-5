@@ -1164,6 +1164,28 @@ body.pyoff:not(.pyneed) .show107 .py,body.pyoff:not(.pyneed) .show107 .rr{displa
 .wall107{margin:6px 0 4px;padding:2px 2px 0}
 .wb107{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.wb107 i{display:block;height:100%;border-radius:99px;background:var(--good,#15703f);transition:width .4s}
 .ans113{text-align:center;padding:12px 14px}.ans113 .py{font-size:22px;font-weight:700}.ans113 .ru{font-size:18px;margin-top:4px}.more113{margin-top:12px}
+
+/* ===== навигация сборки 23 ===== */
+nav{justify-content:space-around}
+nav .tab{flex:1;max-width:140px}
+nav .tab.tabc{position:relative}
+nav .tab.tabc .ic{width:30px;height:30px;box-sizing:content-box;padding:13px;margin-top:-26px;border-radius:50%;background:var(--acc);color:#fff;border:4px solid var(--card);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+nav .tab.tabc.on .ic{background:var(--acc);color:#fff}
+nav .tab.tabc .nt{margin-top:-2px;font-weight:800}
+nav .tab.tabc.on::before{display:none}
+.profbtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;margin-left:auto}
+.profbtn .ic{width:22px;height:22px}.profbtn b{font-size:14px}
+.profbtn.on{border-color:var(--acc);color:var(--acc)}
+.dsw114{margin:0 0 12px}
+.th114{margin:18px 2px 6px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+details.ach107>summary{font-weight:800}
+details.ach107[open]>summary{margin-bottom:10px}
+/* настройки компактнее: голоса сеткой 2×, без пояснений и стрелок; подсказки-«слh» скрыты */
+.vlist66{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.vlist66 button{min-height:44px!important;padding:8px 12px!important}
+.vlist66 button span,.vlist66 button i{display:none!important}
+.slh11{display:none}
+@media(max-width:360px){.profbtn{padding:0 8px;gap:3px;height:40px}.profbtn .ic{width:20px;height:20px}.profbtn b{font-size:12px}}
 /* =====================================================================
    Дизайн-слой «приложение» (ночная работа 28–29.11). Подключается ПОСЛЕДНИМ и перекрывает прежние значения:
    тёплая светлая и глубокая тёмная темы, объёмные кнопки (нижняя кромка, как у приложений-тренажёров), крупные скругления,
@@ -3587,12 +3609,12 @@ fixTab7();
 setTimeout(() => { const sel = $('#scopeSel'); if(sel && !sel.value) sel.value = 'all'; }, 0);
 /* Навигация (запрос владельца 28.11): пять понятных разделов. «Словарь» и «Теория» — свои вкладки (это подразделы st.ls = 'dict' | 'theory' внутри st.tab = 'study'),
    «Практика» — прежние подразделы «Учить». Кнопки «Продолжить» в панели больше нет: она — большая кнопка вверху «Пути». */
-const TABS7 = [['path', 'route', 'Путь', 'path'], ['dict', 'book', 'Словарь', 'dict'], ['theory', 'bulb', 'Теория', 'theory'], ['practice', 'grid', 'Практика', 'practice'], ['stats', 'user', 'Профиль', 'stats']];
-const navKey = () => st.tab === 'path' ? 'path' : st.tab === 'stats' ? 'stats' : st.ls === 'dict' ? 'dict' : st.ls === 'theory' ? 'theory' : 'practice';
+const TABS7 = [['dict', 'book', 'Справочник'], ['path', 'route', 'Путь'], ['practice', 'grid', 'Практика']];   // «Путь» в центре и крупнее; «Профиль» — кнопка в шапке; «Словарь» и «Теория» слиты в «Справочник»
+const navKey = () => st.tab === 'path' ? 'path' : st.tab === 'stats' ? '' : (st.ls === 'dict' || st.ls === 'theory') ? 'dict' : 'practice';
 const SUBS7 = [['learn', 'Карточки'], ['write', 'Письмо'], ['wlist', 'Списки'], ['quiz', 'Тест'], ['build', 'Фразы'], ['voice', 'Голос'], ['topic', 'Топики']];
 function renderNav23(){
   const cur = navKey();
-  $('#nav').innerHTML = TABS7.map(([k, i, n]) => '<button class="tab' + (cur === k ? ' on' : '') + '" data-tab="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + icon(i) + '<span class="nt">' + n + '</span></button>').join('');
+  $('#nav').innerHTML = TABS7.map(([k, i, n]) => '<button class="tab' + (k === 'path' ? ' tabc' : '') + (cur === k ? ' on' : '') + '" data-tab="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + icon(i) + '<span class="nt">' + n + '</span></button>').join('');
 }
 function renderSub(){
   const el = $('#sub');
@@ -3630,7 +3652,7 @@ function navClick(e){
   const b = e.target.closest('button'); if(!b) return;
   const k = b.dataset.tab;
   if(k === 'path' || k === 'stats'){ st.tab = k; }
-  else if(k === 'dict' || k === 'theory'){ st.tab = 'study'; st.ls = k; }
+  else if(k === 'dict' || k === 'theory'){ st.tab = 'study'; st.ls = (k === 'dict' && st.ls === 'theory') ? 'theory' : k; }
   else { st.tab = 'study'; st.ls = 'hub'; }   // «Практика» открывается меню занятий, а не последним подразделом
   save(); route();
 }
@@ -4387,6 +4409,7 @@ async function loadBoard0(){
     const l = Math.min(NL, +g('l') || 0), p = Math.min(5, +g('p') || 0);
     return { id: d.name.split('/').pop(), n: String(g('n') || '?').slice(0, 20), s: g('w') === w ? (+g('s') || 0) : 0, k: +g('k') || 0, m: +g('m') || 0, l, p, r: ready10(l, p) }; });
 }
+let RBOX29 = '';   // последняя показанная таблица рейтинга: при повторном открытии показываем её сразу, не «Загружаю…»
 let RT10 = 'wk';   // site62: вкладки «Неделя» (по умолчанию) и «Знания»; значение 'all' — «Знания»
 async function renderRating11(){
   const box = document.getElementById('rating'); if(!box) return;
@@ -4411,9 +4434,11 @@ async function renderRating11(){
       renderRating();
     }; return;
   }
-  box.innerHTML = head + '<p class="small">Загружаю…</p>';
+  // не мигаем: пока грузится новая таблица, остаётся прежняя (приглушённая), а не «Загружаю…»
+  if(RBOX29 && !box.querySelector('table.rt')) box.innerHTML = RBOX29;
+  if(RBOX29 && box.querySelector('table.rt')){ box.style.opacity = '.55'; box.style.pointerEvents = 'none'; } else box.innerHTML = head + '<p class="small">Загружаю…</p>';
   await publishMe();
-  let rows; try{ rows = await loadBoard(); }catch(e){ box.innerHTML = head + '<p class="small">' + (/http403/.test(String(e)) ? 'Нет доступа к рейтингу: правила базы ещё не обновлены.' : 'Не удалось загрузить. Проверь интернет и нажми «Обновить».') + '</p><div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>'; wireRating(); return; }
+  let rows; try{ rows = await loadBoard(); }catch(e){ box.style.opacity = ''; box.style.pointerEvents = ''; box.innerHTML = head + '<p class="small">' + (/http403/.test(String(e)) ? 'Нет доступа к рейтингу: правила базы ещё не обновлены.' : 'Не удалось загрузить. Проверь интернет и нажми «Обновить».') + '</p><div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>'; wireRating(); return; }
   const all = RT10 === 'all';
   rows.sort(all ? (a, b) => b.r - a.r || b.p - a.p || b.l - a.l || b.m - a.m : (a, b) => b.s - a.s || b.k - a.k || b.m - a.m);
   const tab = '<div class="seg rtab" role="tablist"><button data-rt="wk" class="' + (all ? '' : 'on') + '">Неделя</button><button data-rt="all" class="' + (all ? 'on' : '') + '">Знания</button></div>';
@@ -4428,6 +4453,8 @@ async function renderRating11(){
   const gnote = u.guest ? '<p class="small">Ты участвуешь как гость. Войди через Google (кнопка в шапке): ник и результат перейдут на аккаунт.</p>' : '';
   box.innerHTML = head + tab + '<table class="rt">' + th + tr + '</table>' + note + gnote + '<div class="row"><button class="b" id="rref">Обновить</button><button class="b" id="rout">Выйти из рейтинга</button></div>';
   box.querySelector('.rtab').onclick = e => { const b = e.target.closest('[data-rt]'); if(!b) return; RT10 = b.dataset.rt; renderRating(); };
+  box.style.opacity = ''; box.style.pointerEvents = '';
+  RBOX29 = box.innerHTML;
   wireRating();
 }
 
@@ -4963,8 +4990,8 @@ function viewTheory13(){
       '<div class="th13src">Источник: ' + (/^СГУ/.test(a.src) ? '' : 'учебник, ') + esc(a.src) + '</div><div class="rep13" data-rep13="th_' + esc(a.id) + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div></article>' +
       '<div class="row th13nav">' + (prev ? '<button class="b" data-th="' + prev.id + '">‹ ' + esc(prev.t) + '</button>' : '') + (next ? '<button class="b" data-th="' + next.id + '">' + esc(next.t) + ' ›</button>' : '') + '</div>';
   } else {
-    view.innerHTML = '<section class="box"><h3>Теория</h3><div class="small">Правила из учебника, пересказанные коротко. Сначала то, что чаще всего путают (оценка составителя сайта). Возле каждой статьи указаны страницы книги.</div></section>' +
-      '<div class="th13l">' + THEORY13.map(x => '<button class="th13c" data-th="' + x.id + '"><span class="th13m">' + lv(x) + '<span>Урок ' + x.L + '</span></span><b>' + esc(x.t) + '</b><span class="th13d">' + esc(x.s) + '</span></button>').join('') + '</div>';
+    view.innerHTML = '<section class="box"><h3>Теория</h3><div class="small">Правила из учебника, пересказанные коротко, в порядке уроков.</div></section>' +
+      '<div class="th13l">' + THEORY13.map((x, i) => [x, i]).sort((p, q) => p[0].L - q[0].L || p[1] - q[1]).map(([x], i, arr) => (i && arr[i - 1][0].L === x.L ? '' : '<h4 class="th114">Урок ' + x.L + '</h4>') + '<button class="th13c" data-th="' + x.id + '"><b>' + esc(x.t) + '</b><span class="th13d">' + esc(x.s) + '</span></button>').join('') + '</div>';
   }
   view.onclick = e => {
     const o = e.target.closest('[data-th]'); if(o){ ST.open = o.dataset.th; viewTheory13(); window.scrollTo(0, 0); return; }
@@ -5922,7 +5949,7 @@ const a11y24 = () => {
 function route25(){
   const r = route24.apply(this, arguments);
   if(st.tab === 'stats' && errRead24().length && !document.getElementById('errcp24')){
-    view.insertAdjacentHTML('beforeend', '<div class="card" id="errbox24"><div class="lbl">Журнал ошибок: ' + errRead24().length + '</div><button class="b" id="errcp24">Скопировать журнал</button></div>');
+    (document.getElementById('more114') || view).insertAdjacentHTML('beforeend', '<div class="card" id="errbox24"><div class="lbl">Журнал ошибок: ' + errRead24().length + '</div><button class="b" id="errcp24">Скопировать журнал</button></div>');
     $('#errcp24').onclick = () => {
       const txt = JSON.stringify(errRead24(), null, 1);
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Журнал скопирован'), () => toast('Не удалось скопировать'));
@@ -5937,8 +5964,8 @@ function route25(){
    какую именно версию открыл ученик или Илья на телефоне (кэш браузера может держать старую).
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
-const VERSION25 = 'site87';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site86.html)
-const BUILD25 = '29.11.2026 · сборка 22';
+const VERSION25 = 'site88';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site87.html)
+const BUILD25 = '29.11.2026 · сборка 23';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -7163,17 +7190,25 @@ function viewHub107(){
         $('#setPm').onchange = e => { st.pm = e.target.checked ? 'on' : 'off'; save(); pmApply(); };
         $('#setRR').onchange = e => { st.rr = e.target.checked; save(); document.body.classList.toggle('rron', !!st.rr); };
       }
-      const dEnd = document.getElementById('d11b');
-      if(dEnd && !document.getElementById('how111')){
-        dEnd.insertAdjacentHTML('beforebegin', '<details class="dt11" id="how111"><summary>Как пользоваться сайтом</summary><ul class="how111">' +
-          '<li><b>Путь.</b> Уроки учебника по порядку. Нажми большую кнопку «Продолжить» — сайт сам предложит следующий шаг.</li>' +
-          '<li><b>Звёзды.</b> За раздел — от одной до трёх звёзд: три, если с первого раза верно не меньше 90% ответов, две — от 70%.</li>' +
-          '<li><b>Практика.</b> Тренировки на любой вкус: карточки, письмо, тест, фразы, голос. Что и зачем — написано на плитках.</li>' +
-          '<li><b>Словарь.</b> Все слова и знаки: ищи по иероглифу, пиньиню (без тонов) или по-русски.</li>' +
-          '<li><b>Теория.</b> Правила учебника, самые трудные сверху.</li>' +
-          '<li><b>«拼».</b> Показать или скрыть пиньинь: можно учиться только по иероглифам.</li>' +
-          '<li><b>Очки и уровни.</b> За раздел 10 очков и по 2 за каждый верный с первого раза ответ; от очков растёт уровень.</li>' +
-          '<li><b>Серия.</b> Занимайся 6 минут в день. Один пропущенный день прощается (не чаще раза в неделю).</li></ul></details>');
+      // Компоновка профиля (сборка 23): сверху игрок и цифры, дальше только нужное — награды одной строкой, настройки, рейтинг.
+      // «По урокам», «Как пользоваться» убраны; динамика, подробная статистика, перенос/сброс и журнал ошибок — в одной свёрнутой секции внизу.
+      if(!document.getElementById('more114')){
+        const cards = [...view.querySelectorAll(':scope > .card')];
+        const byLbl = re => cards.find(c => re.test(c.textContent.trim()));
+        const tl = view.querySelector('.tiles11'), ach = view.querySelector('section.ach107');
+        const old = [...view.querySelectorAll(':scope > details.dt11')].find(d => /^По урокам/.test(d.textContent.trim())); if(old) old.remove();
+        const how = document.getElementById('how111'); if(how) how.remove();
+        if(ach){ const h3 = ach.querySelector('h3'), d = document.createElement('details'); d.className = 'ach107 dt11'; d.innerHTML = '<summary>' + (h3 ? h3.innerHTML : 'Награды') + '</summary>'; if(h3) h3.remove(); while(ach.firstChild) d.appendChild(ach.firstChild); ach.replaceWith(d); }
+        const set = byLbl(/^Настройки/), rate = document.getElementById('rating') && document.getElementById('rating').closest('.card');
+        const anchor = view.querySelector('details.ach107') || tl;
+        if(anchor && set) anchor.after(set);
+        if(set && rate) set.after(rate);
+        const more = document.createElement('details'); more.className = 'dt11'; more.id = 'more114'; more.innerHTML = '<summary>Подробная статистика и данные</summary>';
+        view.appendChild(more);
+        const dyn = document.getElementById('dyn57'); if(dyn) more.appendChild(dyn);
+        cards.filter(c => c !== set && c !== rate && c !== dyn && c.parentNode === view && /^(\d+%|Слова)/.test(c.textContent.trim())).forEach(c => more.appendChild(c));
+        const dEnd = document.getElementById('d11b'); if(dEnd) more.appendChild(dEnd);
+        const sm = [...view.querySelectorAll(':scope > .small')].find(x => /^Очки:/.test(x.textContent.trim())); if(sm) sm.remove();
       }
     }catch(e){ console.error('profil111', e); }
     return r;
@@ -7252,6 +7287,42 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#flipRow button'); if(!b) return;
   setTimeout(() => { const back = document.getElementById('back'); if(back && back.firstElementChild) back.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80);
 });
+/* =====================================================================
+   114 — навигация (сборка 23, по замечаниям владельца):
+   1) внизу три кнопки: «Справочник» · «Путь» (в центре, крупнее) · «Практика»; «Профиль» — кнопка с уровнем в шапке;
+   2) «Словарь» и «Теория» слиты в «Справочник» с переключателем «Слова | Правила» сверху.
+   Библиотеки не нужны: чистый JavaScript и CSS.
+   ===================================================================== */
+// Кнопка профиля в шапке: показывает уровень игрока
+(function(){
+  const top = document.querySelector('header .top'); if(!top || top.querySelector('.profbtn')) return;
+  top.insertAdjacentHTML('beforeend', '<button class="profbtn" type="button" aria-label="Профиль" title="Профиль">' + icon('user') + '<b></b></button>');
+  top.querySelector('.profbtn').onclick = () => { st.tab = 'stats'; save(); route(); };
+})();
+// уровень на кнопке обновляем вместе с остальными значками шапки
+{
+  const updChip_114 = updChip;
+  updChip = function(){
+    const r = updChip_114.apply(this, arguments);
+    try{ const b = document.querySelector('.profbtn b'); if(b) b.textContent = level107(st.xp || 0).n; const p = document.querySelector('.profbtn'); if(p) p.classList.toggle('on', st.tab === 'stats'); }catch(e){}
+    return r;
+  };
+}
+// переключатель «Слова | Правила» над словарём и теорией
+function dswHTML114(){ return '<div class="seg dsw114" role="tablist"><button type="button" data-dsw="dict" class="' + (st.ls === 'dict' ? 'on' : '') + '">Слова</button><button type="button" data-dsw="theory" class="' + (st.ls === 'theory' ? 'on' : '') + '">Правила</button></div>'; }
+function dswWire114(){
+  const sw = view.querySelector('.dsw114'); if(!sw) return;
+  sw.onclick = e => { const b = e.target.closest('[data-dsw]'); if(!b || b.dataset.dsw === st.ls) return; st.tab = 'study'; st.ls = b.dataset.dsw; save(); route(); };
+}
+{
+  const viewDict_114 = viewDict, viewTheory_114 = viewTheory13;
+  viewDict = function(){ const r = viewDict_114.apply(this, arguments); view.insertAdjacentHTML('afterbegin', dswHTML114()); dswWire114(); return r; };
+  viewTheory13 = function(){
+    const r = viewTheory_114.apply(this, arguments);
+    if(!TH13ST.open){ view.insertAdjacentHTML('afterbegin', dswHTML114()); dswWire114(); }   // внутри статьи переключатель не нужен: там «‹ Все статьи»
+    return r;
+  };
+}
 </script>
 </body>
 </html>
