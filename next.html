@@ -3366,7 +3366,7 @@ function renderShow15(t, box){
   // Слово на экране — только знак, пиньинь, значение и звук; разбор знака и примеры свёрнуты («Подробнее»), чтобы не перегружать новичка.
   const shows = SS.tasks.filter(x => x.k === 'show' && !x.nwlist && !x.intro15 && !x.primer && !x.rulelist), pos = shows.indexOf(t) + 1;
   const more = '<div class="chips">' + chips(it) + '</div>' + ctxHTML(it, { fold: true });
-  box.innerHTML = cardHTML(it, { src: false, tag: (t.name ? 'Имя из урока' : 'Новое слово') + (pos ? ' · ' + pos + ' из ' + shows.length : '') }) + (more ? '<details class="dt11 more113"><summary>Подробнее: разбор знака, примеры</summary>' + more + '</details>' : '') + '<div class="row"><button class="b pri" id="snx">Запомнил ▶</button></div>';
+  box.innerHTML = cardHTML(it, { src: false, tag: (t.name ? 'Имя из урока' : 'Новое слово') + (pos ? ' · ' + pos + ' из ' + shows.length : '') }) + '<button class="b pn120open" type="button" data-pron="' + it.id + '">🎤 Произнести и сравнить</button>' + (more ? '<details class="dt11 more113"><summary>Подробнее: разбор знака, примеры</summary>' + more + '</details>' : '') + '<div class="row"><button class="b pri" id="snx">Запомнил ▶</button></div>';
   bindPlay(it, box); playItem(it);
   $('#snx').onclick = () => {
     if(!t.counted){ t.counted = true; SS.answered++; SS.first++; SS.shows++; if(!st.prog[it.id]) st.prog[it.id] = { b: 0, d: Date.now() + 3 * 60e3, n: 0, c: 0 }; save(); }   // только «увидел»: оценка будет по проверке
@@ -3392,7 +3392,7 @@ function renderMc(t, box){
     if(!ok) b.classList.add('wrong');
     afterAnswer(t, ok);
     const wi = (t.gid && t.gid[0] !== 'g' && t.gid[0] !== 's') ? byId(t.gid) : null, au = t.audio || (wi ? { id: wi.id, text: wi.hz } : null);
-    nextBtn(t, t.fb + (au ? '<button class="b" style="margin-top:8px;padding:8px 14px" data-say="1">🔊 Послушать</button>' : ''), ok);
+    nextBtn(t, t.fb + (au ? '<button class="b" style="margin-top:8px;padding:8px 14px" data-say="1">🔊 Послушать</button>' : '') + (wi ? '<button class="b" style="margin:8px 0 0 8px;padding:8px 14px" type="button" data-pron="' + wi.id + '">🎤 Произнести</button>' : ''), ok);
     const sb = box.querySelector('[data-say]'); if(sb) sb.onclick = () => playAudio(au.id, au.text);
     if(t.gid && t.gid[0] !== 'g' && t.gid[0] !== 's'){ const it = byId(t.gid); if(it) playItem(it); }
     else if(t.audio) playAudio(t.audio.id, t.audio.text);
