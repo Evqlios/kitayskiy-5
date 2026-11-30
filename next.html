@@ -2002,7 +2002,7 @@ function renderQ(){
       opts.map(o => '<button class="opt" data-id="' + o.id + '">' + esc(o.ru) + '</button>').join('') + '</div>';
   } else if(m === 'hz'){
     const opts = Q.opts || (Q.opts = shuffle([it].concat(distract(it, 3, x => x.hz))));
-    body = '<div class="card"><div class="lbl">Выбери иероглиф(ы)</div><div class="ru" style="font-size:24px">' + esc(it.ru) + '</div>' + (hint ? pyLine(it) : '') + '</div><div class="opts" style="grid-template-columns:1fr 1fr">' +
+    body = '<div class="card"><div class="lbl">Выбери иероглиф(ы)</div><div class="ru" style="font-size:24px">' + (isChar(it) ? wlRuHTML(it, false) : esc(it.ru)) + '</div>' + ((hint || (isChar(it) && wlNameOnly(it))) ? pyLine(it) : '') + '</div><div class="opts" style="grid-template-columns:1fr 1fr">' +
       opts.map(o => optHz(o)).join('') + '</div>';
   } else {
     const opts = Q.opts || (Q.opts = shuffle([it].concat(distract(it, 3, x => x.hz))));
