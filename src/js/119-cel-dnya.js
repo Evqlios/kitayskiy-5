@@ -9,7 +9,7 @@
   viewStats = function(){
     const r = viewStats_gm.apply(this, arguments);
     try{
-      if(NEXT && !document.getElementById('gmSeg')){
+      if(FEAT30 && !document.getElementById('gmSeg')){
         const anchor = (document.getElementById('setEr') || document.getElementById('setSfx') || {}).closest && (document.getElementById('setEr') || document.getElementById('setSfx')).closest('label');
         if(anchor){
           const cur = st.gm || 6;

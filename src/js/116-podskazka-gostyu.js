@@ -11,7 +11,7 @@
   const viewPath_116 = viewPath;
   viewPath = function(){
     const r = viewPath_116.apply(this, arguments);
-    if(!NEXT) return r;
+    if(!FEAT30) return r;
     try{
       if(isGuest() && doneSec107() >= 1 && !hidden() && !view.querySelector('.login116')){
         const hero = view.querySelector('.hero107');

@@ -3830,7 +3830,7 @@ function nodeAv28(L, n){ return n === 'sgu' ? lessonSgu(L).length > 0 : n === 'g
 // Подпись упражнения: если слова урока разбиты на порции, первая называется «Слова, часть 1»
 function nodeLabel29(L, n, nm){ return (n === 'intro' && nodeAv7(L, 'intro2')) ? 'Слова, часть 1' : nm; }
 function nextNode(){
-  const sl = (typeof NEXT !== 'undefined' && NEXT && st.sl > 1) ? Math.min(NL, st.sl) : 1;   // стартовый урок после стартового теста — пока только на next.html
+  const sl = (typeof FEAT30 !== 'undefined' && FEAT30 && st.sl > 1) ? Math.min(NL, st.sl) : 1;   // стартовый урок после стартового теста — пока только на next.html
   const find = from => { for(let L = from; L <= NL; L++) for(const [n, , nm] of NODES){ if(!nodeAv7(L, n)) continue; if(!nodeStars(L, n)) return { L, n, nm: nodeLabel29(L, n, nm) }; } return null; };
   return find(sl) || (sl > 1 ? find(1) : null);   // все уроки с рекомендованного пройдены — возвращаемся к пропущенным
 }
@@ -3843,7 +3843,7 @@ const days7 = n => n + ' ' + plural7(n, 'день', 'дня', 'дней');
 // Считаем секунды, пока вкладка видна и пользователь что-то нажимал/листал за последние 20 с. Нажал «Дальше» → идёт время; ушёл варить кофе → стоп.
 const GOAL7 = 360;
 // Цель на день: по умолчанию 6 минут; на next.html можно выбрать 3, 5, 10 или 15 (st.gm, настройка в «Профиле»)
-const goalSec = () => (typeof NEXT !== 'undefined' && NEXT && st.gm >= 1) ? st.gm * 60 : GOAL7;
+const goalSec = () => (typeof FEAT30 !== 'undefined' && FEAT30 && st.gm >= 1) ? st.gm * 60 : GOAL7;
 const actSec = () => (st.act && st.act.d === today()) ? st.act.s : 0;
 let lastInput7 = Date.now();
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { lastInput7 = Date.now(); }, { passive: true, capture: true }));
@@ -3868,7 +3868,7 @@ setInterval(() => {
   const was = actSec(), now = was + 1;
   st.act = { d: today(), s: now }; if(typeof wkTick === 'function') wkTick();
   // на next.html цель можно уменьшить в середине дня: засчитываем, когда набрано не меньше цели и серия за сегодня ещё не отмечена (bumpStreak сам идемпотентен)
-  if(typeof NEXT !== 'undefined' && NEXT ? (now >= goalSec() && !(st.sk && st.sk.d === today())) : now === goalSec()){
+  if(typeof FEAT30 !== 'undefined' && FEAT30 ? (now >= goalSec() && !(st.sk && st.sk.d === today())) : now === goalSec()){
     const fz = streakNow() > 0 && skGap57(st.sk) === 2;   // site57: серию спасёт заморозка
     bumpStreak(); wkKnown57(); save(); updChip();
     const c = document.querySelector('.hdr-chip'); if(c){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
@@ -6157,9 +6157,10 @@ function route25(){
    какую именно версию открыл ученик или Илья на телефоне (кэш браузера может держать старую).
    Номер меняем вручную при каждой новой версии (константа VERSION25 ниже; тест t_v25.js сверяет её с именем файла в HANDOFF).
    ===================================================================== */
-const VERSION25 = 'Next';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site92.html)
+const VERSION25 = 'Next';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site93.html)
+const FEAT30 = true;   // новое ночи 29–30.11 (подсказка гостю, стартовый тест, отчёты об ошибках, цель дня): включено на всех страницах после проверки владельцем
 const NEXT = VERSION25 === 'Next';   // тестовая страница next.html: новое включается здесь, в beta.html остаётся выключенным до слова владельца
-const BUILD25 = '29.11.2026 · сборка 29';
+const BUILD25 = '29.11.2026 · сборка 30';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -7624,7 +7625,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
   const viewPath_116 = viewPath;
   viewPath = function(){
     const r = viewPath_116.apply(this, arguments);
-    if(!NEXT) return r;
+    if(!FEAT30) return r;
     try{
       if(isGuest() && doneSec107() >= 1 && !hidden() && !view.querySelector('.login116')){
         const hero = view.querySelector('.hero107');
@@ -7655,7 +7656,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
     return out;
   }
   const buildSession_pl = buildSession;
-  buildSession = function(L, node){ return (node === 'place' && NEXT) ? placeTasks() : buildSession_pl.apply(this, arguments); };
+  buildSession = function(L, node){ return (node === 'place' && FEAT30) ? placeTasks() : buildSession_pl.apply(this, arguments); };
   const afterAnswer_pl = afterAnswer;
   afterAnswer = function(t, ok){
     if(SS && SS.node === 'place' && t && t.grp){ SS.pl = SS.pl || {}; SS.pl[t.grp] = (SS.pl[t.grp] || 0) + (ok ? 1 : 0); }
@@ -7682,7 +7683,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
   const viewPath_pl = viewPath;
   viewPath = function(){
     const r = viewPath_pl.apply(this, arguments);
-    if(!NEXT) return r;
+    if(!FEAT30) return r;
     try{
       let off = false; try{ off = !!localStorage.getItem(KEY); }catch(e){}
       if(!off && !st.sl && doneSec107() === 0 && !view.querySelector('.place117c')){
@@ -7720,7 +7721,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
   errLog24 = function(kind, msg, where){
     const r = errLog_er.apply(this, arguments);
     try{
-      if(!NEXT || !st.er) return r;
+      if(!FEAT30 || !st.er) return r;
       const m = String(msg === undefined ? 'без текста' : msg), w = String(where || ''), k = hash(kind + '|' + m + '|' + w);
       if(Q[k]) Q[k].n++;
       else if(distinct < 10){ distinct++; Q[k] = { m, w, n: 1 }; }
@@ -7733,7 +7734,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
   viewStats = function(){
     const r = viewStats_er.apply(this, arguments);
     try{
-      if(NEXT && !document.getElementById('setEr')){
+      if(FEAT30 && !document.getElementById('setEr')){
         const anchor = document.getElementById('setSfx') && document.getElementById('setSfx').closest('label');
         if(anchor){
           anchor.insertAdjacentHTML('afterend', '<label class="tg11"><input type="checkbox" id="setEr" ' + (st.er ? 'checked' : '') + '><span>Отправлять автору отчёты об ошибках (без имени и прогресса; нужен вход)</span></label>');
@@ -7755,7 +7756,7 @@ if(NEXT){ try{ document.body.classList.add('next'); const top = document.querySe
   viewStats = function(){
     const r = viewStats_gm.apply(this, arguments);
     try{
-      if(NEXT && !document.getElementById('gmSeg')){
+      if(FEAT30 && !document.getElementById('gmSeg')){
         const anchor = (document.getElementById('setEr') || document.getElementById('setSfx') || {}).closest && (document.getElementById('setEr') || document.getElementById('setSfx')).closest('label');
         if(anchor){
           const cur = st.gm || 6;

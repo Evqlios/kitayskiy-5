@@ -9,8 +9,8 @@ const { chromium } = require('playwright'); const path = require('path');
     await p.evaluate(() => { st.gm = 10; st.act = { d: today(), s: 125 }; });
     const g = await p.evaluate(() => ({ lab: todayParts().label, h: todayParts().h, pc: Math.round(100 * todayParts().pc) }));
     if (next && (g.lab !== '2/10' || g.pc !== 21 || !/из 10/.test(g.h))) bad.push('next gm=10: ' + JSON.stringify(g));
-    if (!next && g.lab !== '2/6') bad.push('beta gm=10 не должен действовать: ' + JSON.stringify(g));
-    if (next) {
+    if (!next && (g.lab !== '2/10')) bad.push('beta gm=10 должен действовать: ' + JSON.stringify(g));
+    if (true) {
       await p.evaluate(() => { delete st.gm; st.tab = 'stats'; route(); }); await p.waitForTimeout(300);
       if (!(await p.$('#gmSeg'))) bad.push('нет переключателя цели в профиле');
       else { await p.click('#gmSeg [data-gm="3"]'); const l = await p.evaluate(() => ({ gm: st.gm, lab: todayParts().label })); if (l.gm !== 3 || !/\/3$/.test(l.lab)) bad.push('выбор 3 минут: ' + JSON.stringify(l)); await p.click('#gmSeg [data-gm="6"]'); if (await p.evaluate(() => st.gm !== undefined)) bad.push('6 должно сбрасывать st.gm'); }

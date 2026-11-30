@@ -15,7 +15,7 @@
     return out;
   }
   const buildSession_pl = buildSession;
-  buildSession = function(L, node){ return (node === 'place' && NEXT) ? placeTasks() : buildSession_pl.apply(this, arguments); };
+  buildSession = function(L, node){ return (node === 'place' && FEAT30) ? placeTasks() : buildSession_pl.apply(this, arguments); };
   const afterAnswer_pl = afterAnswer;
   afterAnswer = function(t, ok){
     if(SS && SS.node === 'place' && t && t.grp){ SS.pl = SS.pl || {}; SS.pl[t.grp] = (SS.pl[t.grp] || 0) + (ok ? 1 : 0); }
@@ -42,7 +42,7 @@
   const viewPath_pl = viewPath;
   viewPath = function(){
     const r = viewPath_pl.apply(this, arguments);
-    if(!NEXT) return r;
+    if(!FEAT30) return r;
     try{
       let off = false; try{ off = !!localStorage.getItem(KEY); }catch(e){}
       if(!off && !st.sl && doneSec107() === 0 && !view.querySelector('.place117c')){

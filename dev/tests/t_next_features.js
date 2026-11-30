@@ -3,9 +3,9 @@ const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const root = path.resolve(__dirname, '..', '..'), bad = [], br = await chromium.launch();
   const open = async (name) => { const p = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e))); await p.goto('file://' + path.join(root, name)); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove()); return p; };
-  // beta: нет ни подсказки, ни карточки теста
+  // beta: новое включено и там (после проверки владельцем): подсказка гостю видна после первого упражнения
   let p = await open('beta.html'); await p.evaluate(() => { st.pt = { '1:intro': { s: 2, n: 1 } }; save(); st.tab = 'path'; route(); }); await p.waitForTimeout(300);
-  if (await p.evaluate(() => !!document.querySelector('.login116, .place117c'))) bad.push('beta: видны новые карточки');
+  if (!(await p.evaluate(() => !!document.querySelector('.login116')))) bad.push('beta: нет подсказки гостю');
   await p.close();
   // next: подсказка гостю после первого упражнения, «Позже» её прячет
   p = await open('next.html'); await p.evaluate(() => { st.pt = { '1:intro': { s: 2, n: 1 } }; save(); st.tab = 'path'; route(); }); await p.waitForTimeout(300);

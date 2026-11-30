@@ -21,7 +21,7 @@
   errLog24 = function(kind, msg, where){
     const r = errLog_er.apply(this, arguments);
     try{
-      if(!NEXT || !st.er) return r;
+      if(!FEAT30 || !st.er) return r;
       const m = String(msg === undefined ? 'без текста' : msg), w = String(where || ''), k = hash(kind + '|' + m + '|' + w);
       if(Q[k]) Q[k].n++;
       else if(distinct < 10){ distinct++; Q[k] = { m, w, n: 1 }; }
@@ -34,7 +34,7 @@
   viewStats = function(){
     const r = viewStats_er.apply(this, arguments);
     try{
-      if(NEXT && !document.getElementById('setEr')){
+      if(FEAT30 && !document.getElementById('setEr')){
         const anchor = document.getElementById('setSfx') && document.getElementById('setSfx').closest('label');
         if(anchor){
           anchor.insertAdjacentHTML('afterend', '<label class="tg11"><input type="checkbox" id="setEr" ' + (st.er ? 'checked' : '') + '><span>Отправлять автору отчёты об ошибках (без имени и прогресса; нужен вход)</span></label>');

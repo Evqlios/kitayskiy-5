@@ -2,7 +2,7 @@
 // Считаем секунды, пока вкладка видна и пользователь что-то нажимал/листал за последние 20 с. Нажал «Дальше» → идёт время; ушёл варить кофе → стоп.
 const GOAL7 = 360;
 // Цель на день: по умолчанию 6 минут; на next.html можно выбрать 3, 5, 10 или 15 (st.gm, настройка в «Профиле»)
-const goalSec = () => (typeof NEXT !== 'undefined' && NEXT && st.gm >= 1) ? st.gm * 60 : GOAL7;
+const goalSec = () => (typeof FEAT30 !== 'undefined' && FEAT30 && st.gm >= 1) ? st.gm * 60 : GOAL7;
 const actSec = () => (st.act && st.act.d === today()) ? st.act.s : 0;
 let lastInput7 = Date.now();
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { lastInput7 = Date.now(); }, { passive: true, capture: true }));
@@ -27,7 +27,7 @@ setInterval(() => {
   const was = actSec(), now = was + 1;
   st.act = { d: today(), s: now }; if(typeof wkTick === 'function') wkTick();
   // на next.html цель можно уменьшить в середине дня: засчитываем, когда набрано не меньше цели и серия за сегодня ещё не отмечена (bumpStreak сам идемпотентен)
-  if(typeof NEXT !== 'undefined' && NEXT ? (now >= goalSec() && !(st.sk && st.sk.d === today())) : now === goalSec()){
+  if(typeof FEAT30 !== 'undefined' && FEAT30 ? (now >= goalSec() && !(st.sk && st.sk.d === today())) : now === goalSec()){
     const fz = streakNow() > 0 && skGap57(st.sk) === 2;   // site57: серию спасёт заморозка
     bumpStreak(); wkKnown57(); save(); updChip();
     const c = document.querySelector('.hdr-chip'); if(c){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
