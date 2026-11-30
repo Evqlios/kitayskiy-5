@@ -19,6 +19,7 @@ function renderV(){
   view.innerHTML = cardHTML(it, { py: V.showPy, tag: 'Прочитай вслух' }) +
     '<div class="row"><button class="b pri" id="mic">🎤 Говорить</button><button class="b" id="nv">Другая фраза</button></div>' +
     '<div class="row"><button class="b" id="rcb">🎙 Записать себя и сравнить интонацию</button></div><div id="rcres"></div>' +
+    (it.id ? '<div class="row"><button class="b" data-pron="' + it.id + '">🎤 Разбор тонов по слогам</button></div>' : '') +
     '<div id="vres"></div>' +
     '<p class="small">Распознаётся текст, а не качество тонов. Но неверный тон часто даёт другой иероглиф, и это видно в результате. Нужен интернет.</p>';
   bindPlay(it);

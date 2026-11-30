@@ -19,7 +19,7 @@ function dictRows105(){
 function dictRowHTML105(r){
   return '<div class="dr"' + (r.id ? ' data-open="' + esc(r.id) + '"' : '') + '><button class="play sm" type="button" aria-label="Послушать" ' + (r.id ? 'data-pl="' + esc(r.id) + '"' : 'data-dtts="' + esc(r.hz) + '"') + '>' + icon('volume') + '</button>' +
     '<div class="dm"><span class="hzs">' + esc(r.hz) + '</span> <i class="py">' + esc(r.py) + '</i><div class="ru">' + esc(r.ru || '') + (r.src ? ' <small class="src21">(' + esc(r.src) + ')</small>' : '') + '</div></div>' +
-    '<span class="dl">' + (r.L ? 'Урок ' + r.L : 'книга') + '</span></div>';
+    (r.id ? '<button class="pn120row" type="button" data-pron="' + esc(r.id) + '" aria-label="Произнести и сравнить">🎤</button>' : '') + '<span class="dl">' + (r.L ? 'Урок ' + r.L : 'книга') + '</span></div>';
 }
 // выбранный урок: 'cur' заменяем номером текущего урока курса (или «все», если курс не начат)
 function dsLesson114(){ if(DS105.q.trim()) return 'all';   // поиск идёт по всем урокам

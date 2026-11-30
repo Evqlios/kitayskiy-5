@@ -17,6 +17,7 @@ function sheetRender(){
   sh.classList.add('on'); document.body.style.overflow = 'hidden'; $('#sin').scrollTop = 0;
   if(it && top[0] !== 's') playItem(it);
   if(!it || !$('#sbody')) return;
+  $('#sbody').insertAdjacentHTML('beforeend', '<button class="b pn120open" type="button" data-pron="' + it.id + '">🎤 Произнести и сравнить</button>');
   $('#sbody').insertAdjacentHTML('beforeend', '<div class="rep13" data-rep13="' + it.id + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>');
 }
 document.addEventListener('click', async e => {

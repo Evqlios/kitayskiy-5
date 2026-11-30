@@ -56,6 +56,7 @@ function viewLearn(){
           '<button class="b fsrs-btn" data-r="3" style="border-color:var(--ok);color:var(--ok)">Помню</button>' +
           '<button class="b fsrs-btn" data-r="4" style="border-color:var(--acc);color:var(--acc)">Легко</button>' +
         '</div>' +
+        '<button class="b pn120open" type="button" data-pron="' + it.id + '">🎤 Произнести и сравнить</button>' +
         (more ? '<details class="dt11 more113"><summary>Подробнее: состав, где встречается</summary>' + more + '</details>' : '');
       bk.style.display = '';
       bindPlay(it, bk);
