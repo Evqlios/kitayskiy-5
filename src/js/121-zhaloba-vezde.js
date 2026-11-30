@@ -21,6 +21,7 @@
   }
   function ensure(){
     try{
+      if(st.ls === 'wlist' && WL.run) return;   // во время письма в списках блок снизу сдвигал поле (ломал координаты касаний): там ссылка встроена в подсказку под полем (028)
       if(SS || st.tab !== 'study' || !SCR.includes(st.ls) || view.querySelector('.rep13')) return;
       view.insertAdjacentHTML('beforeend', '<div class="rep13" data-rep13="' + esc(String(curId()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)) + '"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></div>');
     }catch(e){}

@@ -32,7 +32,7 @@ function wlShow(){
     '<div class="pad write wlpad' + wlPaperCls() + '" id="wlpad"><svg class="wlsvg" id="wlsvg" viewBox="0 0 1024 1024" aria-label="Поле для письма"><g id="wlg"></g></svg></div>' + wlPaperRow() +
     '<div class="row"><button class="b" id="wlundo">↶ Черта</button><button class="b" id="wlclr">Стереть</button><button class="b" id="wlskip">Не помню</button></div>' +
     '<div class="row wlact"><button class="b pri" id="wlchk">Проверить ✓</button></div>' +
-    '<p class="small" style="text-align:center">Пиши пальцем в клетке. Каждое касание — одна черта. Случайная черта — «↶ Черта».</p>';
+    '<p class="small" style="text-align:center">Пиши пальцем в клетке. Каждое касание — одна черта. Случайная черта — «↶ Черта». <span class="rep13" data-rep13="' + esc(String(c.id)) + '" style="display:inline"><button class="rp13" data-rp="open">⚑ Нашли ошибку? Сообщите</button></span></p>';
   bindPlay(c); $('#wlx').onclick = () => { WL.run = null; toast('Результаты сохранены'); viewWList(); };
   if(!R.retry && (st.wlm || 'py') === 'snd') playItem(c);
   wlBindPad(strokes); wlPaperBind();
