@@ -149,11 +149,11 @@ const a1Voice = (() => {
     return {status:'aligned',message:'Что слышно в тонах',syllables};
   }
 
-  async function record({signal, maxMs=3000, tone, tones}={}) {
+  async function record({signal, maxMs=3000, tone, tones, transcript=false}={}) {
     const wantsPhrase=Array.isArray(tones), wantsTone=[1,2,3,4].includes(tone);
     if(!available()) throw new Error('Микрофон здесь недоступен. Открой сайт в браузере по HTTPS.');
     if(signal?.aborted) throw new DOMException('Запись отменена','AbortError');
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:transcript,noiseSuppression:transcript,autoGainControl:false}});
     let tracksStopped=false;
     const stopTracks=()=>{
       if(tracksStopped)return;
@@ -165,7 +165,7 @@ const a1Voice = (() => {
     try {
       recorder=new MediaRecorder(stream);
       const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
-      if((wantsTone||wantsPhrase)&&Context) {
+      if((wantsTone||wantsPhrase||transcript)&&Context) {
         try {ctx=new Context();} catch { /* Playback still works. */ }
       }
     } catch(e) {stopTracks();throw e;}
@@ -202,13 +202,16 @@ const a1Voice = (() => {
       const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||''});
       if(!blob.size){finish(new Error('Запись пустая. Попробуй ещё раз.'));return;}
       let result={contour:[],verdict:null};
-      if(wantsTone||wantsPhrase) {
-        result=wantsPhrase?{...result,phrase:phraseUnclear()}:failure();
+      if(wantsTone||wantsPhrase||transcript) {
+        if(wantsPhrase) result={...result,phrase:phraseUnclear()};
+        else if(wantsTone) result=failure();
         try{
           if(ctx) {
             const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
-            result=wantsPhrase ? {...result,phrase:analyzePhrase(audio.getChannelData(0),audio.sampleRate,tones)} :
-              analyze(audio.getChannelData(0),audio.sampleRate,tone);
+            const pcm=audio.getChannelData(0), rate=audio.sampleRate;
+            if(transcript) Object.assign(result,{pcm,rate});
+            if(wantsPhrase) result.phrase=analyzePhrase(pcm,rate,tones);
+            else if(wantsTone) result=analyze(pcm,rate,tone);
           }
         }catch{/* Some browsers cannot decode the microphone's format; keep playback. */}
       }

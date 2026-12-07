@@ -29,3 +29,27 @@ clipping/DC offset and reproducible isolated-tone references. Automatic tests
 do not establish native-speaker naturalness. Tone feedback on recorded practice
 targets is acoustic only: it does not recognise words, assess phonemes, or score
 the whole exam answer.
+
+## Edition v3 (build 37)
+
+The exam has separately loaded packs for the two Chinese Qwen3-TTS preset
+voices: Serena and Uncle_Fu. Presets are synthetic, not recordings of human
+examiners. Model: [Qwen3-TTS 12Hz 0.6B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)
+(Apache-2.0), GGUF Q8_0, CPU inference via speech.cpp 0.12.0, local-only during
+preparation. Each clip retains its input question punctuation. Production does
+not use the computer's installed system voice as a fallback, since it can silently
+play a different speaker and quality. The controlled single-syllable tone
+charts still use the existing calibrated examples. Normal / slow packs use
+a 47 Hz–10.2 kHz band pass, silence trim with margins, short fades, peak/RMS
+bounds and pitch-preserving atempo 0.76. Users download only the selected
+pack when they play a sample.
+
+Whole-answer checking uses a separate [Sherpa ONNX streaming CTC Mandarin model](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01)
+(Apache-2.0) through a Web Worker. Runtime WASM and model weights are pinned and
+integrity-checked (~40 MiB initial download), core runtime JS/lexicon are served
+with the site. Permitted cache use stores only these static assets. The Worker
+never creates a request containing microphone data, transcription or learner state.
+The browser adaptation keeps the virtual in-memory filesystem and reduces the
+initial WASM heap from 512 to 128 MiB; it may still grow. Transcript matching is
+conservative; different plausible answers and recognition uncertainty are not
+graded wrong. Isolated-tone and transcript practice are separate.

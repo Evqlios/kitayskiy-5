@@ -1,0 +1,119 @@
+// Test the evaluator offline always. Run the real worker with local model fixtures if supplied.
+const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
+const http=require('node:http'),path=require('node:path');
+const {ROOT}=require('./cur');
+const checker=vm.runInNewContext(fs.readFileSync(path.join(ROOT,'src/js/120-a1-answer.js'),'utf8')+'\na1SpokenAnswer');
+const check=(id,txt,verdict)=>assert.equal(checker.evaluate(id,txt).kind,verdict,[id,txt]);
+check('01','我叫王芳。','clear');
+check('01','请再说一遍。','review');
+check('18','我有两个好朋友。','clear');
+check('23','有。','clear');
+check('06','我不是老师。','review');
+check('08','我是中学生吗？','retry');
+check('01','我叫名字。','retry');
+check('23','我不有文具盒','retry');
+check('01','um…','unclear');
+check('01','嗯嗯','unclear');
+assert.equal(checker.signalCheck(new Float32Array(24000),24000),'quiet');
+assert.equal(checker.signalCheck(new Float32Array(2000),24000),'short');
+assert.equal(checker.signalCheck(Float32Array.from({length:24000},(_,i)=>.03*Math.sin(i*.1)),24000),'usable');
+console.log('PASS semantic hints, legitimate variants, unclear and audio level checks');
+
+const fixtures=process.env.A1_ASR_FIXTURES;
+if(fixtures) (async()=>{
+  const {chromium,devices}=require('playwright');
+  const modelDir=fs.readdirSync(fixtures).find(n=>n.startsWith('sherpa-onnx-streaming-zipformer-'));
+  const model=path.join(fixtures,modelDir,'model.int8.onnx'), wasm=path.join(fixtures,'package/sherpa-onnx-wasm-nodejs.wasm');
+  const clips=(process.env.A1_ASR_CLIP?[process.env.A1_ASR_CLIP]:[path.join(fixtures,modelDir,'test_wavs/0.wav')]);
+  const srv=http.createServer((req,res)=>{
+    const url=new URL(req.url,'http://localhost'), n=url.pathname;
+    const target=n==='/voice-test.wav'?clips[0]:n==='/beta.html'?path.join(ROOT,'beta.html'):
+      (/^\/assets\/a1\/asr\/[\w.-]+$/.test(n)?path.join(ROOT,n.slice(1)):null);
+    if(!target||!fs.existsSync(target))return res.writeHead(404).end();
+    res.setHeader('Content-Type',n.endsWith('.js')?'text/javascript':n.endsWith('.html')?'text/html; charset=utf-8':n.endsWith('.wav')?'audio/wav':'text/plain');
+    fs.createReadStream(target).pipe(res);
+  });
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+  const base='http://127.0.0.1:'+srv.address().port;
+  const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+  try {
+    const ctx=await b.newContext({...devices['Pixel 5'],serviceWorkers:'block',permissions:['microphone']});
+    const loads={wasm:0,model:0}, types={wasm:'application/wasm',model:'application/octet-stream'};
+    await ctx.addInitScript(()=>localStorage.setItem('hz5ask',String(Date.now())));
+    await ctx.route(/^(https?|wss?):/,route=>{
+      const req=route.request(), url=req.url();
+      if(url.startsWith(base+'/'))return route.continue();
+      const key=url==='https://cdn.jsdelivr.net/npm/sherpa-onnx@2.0.3/sherpa-onnx-wasm-nodejs.wasm'?'wasm':
+        url.startsWith('https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01/resolve/')&&url.endsWith('/model.int8.onnx')?'model':null;
+      if(!key)return route.abort();
+      assert.equal(req.method(),'GET','No voice data can be sent to model hosts');
+      loads[key]++;
+      return route.fulfill({path:key==='wasm'?wasm:model,headers:{'Access-Control-Allow-Origin':'*','Content-Type':types[key]}});
+    });
+    const page=await ctx.newPage();page.setDefaultTimeout(18000);
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    page.on('console',m=>{if(['error','warning'].includes(m.type())&&process.env.A1_DEBUG)console.log('Browser:',m.text());});
+    await page.goto(base+'/beta.html');
+    const list=page.getByRole('link',{name:'Все 30 вопросов экзамена'});
+    for(const tab of ['Путь','Практика']){
+      await page.locator('#nav').getByText(tab,{exact:true}).click();
+      assert(await list.evaluate(el=>el.getBoundingClientRect().bottom<innerHeight-64),'exam list must be visible without scrolling on '+tab);
+      if(process.env.A1_SHOTS) await page.screenshot({path:path.join(process.env.A1_SHOTS,'entry-'+tab+'.png')});
+      await list.click();
+      assert.equal(await page.locator('.a1-question-list li').count(),30);
+      await page.locator('[data-a1=back]').click();
+      await list.waitFor();
+    }
+    const transcript=await page.evaluate(async()=>{
+      const audio=new AudioContext();
+      try {
+        const wave=await audio.decodeAudioData(await fetch('/voice-test.wav').then(r=>r.arrayBuffer()));
+        return await a1ASR.transcribe(wave.getChannelData(0),wave.sampleRate);
+      }finally{await audio.close();}
+    });
+    assert.match(transcript,/\p{Script=Han}/u);
+    if(process.env.A1_ASR_EXPECT) assert.match(transcript,new RegExp(process.env.A1_ASR_EXPECT,'u'));
+    console.log('PASS actual Mandarin worker transcription:',transcript);
+    await page.evaluate(()=>{
+      const original=AudioContext.prototype.decodeAudioData;
+      AudioContext.prototype.decodeAudioData=async function(blob,...args){
+        if(new Uint8Array(blob.slice(0,4)).join(',')==='26,69,223,163') {
+          if(window.asrTestQuiet)return this.createBuffer(1,24000,24000);
+          return original.call(this,await fetch('/voice-test.wav').then(r=>r.arrayBuffer()));
+        }
+        return original.call(this,blob,...args);
+      };
+    });
+    await page.locator('.a1-entry').click();
+    const exam=page.locator('#oral-a1');
+    await exam.getByLabel('Устно').check();
+    await exam.locator('[data-a1=start]').click();
+    await exam.locator('[data-a1=record-answer]').click();
+    await exam.getByText('Идёт запись',{exact:false}).waitFor();
+    await page.waitForTimeout(600);
+    await exam.locator('[data-a1=full-stop]').click();
+    const result=exam.locator('#a1-speech-feedback');
+    await result.waitFor();
+    assert.equal(await result.locator('[lang=zh]').innerText(),transcript);
+    if(transcript==='我叫安娜') assert.equal(await result.getAttribute('data-state'),'clear');
+    if(process.env.A1_SHOTS){
+      await result.scrollIntoViewIfNeeded();
+      await page.screenshot({path:path.join(process.env.A1_SHOTS,'whole-answer.png')});
+    }
+    await exam.locator('[data-a1=check]').click();
+    assert.equal(await result.locator('[lang=zh]').innerText(),transcript);
+    await exam.locator('[data-a1=ok]').click();
+    await exam.locator('[data-a1=next]').click();
+    assert.equal(await result.count(),0);
+    await page.evaluate(()=>window.asrTestQuiet=true);
+    await exam.locator('[data-a1=record-answer]').click();
+    await exam.getByText('Идёт запись',{exact:false}).waitFor();
+    await page.waitForTimeout(450);
+    await exam.locator('[data-a1=full-stop]').click();
+    await result.getByText('Запись слишком тихая',{exact:true}).waitFor();
+    assert.equal(await result.locator('[lang=zh]').count(),0);
+    assert.deepEqual(loads,{wasm:1,model:1});
+    assert.deepEqual(errors,[]);
+    console.log('PASS mobile entry from Path and Practice; full recording→worker→hint, no audio uploads, next clears transcript');
+  } finally{await b.close();srv.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,5 +1,7 @@
 function a1EntryLink() {
-  return '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>30 вопросов · устно или письменно</small></span><span class="a1-entry-arrow" aria-hidden="true">›</span></a>';
+  return '<section class="a1-entry-group" aria-label="Экзамен А1">'+
+    '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>Ответить устно или письменно</small></span><span class="a1-entry-arrow" aria-hidden="true">›</span></a>'+
+    '<a class="a1-entry-questions" href="#oral-a1/questions"><span>Все 30 вопросов экзамена</span><span aria-hidden="true">›</span></a></section>';
 }
 
 // The hash identifies an in-shell screen. Only exam data goes into this store.
@@ -42,7 +44,10 @@ function a1EntryLink() {
     {n:4,zh:'骂',py:'mà',label:'Резко вниз',cue:'Начни выше и быстро опусти голос. Меняй высоту, а не громкость.',line:'0,8 24,19 48,30 72,39 96,44'}
   ];
   let toneIndex = 0, listenOnly = false, soundOpen = false, syllableIndex = -1;
-  let voice = {ctx:'',phase:'idle'};
+  let voice = {ctx:'',phase:'idle'}, full = {ctx:'',phase:'idle'};
+  const readSpeaker = () => { try {return localStorage.getItem('a1-speaker')==='male'?'male':'female';} catch {return 'female';} };
+  let speaker = readSpeaker();
+  const micActive = () => ['arming','recording'].includes(full.phase) || ['arming','recording'].includes(voice.phase);
   let soundTicket = 0, soundButton = null;
   const state = {marks:{}, errors:{}, runs:{}};
   let track = 'practice', format = '', volatile = false;
@@ -186,7 +191,7 @@ function a1EntryLink() {
   }
   function pronunciation(c) {
     const t = targetFor(c), i = syllableIndex, showWord = i<0;
-    const zh = showWord?t.zh:t.chars[i], py = showWord?t.py:t.syllables[i], available = a1Audio.hasClip(zh);
+    const zh = showWord?t.zh:t.chars[i], py = showWord?t.py:t.syllables[i], available = a1Audio.hasClip(zh,speaker);
     return '<section class="a1-voice-panel" aria-labelledby="a1-voice-title"><h2 id="a1-voice-title" tabindex="-1">Проверка тонов</h2>'+
       '<p class="a1-meta">Произнеси выделенное. Сайт проверит движение высоты голоса.</p>'+
       '<div class="a1-target"><strong lang="zh">'+esc(zh)+'</strong>'+reading(py)+'</div>'+
@@ -197,6 +202,71 @@ function a1EntryLink() {
         (showWord?t.chars.map((ch,n)=>t.lexical[n]===0?'':action('syllable',esc(ch),'a1-chip','data-index="'+n+'" aria-label="Проверить слог '+esc(t.syllables[n])+'"')).join(''):
           action('whole','Проверить слово целиком'))+'</div>':'')+
       '<p class="a1-meta">Это не проверка слов или звуков и не оценка ответа целиком.</p></section>';
+  }
+  function switchFull(ctx) {
+    if (full.ctx===ctx) return;
+    full.abort?.abort();
+    if (full.url) URL.revokeObjectURL(full.url);
+    full={ctx,phase:'idle'};
+  }
+  function fullPanel(c) {
+    if (!a1Voice.available() || !a1ASR.available()) return '<section class="a1-speech"><h2>Ответь вслух</h2><p class="a1-meta">Проверка речи здесь недоступна. Открой сайт в браузере с поддержкой записи или продолжи с примером.</p></section>';
+    const active=['arming','recording','checking'].includes(full.phase);
+    const report=full.report;
+    return '<section class="a1-speech" aria-labelledby="a1-reply-title"><h2 id="a1-reply-title">Ответь вслух</h2>'+
+      (report?'<div id="a1-speech-feedback" class="a1-speech-feed" data-state="'+esc(report.kind)+'" role="status" tabindex="-1"><strong>'+esc(report.title)+'</strong>'+
+        (report.heard?'<p class="a1-heard"><span class="a1-meta">Сайт услышал</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
+        '<p>'+esc(report.detail)+'</p>'+
+        (report.pauses>0?'<p class="a1-meta">В середине записи есть '+(report.pauses===1?'пауза дольше 0,7 с.':'паузы дольше 0,7 с.')+' Если ищешь слово, попробуй ещё раз той же короткой фразой.</p>':'')+'</div>':'')+
+      '<div class="a1-actions">'+
+      (active?action('full-stop',full.phase==='recording'?'Закончить и проверить':'Отменить','b ghost'):
+        primary('record-answer',report?'Ответить ещё раз':'Записать и проверить',micActive()))+
+      (full.phase==='recording'?'<span class="a1-recording" role="status">● Идёт запись</span>':
+        full.phase==='arming'||full.phase==='checking'?'<span class="a1-meta" role="status">'+(full.phase==='arming'?'Открываю микрофон…':'Проверяю речь… При первом запуске это дольше.')+'</span>':'')+'</div>'+
+      (full.url?'<audio controls preload="metadata" src="'+esc(full.url)+'" aria-label="Прослушать свой ответ"></audio>':'')+
+      (!report&&!active?'<p class="a1-meta">Ответь своими словами. Первая проверка скачает ~40 МБ.</p>':'')+
+      '<details class="a1-speech-details"><summary>Как работает проверка</summary><p class="a1-meta">Распознавание запускается на устройстве. При первом использовании скачивается модель; запись никуда не отправляется. Это не экзаменационная оценка произношения. Тоны можно потренировать отдельно.</p></details></section>';
+  }
+  async function recordAnswer(card) {
+    if (full.phase!=='idle'||micActive()||!a1ASR.available()) return;
+    const keep=full, abort=new AbortController();
+    keep.abort=abort; keep.phase='arming'; keep.report=null;
+    if(keep.url) URL.revokeObjectURL(keep.url);
+    keep.url='';
+    stopSound(); show();
+    try {
+      // Start downloading the local model only after microphone permission succeeds.
+      const capture=await a1Voice.record({signal:abort.signal,maxMs:12000,transcript:true});
+      if(keep!==full||abort.signal.aborted) {capture.cancel();return;}
+      keep.capture=capture; keep.phase='recording'; show();
+      const result=await capture.done;
+      if(keep!==full||abort.signal.aborted) return;
+      if(result.blob?.size) keep.url=URL.createObjectURL(result.blob);
+      const metrics=a1SpokenAnswer.measurements(result.pcm,result.rate), quality=metrics.quality;
+      if(!result.pcm||quality!=='usable') {
+        const missing=!result.pcm;
+        keep.report={kind:'unclear',title:missing?'Не удалось открыть запись для проверки':quality==='quiet'?'Запись слишком тихая':'Запись слишком короткая',
+          detail:missing?'Попробуй ещё раз или открой сайт в другом браузере.':quality==='quiet'?'Поднеси телефон ближе и повтори обычным голосом.':'Дождись надписи «Идёт запись», скажи весь ответ и нажми «Закончить и проверить».'};
+        return;
+      }
+      keep.phase='checking'; show();
+      const text=await a1ASR.transcribe(result.pcm,result.rate,{signal:abort.signal});
+      if(keep===full&&!abort.signal.aborted) keep.report={...a1SpokenAnswer.evaluate(card.id,text),pauses:metrics.pauses};
+    } catch(error) {
+      if(keep!==full||abort.signal.aborted) return;
+      const denied=error?.name==='NotAllowedError', missing=error?.name==='NotFoundError';
+      keep.report={kind:'unclear',title:denied?'Нет доступа к микрофону':missing?'Микрофон не найден':'Не удалось проверить запись',
+        detail:denied?'Разреши микрофон для сайта в настройках браузера.':missing?'Выбери подключённый микрофон и попробуй ещё раз.':
+          keep.phase==='checking'?'Проверь соединение: при первом запуске нужна загрузка модели. Можно повторить или открыть пример.':'Проверь микрофон и попробуй ещё раз.'};
+    } finally {
+      if(keep===full&&keep.abort===abort) {
+        keep.phase='idle'; keep.capture=null; keep.abort=null;
+        if(inExam()) {
+          show();
+          view.querySelector('#a1-speech-feedback')?.focus();
+        }
+      }
+    }
   }
   function switchVoice(ctx) {
     if (ctx===voice.ctx) return;
@@ -219,7 +289,7 @@ function a1EntryLink() {
     view.querySelectorAll('.a1-sound-message').forEach(el=>{el.textContent='';});
   }
   async function listen(text, slow=false, button) {
-    if (!text || ['arming','recording'].includes(voice.phase)) return;
+    if (!text || micActive()) return;
     if (soundButton?.button===button) return stopSound();
     stopSound();
     const ticket = soundTicket;
@@ -229,7 +299,7 @@ function a1EntryLink() {
     const paint = str=>{if(message?.classList.contains('a1-sound-message')) message.textContent=str;};
     paint('Включаю звук…');
     try {
-      await a1Audio.play(text,{slow});
+      await a1Audio.play(text,{slow,voice:button.dataset.a1==='audio-tone'?'reference':speaker});
       if (ticket===soundTicket) paint('');
     } catch (error) {
       if (ticket===soundTicket) paint(error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
@@ -238,7 +308,7 @@ function a1EntryLink() {
     }
   }
   async function recordVoice(isTone, target) {
-    if (voice.phase!=='idle') return;
+    if (voice.phase!=='idle'||micActive()) return;
     stopSound();
     const keep = voice;
     const abort = new AbortController();
@@ -367,21 +437,24 @@ function a1EntryLink() {
     if (r.pos===r.ids.length) return '<div class="card a1-card"><h2>Занятие завершено</h2><p>Осталось на повторение: '+weak().length+'.</p><div class="a1-footer">'+primary('back','К выбору занятия')+'</div></div>';
     const n = Number(r.ids[r.pos])-1, c = a1Cards[n], t = a1Tasks[n], rule = a1Rules[t.rule];
     let body;
-    if (r.result) body = feedback(c,t,r,oral);
-    else if (oral) body = '<div class="a1-response"><h2>Ответь вслух</h2><p class="a1-meta">Ответь своими словами, затем сверься с примером.</p>'+
-      '<div class="a1-actions">'+primary('check','Показать пример',voice.phase!=='idle')+
+    if (r.result) body = (oral&&full.report?fullPanel(c):'')+feedback(c,t,r,oral);
+    else if (oral) body = '<div class="a1-response">'+fullPanel(c)+
+      '<div class="a1-actions">'+action('check','Показать пример','b ghost',micActive()||full.phase!=='idle'?'disabled':'')+
         action('voice-open',soundOpen?'Скрыть проверку тонов':'Проверить тоны','b ghost','aria-expanded="'+soundOpen+'"')+'</div>'+
       (r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
       (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
     else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
       '<div class="a1-actions">'+primary('check','Проверить',!ready(t,r))+
       (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
+    const speakerPicker = '<div class="a1-speaker" aria-label="Голос озвучки" role="group"><span aria-hidden="true">Голос</span>'+
+      action('speaker-female','Женский','a1-speaker-choice','aria-pressed="'+(speaker==='female')+'"')+
+      action('speaker-male','Мужской','a1-speaker-choice','aria-pressed="'+(speaker==='male')+'"')+'</div>';
     const checkAfter = r.result&&!soundOpen?action('voice-open','Проверить тоны','b ghost','aria-expanded="false"'):'';
     return '<article class="card a1-card a1-lesson"><div class="a1-lesson-meta"><span>Вопрос '+(r.pos+1)+' из '+r.ids.length+'</span><span>'+esc(c.topic)+'</span></div>'+
       '<progress aria-label="Пройдено вопросов" value="'+r.pos+'" max="'+r.ids.length+'"></progress>'+
       '<div class="a1-stimulus a1-focus-question">'+(oral&&listenOnly?'<h2 class="a1-listening-title">Вопрос на слух</h2>':
         '<h2 class="a1-question" lang="zh">'+esc(c.question)+'</h2>'+reading(c.pinyin)+'<p class="a1-meta a1-translation">'+esc(c.translation)+'</p>')+
-      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать','b ghost','aria-label="Послушать вопрос"')+action('audio-question-slow','Медленнее','a1-link','aria-label="Послушать вопрос медленнее"')+(oral?action('listen-only',listenOnly?'Показать текст':'Скрыть текст'):'')+'</div><p class="a1-sound-message" role="status"></p></div>'+
+      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать','b ghost','aria-label="Послушать вопрос"')+action('audio-question-slow','Медленнее','a1-link','aria-label="Послушать вопрос медленнее"')+(oral?action('listen-only',listenOnly?'Показать текст':'Скрыть текст'):'')+'</div><p class="a1-sound-message" role="status"></p>'+speakerPicker+'</div>'+
       body+(oral?(soundOpen?pronunciation(c):checkAfter):'')+'</article>';
   }
   function show(focus=false) {
@@ -393,6 +466,7 @@ function a1EntryLink() {
     }
     const oral = format==='oral';
     const c = r && a1Cards[Number(r.ids[r.pos])-1];
+    switchFull(oral&&c?k+':'+c.id:'');
     const voiceKey = isTone?'tone:'+toneIndex:oral&&c?k+':'+c.id:'';
     if (voiceKey!==voice.ctx.split('@')[0]) { soundOpen=false; syllableIndex=-1; }
     switchVoice(voiceKey+(oral&&c?'@'+syllableIndex:''));
@@ -400,13 +474,13 @@ function a1EntryLink() {
     document.getElementById('sub').innerHTML = '';
     document.getElementById('ctlbar').style.display = 'none';
     view.innerHTML = '<section id="oral-a1">'+(r && r.pos===r.ids.length?'':'<div class="a1-toolbar">'+
-      action('back','‹ '+(r||isTone||isList?'К выбору занятия':st.tab==='path'?'К пути':'К практике'))+
+      action('back','‹ '+(isList?'Назад':r||isTone?'К выбору занятия':st.tab==='path'?'К пути':'К практике'))+
       (!r&&!isTone&&!isList?action('tones','Тоны и звуки','a1-link a1-tone-nav'):'')+'</div>')+
       '<h1 tabindex="-1">'+(isTone?'Четыре тона':isList?'Вопросы экзамена':r?(oral?'Устная тренировка':'Письменная тренировка'):'Подготовка к экзамену А1')+'</h1>'+
       (isTone?tonesScreen():isList?questionList():r?lesson(r,oral):setup())+
       '<div id="a1-save-notice" '+(volatile?'':'hidden')+'><p class="a1-note a1-warning" role="status">Браузер не сохранил прогресс на устройстве. Не закрывай эту вкладку до конца занятия.</p></div></section>';
     const root = view.firstElementChild;
-    if (voice.phase!=='idle') root.querySelectorAll('[data-a1^=audio-]').forEach(btn=>{btn.disabled=true;});
+    if (micActive()) root.querySelectorAll('[data-a1^=audio-], [data-a1=voice-open], [data-a1=syllable], [data-a1=whole]').forEach(btn=>{btn.disabled=true;});
     if (focus) { root.querySelector('h1').focus({preventScroll:true}); window.scrollTo(0,0); }
     const t = r && a1Tasks[Number(r.ids[r.pos])-1];
     function updateDraft(value) {
@@ -439,8 +513,14 @@ function a1EntryLink() {
       const b = e.target.closest('[data-a1]');
       if (!b) return;
       const act = b.dataset.a1;
-      if (act==='back') { switchVoice(''); stopSound(); return back(); }
+      if (act==='back') { switchVoice(''); switchFull(''); stopSound(); return back(); }
       if (act==='tones') return navigate(home+'/tones');
+      if (act==='speaker-female'||act==='speaker-male') {
+        speaker=act.slice(8); stopSound();
+        try {localStorage.setItem('a1-speaker',speaker);} catch {}
+        show(); view.querySelector('[data-a1="'+act+'"]')?.focus({preventScroll:true});
+        return;
+      }
       if (act==='questions') return navigate(home+'/questions');
       if (act==='voice-open' && oral && c) {
         soundOpen = !soundOpen;
@@ -456,12 +536,17 @@ function a1EntryLink() {
       }
       if (act==='audio-target' && oral && c && soundOpen) {
         const target = targetFor(c), zh = syllableIndex<0?target.zh:target.chars[syllableIndex];
-        return listen(a1Audio.hasClip(zh)?zh:c.answer,false,b);
+        return listen(a1Audio.hasClip(zh,speaker)?zh:c.answer,false,b);
       }
       if (act==='listen-only' && oral) { listenOnly=!listenOnly; show(); view.querySelector('[data-a1=listen-only]')?.focus(); return; }
       if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,false,b);
       if (act==='audio-question' || act==='audio-question-slow') return listen(c?.question,act.endsWith('slow'),b);
       if (act==='audio-answer' || act==='audio-answer-slow') return listen(c?.answer,act.endsWith('slow'),b);
+      if (act==='record-answer'&&oral&&c) return recordAnswer(c);
+      if (act==='full-stop') {
+        if(full.phase==='recording'&&full.capture) return full.capture.stop();
+        full.abort?.abort(); full.abort=null; full.phase='idle'; return show();
+      }
       if (act==='record' && (isTone || oral&&c&&soundOpen)) return recordVoice(isTone,isTone?null:targetFor(c));
       if (act==='record-stop') {
         if (voice.capture) return voice.capture.stop();
@@ -476,13 +561,14 @@ function a1EntryLink() {
       }
       if (act==='hint') r.hint = Math.min(2,r.hint+1);
       if (act==='check') {
+        if (micActive()) return;
         if (!oral && !ready(t,r)) return;
         r.result = oral?oralResult():a1Evaluate(t,r.draft);
         if (r.result.status!=='open') mark(r,r.result.status,t.rule);
       }
       if (act==='again' || act==='ok') mark(r,act,oral?'Устная самопроверка':t.rule);
       if (act==='drill') r.drill = Number(b.dataset.index);
-      if (act==='next' && r.mark) {
+      if (act==='next' && r.mark && !micActive()) {
         r.pos++;
         resetItem(r);
         if (track==='review') skipCleared(r);
@@ -503,15 +589,18 @@ function a1EntryLink() {
   route = function() {
     const result = shellRoute.apply(this,arguments);
     if (inExam()) show();
-    else { switchVoice(''); stopSound(); }
+    else { switchVoice(''); switchFull(''); stopSound(); }
     return result;
   };
   document.addEventListener('click', e => {
-    if (e.target.closest('.a1-entry')) { e.preventDefault(); navigate(home); }
-    else if (inExam() && e.target.closest('#nav button, .profbtn')) { switchVoice(''); stopSound(); history.replaceState(null,'',location.pathname+location.search); }
+    const entry = e.target.closest('.a1-entry, .a1-entry-questions');
+    if (entry && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault(); navigate(entry.hash);
+    }
+    else if (inExam() && e.target.closest('#nav button, .profbtn')) { switchVoice(''); switchFull(''); stopSound(); history.replaceState(null,'',location.pathname+location.search); }
   },true);
   window.addEventListener('hashchange', () => {
     if (inExam()) show(true);
-    else if (view.querySelector('#oral-a1')) { switchVoice(''); stopSound(); route(); view.querySelector('.a1-entry')?.focus(); }
+    else if (view.querySelector('#oral-a1')) { switchVoice(''); switchFull(''); stopSound(); route(); view.querySelector('.a1-entry')?.focus(); }
   });
 })();

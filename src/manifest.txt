@@ -140,6 +140,8 @@ js/119-cel-dnya.js
 data/a1-cards.js
 data/a1-audio.js
 js/120-a1-voice.js
+js/120-a1-answer.js
+js/120-a1-asr.js
 js/120-a1.js
 js/199-pervyy-pokaz.js
 html/99-tail.html

@@ -9,9 +9,9 @@ const {ROOT}=require('./cur');
 (async()=>{
   const srv=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
-    if(url.pathname==='/assets/a1/mandarin-v2.mp3') {
+    if(/^\/assets\/a1\/mandarin-v3-(?:female|male)\.mp3$/.test(url.pathname)) {
       res.setHeader('Content-Type','audio/mpeg');
-      return fs.createReadStream(path.join(ROOT,'assets/a1/mandarin-v2.mp3')).pipe(res);
+      return fs.createReadStream(path.join(ROOT,url.pathname.slice(1))).pipe(res);
     }
     if(url.pathname!=='/beta.html') return res.writeHead(404).end();
     res.setHeader('Content-Type','text/html; charset=utf-8');
@@ -69,11 +69,18 @@ const {ROOT}=require('./cur');
         assert.match(await blob.getAttribute('src'),/^blob:/);
         await p.goBack();
         await root.getByLabel('Устно').tap(); await act('start');
-        const audioRequest=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v2.mp3')&&r.ok());
+        const audioRequest=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v3-female.mp3')&&r.ok());
         await act('audio-question'); await audioRequest;
         await root.getByRole('button',{name:'Остановить звук'}).waitFor();
         await act('audio-question');
         await root.getByRole('button',{name:'Послушать вопрос',exact:true}).waitFor();
+        await root.getByRole('button',{name:'Мужской',exact:true}).tap();
+        assert.equal(await root.getByRole('button',{name:'Мужской',exact:true}).getAttribute('aria-pressed'),'true');
+        const maleRequest=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v3-male.mp3')&&r.ok());
+        await act('audio-question'); await maleRequest;
+        await root.getByRole('button',{name:'Остановить звук'}).waitFor();
+        await act('audio-question');
+        assert.equal(await p.evaluate(()=>localStorage.getItem('a1-speaker')),'male');
         await act('listen-only'); await root.getByText('Вопрос на слух',{exact:true}).waitFor();
         assert.equal(await root.locator('.a1-question').count(),0);
         await act('listen-only'); await root.locator('.a1-question').waitFor();

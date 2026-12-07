@@ -75,11 +75,10 @@ function viewPathMap(){
     '<div class="hgoal107"><div class="hg107">' + ring107(t.pc, t.label) + '</div><small>цель на сегодня</small></div>' +
     '<div class="hst107 xp">' + icon('star') + '<b>' + (st.xp || 0) + '</b><small>очков</small></div></div>' +
     '<div class="lvl107"><div class="lt107"><b>Уровень ' + lv.n + ' · ' + esc(lv.name) + '</b><span class="hz">' + esc(lv.zh) + '</span></div><div class="lb107"><i style="width:' + Math.round(lv.pc * 100) + '%"></i></div></div>';
-  let h = '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div>' + cta + dues + stats + '</section>';
+  let h = a1EntryLink() + '<section class="hero107"><div class="greet107">' + PANDA107 + '<div class="bub107">' + esc(pandaMsg107()) + '</div></div>' + cta + dues + stats + '</section>';
   // Прогресс курса: одна тонкая полоса «уроков пройдено X из 15» (раньше были башни «Великая стена» — выглядели как Lego)
   { let full = 0; for(let L = 1; L <= NL; L++){ const sg = NODES.filter(([n]) => nodeAv7(L, n)); if(sg.length && sg.every(([n]) => nodeStars(L, n))) full++; }
     h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + '</small></div><div class="cbar114"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
-  h += a1EntryLink();
   BOOKSEC107.forEach(([a, b, ru, zh, c]) => {
     h += '<h2 class="bs107 c-' + c + '"><small>Часть ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
     for(let L = a; L <= b && L <= NL; L++) h += unit107(L, cur, nx);

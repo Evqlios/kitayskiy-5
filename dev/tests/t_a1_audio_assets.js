@@ -7,7 +7,8 @@ const {chromium} = require('playwright');
 const {ROOT} = require('./cur');
 
 (async () => {
-  const sprite='assets/a1/mandarin-v2.mp3';
+ for(const voice of ['female','male']) {
+  const sprite='assets/a1/mandarin-v3-'+voice+'.mp3';
   const audio=fs.readFileSync(path.join(ROOT,sprite));
   const source=['src/data/a1-cards.js','src/data/a1-audio.js','src/js/120-a1-voice.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
   const demo=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{};
@@ -24,7 +25,7 @@ const {ROOT} = require('./cur');
       `window.results=[];
       for(const [id,slow] of [['play',false],['slow',true]]) {
         document.getElementById(id).onclick=()=>{
-          window.pending=a1Audio.play('妈',{slow}).then(
+          window.pending=a1Audio.play('妈',{slow,voice:${JSON.stringify(voice)}}).then(
             r=>window.results.push(r.source),e=>window.results.push(e.name+': '+e.message)
           );
         };
@@ -40,15 +41,15 @@ const {ROOT} = require('./cur');
     const page=await context.newPage(), errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
-    const audit=await page.evaluate(async(sprite)=>{
+    const audit=await page.evaluate(async({sprite,voice})=>{
       const assert=(condition,reason)=>{if(!condition) throw Error(reason);};
       const ctx=new AudioContext();
       const pack=await (await fetch(sprite)).arrayBuffer();
       try{
-        for(const card of a1Cards) for(const asset of [card.question,card.answer]) assert(a1Audio.hasClip(asset),'Missing '+asset);
-        for(const ma of ['妈','麻','马','骂','mā','má','mǎ','mà']) assert(a1Audio.hasClip(ma),'Missing '+ma);
-        for(const word of '我叫 朋友 汉语 英语 老师 好朋友 中学生 大学生 西班牙语 法语 两个 足球 排球 光盘 蛋糕 没有 音乐 笔记本 三本 文具盒 生日 高兴'.split(' ')) assert(a1Audio.hasClip(word),'Missing tone drill '+word);
-        const entries=Object.entries(a1AudioIndex), lengths=[];
+        for(const card of a1Cards) for(const asset of [card.question,card.answer]) assert(a1Audio.hasClip(asset,voice),'Missing '+asset);
+        for(const ma of ['妈','麻','马','骂','mā','má','mǎ','mà']) assert(a1Audio.hasClip(ma,voice),'Missing '+ma);
+        for(const word of '我叫 朋友 汉语 英语 老师 好朋友 中学生 大学生 西班牙语 法语 两个 足球 排球 光盘 蛋糕 没有 音乐 笔记本 三本 文具盒 生日 高兴'.split(' ')) assert(a1Audio.hasClip(word,voice),'Missing tone drill '+word);
+        const entries=Object.entries(voice==='male'?a1AudioMaleIndex:a1AudioIndex), lengths=[];
         let end=0, checkedVerdicts=0;
         for (const [text,[a,n,b,s]] of entries) {
           assert(a===end&&b===a+n&&n>500&&s>500&&b+s<=pack.byteLength,'Bad MP3 index '+text);
@@ -79,7 +80,7 @@ const {ROOT} = require('./cur');
         assert(end===pack.byteLength,'Unindexed audio');
         return {clips:entries.length,decoded:lengths.length*2,checkedVerdicts};
       } finally {await ctx.close();}
-    },sprite);
+    },{sprite,voice});
     assert.equal(audit.clips,101);
     assert.equal(audit.decoded,audit.clips*2);
     assert.equal(audit.checkedVerdicts,8);
@@ -104,6 +105,7 @@ const {ROOT} = require('./cur');
     await p.waitForFunction(()=>results.length===1);
     assert.match(await p.evaluate(()=>results[0]),/Не удалось загрузить озвучку/);
     await fresh.close();
-    console.log('A1 audio:',JSON.stringify(audit),'reference play, slow play, stop and 503 fallback passed');
+    console.log('A1 audio:',voice,JSON.stringify(audit),'reference play, slow play, stop and 503 fallback passed');
   } finally {await browser.close();server.close();}
+ }
 })().catch(error=>{console.error(error);process.exitCode=1;});

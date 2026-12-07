@@ -418,3 +418,29 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-list-zh {font-size:1.23rem;font-weight:600}
 .a1-sound-message:empty {display:none}
 .a1-tone-result li[data-verdict=different] .a1-tone-token {color:var(--exam-alert-ink)}
+
+/* Exam shortcuts on both main tabs; visible before the long course path. */
+.a1-entry-group {
+  margin:.25rem 0 .9rem;border:1px solid var(--line);
+  border-radius:var(--rad);background:var(--card);overflow:hidden;
+}
+.a1-entry-group .a1-entry {margin:0;border:0;border-radius:0}
+.a1-entry-questions {
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  border-top:1px solid var(--line);min-height:46px;padding:.4rem 1rem;
+  color:var(--acc);font-weight:650;text-decoration:none
+}
+.a1-entry-questions:hover {background:var(--acc-soft)}
+.a1-entry-questions:focus-visible,.a1-entry-group .a1-entry:focus-visible {outline:2px solid var(--acc);outline-offset:-3px}
+.a1-speech,.a1-speech-feed {display:grid;gap:.55rem}
+.a1-speech-feed {padding:.78rem .9rem;border-radius:var(--r-ctl);background:var(--exam-ghost)}
+.a1-speech-feed[data-state=retry] {background:var(--exam-alert);color:var(--exam-alert-ink)}
+.a1-speech-feed .a1-heard {display:grid;gap:.12rem}
+.a1-speech-feed .a1-heard [lang=zh] {font-size:1.24rem;font-weight:600}
+.a1-speech-details {font-size:.83rem;color:var(--exam-muted)}
+.a1-speech-details summary {cursor:pointer;width:max-content;max-width:100%;padding:.35rem 0}
+.a1-speech audio {width:100%;max-width:24rem;height:42px}
+.a1-speaker {display:flex;align-items:center;gap:.36rem;flex-wrap:wrap;margin:.3rem 0 0;font-size:.85rem;color:var(--exam-muted)}
+.a1-speaker span {margin-inline-end:.12rem}
+.a1-speaker-choice {min-height:42px;padding:.22rem .55rem;font:inherit;color:var(--exam-ink);background:var(--exam-panel);border:1px solid var(--exam-line);border-radius:var(--r-ctl);cursor:pointer}
+.a1-speaker-choice[aria-pressed=true] {background:var(--exam-accent);border-color:var(--exam-action);color:var(--exam-action);font-weight:650}
