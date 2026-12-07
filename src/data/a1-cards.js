@@ -152,6 +152,7 @@ function a1Evaluate(task, draft) {
     mood:/^(?:今天我|我今天|我)?(?:很|非常|不太|不|真)?高兴$/
   };
   if (task.form === 'count' && /[一两三四五六七八九十\d]文具盒/.test(value)) return wrong('После числа перед 文具盒 пропущено счётное слово 个.');
+  if (['name','teacher'].includes(task.form) && /叫名字$/.test(value)) return wrong('После 叫 нужно само имя, а не слово 名字 «имя».');
   if (task.form === 'name' && /^我名字叫/.test(value)) return open;
   if (/[什么谁吗]/.test(value)) return open;
   return forms[task.form].test(value) ? ok('Нужная конструкция есть в ответе.') : open;

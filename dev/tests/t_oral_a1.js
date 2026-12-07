@@ -122,9 +122,10 @@ const key = 'exam-a1.v2';
         const check=(id,value)=>a1Evaluate(a1Tasks[id-1],value).status;
         return [a1Tasks.length,check(1,'我叫小雨。'),check(23,'我不有文具盒'),check(23,'没有。'),
           check(27,'我有三文具盒'),check(27,'我有四个文具盒'),check(13,'我学汉语吗？'),check(22,'1302'),check(22,'3102'),
-          check(1,'大家都叫我小雨'),check(26,'本'),check(26,'个')];
+          check(1,'大家都叫我小雨'),check(26,'本'),check(26,'个'),
+          check(1,'我叫名字'),check(4,'我的英语老师叫名字'),check(4,'我的英语老师叫张明')];
       });
-      assert.deepEqual(checks,[30,'ok','again','ok','again','ok','again','ok','ok','open','ok','ok']);
+      assert.deepEqual(checks,[30,'ok','again','ok','again','ok','again','ok','ok','open','ok','ok','again','again','ok']);
       if (width===390 && colorScheme==='dark') {
         for (const f of ['Письменно','Устно']) {
           await root.getByLabel(f).check();

@@ -66,6 +66,14 @@ async function check(name, fn) {
       await root.getByRole('heading',{name:'Разберём ответ'}).waitFor();
       assert.match(await root.locator('.a1-feedback').innerText(),/Здесь подходит «叫»/);
     }));
+    await check('the literal word for name is not a valid self-introduction',()=>scenario('/practice/written',{
+      marks:{},errors:{},runs:{'practice/written':run('01')}
+    },async(p,root,act)=>{
+      await root.locator('#a1-input').fill('我叫名字。');
+      await act('check');
+      await root.getByRole('heading',{name:'Разберём ответ'}).waitFor();
+      await root.getByText(/нужно само имя, а не слово 名字/).waitFor();
+    }));
     await check('damaged optional fields cannot produce undefined hints or phantom results',()=>scenario('/practice/written',{
       marks:{},errors:{},runs:{'practice/written':run('01',{hint:-2,mark:'ok',drill:4})}
     },async(p,root,act)=>{

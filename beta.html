@@ -6235,7 +6235,7 @@ function route25(){
 const VERSION25 = 'Beta';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site93.html)
 const FEAT30 = true;   // новое ночи 29–30.11 (подсказка гостю, стартовый тест, отчёты об ошибках, цель дня): включено на всех страницах после проверки владельцем
 const NEXT = VERSION25 === 'Next';   // тестовая страница next.html: новое включается здесь, в beta.html остаётся выключенным до слова владельца
-const BUILD25 = '07.12.2026 · сборка 33';
+const BUILD25 = '07.12.2026 · сборка 34';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -8004,6 +8004,7 @@ function a1Evaluate(task, draft) {
     mood:/^(?:今天我|我今天|我)?(?:很|非常|不太|不|真)?高兴$/
   };
   if (task.form === 'count' && /[一两三四五六七八九十\d]文具盒/.test(value)) return wrong('После числа перед 文具盒 пропущено счётное слово 个.');
+  if (['name','teacher'].includes(task.form) && /叫名字$/.test(value)) return wrong('После 叫 нужно само имя, а не слово 名字 «имя».');
   if (task.form === 'name' && /^我名字叫/.test(value)) return open;
   if (/[什么谁吗]/.test(value)) return open;
   return forms[task.form].test(value) ? ok('Нужная конструкция есть в ответе.') : open;
