@@ -46,7 +46,14 @@ const key = 'exam-a1.v2';
       assert.equal(await page.locator('dialog[open]').count(),0);
       assert(await root.locator('[data-a1=start]').isDisabled());
       await layout('menu');
-      if (width===320) assert(await root.locator('[data-a1=start]').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('#nav').getBoundingClientRect().top));
+      await act('questions');
+      await root.getByRole('heading',{name:'Вопросы экзамена',exact:true}).waitFor();
+      assert.equal(await root.locator('.a1-question-list > li').count(),30);
+      assert.equal(await root.locator('.a1-list-zh').first().innerText(),'你叫什么名字？');
+      assert.equal(await root.locator('.a1-list-zh').last().innerText(),'你今天高兴吗？');
+      assert.equal(await read(),null,'preview must not change training progress');
+      await layout('all-questions');
+      await act('back');
       await page.goBack();
       await entry.waitFor();
       await page.locator('#nav').getByText('Практика').click();
@@ -59,7 +66,7 @@ const key = 'exam-a1.v2';
       await root.getByLabel('Письменно').check();
       await act('start');
       await layout('question');
-      const toggle = page.locator('header .pybtn'), py=root.locator('.a1-question .a1-reading');
+      const toggle = page.locator('header .pybtn'), py=root.locator('.a1-focus-question .a1-reading');
       assert(await py.isVisible());
       await toggle.click(); assert(!await py.isVisible());
       await toggle.click(); assert(await py.isVisible());
@@ -101,11 +108,10 @@ const key = 'exam-a1.v2';
       await root.getByText(/название роли вместо имени/).waitFor();
       await act('back');
       await root.getByLabel('Работа над ошибками').check();
-      await root.getByText('Имя · Связка 是',{exact:true}).waitFor();
       await root.getByLabel('Устно').check(); await act('start');
-      await root.getByText(/Сайт не выставляет балл за фразу/).waitFor();
+      await root.getByRole('heading',{name:'Ответь вслух'}).waitFor();
       await act('check');
-      assert(await root.getByRole('heading',{name:'Самопроверка'}).isVisible());
+      assert(await root.getByRole('heading',{name:'Пример ответа'}).isVisible());
       await act('ok'); await root.getByText('Отмечено как освоенное.').waitFor(); await act('next'); await act('check'); await act('ok'); await act('next');
       await root.getByRole('heading',{name:'Занятие завершено'}).waitFor();
       await act('back'); await root.getByText(/Пока нечего повторять/).waitFor();
@@ -117,7 +123,7 @@ const key = 'exam-a1.v2';
       },key);
       await page.reload({waitUntil:'load'}); await entry.click();
       await root.getByText(/1 на повторение/).waitFor();
-      await root.getByText(/1 из 30 освоено/).waitFor().catch(async e=>{throw Error(e.message+' '+page.url()+' '+await page.locator('#view').innerText());});
+      await root.getByText(/1 \/ 30 освоено/).waitFor().catch(async e=>{throw Error(e.message+' '+page.url()+' '+await page.locator('#view').innerText());});
       const checks = await page.evaluate(() => {
         const check=(id,value)=>a1Evaluate(a1Tasks[id-1],value).status;
         return [a1Tasks.length,check(1,'我叫小雨。'),check(23,'我不有文具盒'),check(23,'没有。'),
@@ -132,7 +138,7 @@ const key = 'exam-a1.v2';
           await act('start');
           const cards = await page.evaluate(()=>a1Cards.map((card,i)=>({question:card.question,...a1Tasks[i]})));
           for (const t of cards) {
-            assert.equal(await root.locator('.a1-question [lang=zh]').innerText(),t.question);
+            assert.equal(await root.locator('.a1-question[lang=zh]').innerText(),t.question);
             if (f==='Письменно') {
               if (t.kind==='build') {
                 for (const n of t.orders[0]) await root.locator('[data-a1=tile][data-index="'+n+'"]').click();

@@ -7,7 +7,7 @@ const {chromium} = require('playwright');
 const {ROOT} = require('./cur');
 
 (async () => {
-  const sprite='assets/a1/mandarin-v1.mp3';
+  const sprite='assets/a1/mandarin-v2.mp3';
   const audio=fs.readFileSync(path.join(ROOT,sprite));
   const source=['src/data/a1-cards.js','src/data/a1-audio.js','src/js/120-a1-voice.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
   const demo=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{};
@@ -47,6 +47,7 @@ const {ROOT} = require('./cur');
       try{
         for(const card of a1Cards) for(const asset of [card.question,card.answer]) assert(a1Audio.hasClip(asset),'Missing '+asset);
         for(const ma of ['妈','麻','马','骂','mā','má','mǎ','mà']) assert(a1Audio.hasClip(ma),'Missing '+ma);
+        for(const word of '我叫 朋友 汉语 英语 老师 好朋友 中学生 大学生 西班牙语 法语 两个 足球 排球 光盘 蛋糕 没有 音乐 笔记本 三本 文具盒 生日 高兴'.split(' ')) assert(a1Audio.hasClip(word),'Missing tone drill '+word);
         const entries=Object.entries(a1AudioIndex), lengths=[];
         let end=0, checkedVerdicts=0;
         for (const [text,[a,n,b,s]] of entries) {
@@ -57,6 +58,11 @@ const {ROOT} = require('./cur');
           for (const sample of [regular,slow]) {
             const floats=sample.getChannelData(0);
             assert(floats.some(v=>Math.abs(v)>.07),'Silent audio '+text);
+            assert(floats.every(v=>Number.isFinite(v)&&Math.abs(v)<1),'Clipped audio '+text);
+            if (!['妈','麻','马','骂'].includes(text)) {
+              const dc=floats.reduce((a,b)=>a+b,0)/floats.length;
+              assert(Math.abs(dc)<.003,'Excessive DC offset '+text+' '+dc);
+            }
           }
           assert(slow.duration>regular.duration*1.18,'Slow audio not distinct '+text);
           lengths.push([regular.duration,slow.duration]);
@@ -74,7 +80,7 @@ const {ROOT} = require('./cur');
         return {clips:entries.length,decoded:lengths.length*2,checkedVerdicts};
       } finally {await ctx.close();}
     },sprite);
-    assert.ok(audit.clips>=64);
+    assert.equal(audit.clips,101);
     assert.equal(audit.decoded,audit.clips*2);
     assert.equal(audit.checkedVerdicts,8);
     const baseline=loads;

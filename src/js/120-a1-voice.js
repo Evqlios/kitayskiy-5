@@ -14,6 +14,7 @@ const a1Voice = (() => {
     3:'Сначала опусти голос, затем немного подними к концу. Это упражнение на один слог.',
     4:'Начни выше и сразу опусти голос к концу слога.'
   };
+  const motion = {1:'Голос почти не менял высоту.',2:'Голос шёл вверх.',3:'Голос сначала опустился, потом поднялся.',4:'Голос шёл вниз.'};
   const unclear = message => ({status:'unclear',observed:null,message});
   const unsure = 'По записи не удалось уверенно определить движение голоса. Произнеси один слог чуть протяжнее, в тишине.';
   const failure = () => ({contour:[],verdict:unclear(unsure)});
@@ -94,11 +95,62 @@ const a1Voice = (() => {
     if(expected===3&&observed===1) return {contour,verdict:unclear('Голос звучал ровно. Для третьего тона отдельно потренируй спуск и подъём. В связной речи подъём может быть слабее.')};
     const status=observed===expected?'match':'different';
     return {contour,verdict:{status,observed,message:status==='match'?
-      'Движение голоса похоже на образец. Послушай запись и сравни звучание слога.':
-      'Движение голоса отличается от образца. '+instructions[expected]}};
+      motion[observed]+' Это похоже на нужный тон.':
+      motion[observed]+' '+instructions[expected]}};
   }
 
-  async function record({signal, maxMs=3000, tone}={}) {
+  const phraseRefusal = 'Не получилось различить слоги. Повтори чуть медленнее, с коротким промежутком между слогами, или проверь их по одному.';
+  const phraseUnclear = (message=phraseRefusal) => ({status:'unclear',message,syllables:[]});
+  const validTones = tones => Array.isArray(tones) && tones.length>=2 && tones.length<=7 &&
+    Array.from(tones).every(t=>Number.isInteger(t)&&t>=0&&t<=4) && tones.some(t=>t!==0);
+
+  // Require independently visible acoustic groups rather than dividing the recording evenly.
+  function analyzePhrase(pcm, sampleRate, tones) {
+    if(!validTones(tones)||!Number.isFinite(sampleRate)||sampleRate<4000||
+      !pcm?.length||pcm.length/sampleRate<.45||pcm.length/sampleRate>12) return phraseUnclear();
+    const [samples,rate] = downsample(pcm,sampleRate), stride=Math.floor(rate*.02), rms=[];
+    for(let start=0;start+stride<=samples.length;start+=stride) {
+      let sum=0;
+      for(let i=start;i<start+stride;i++) sum+=samples[i]**2;
+      rms.push(Math.sqrt(sum/stride));
+    }
+    const level=[...rms].sort((a,b)=>a-b)[Math.floor(rms.length*.9)];
+    const gate=Math.max(.009,level*.19), groups=[];
+    for(let i=0;i<rms.length;i++) {
+      if(rms[i]<gate) continue;
+      const prev=groups[groups.length-1];
+      if(prev&&i-prev.end<=2) prev.end=i;
+      else groups.push({start:i,end:i});
+    }
+    const voiced=groups.filter(g=>g.end-g.start>=5);
+    if(voiced.length!==tones.length) return phraseUnclear();
+    const widths=voiced.map(g=>g.end-g.start+1);
+    if(Math.max(...widths)>57||Math.max(...widths)>3.4*Math.min(...widths)) return phraseUnclear();
+    const window=Math.ceil(rate*.029)+Math.ceil(rate/65);
+    for(let idx=0;idx<voiced.length;idx++) {
+      const g=voiced[idx], left=voiced[idx-1];
+      if(left && g.start-left.end>18) return phraseUnclear();
+      let hits=0,total=0;
+      for(let i=g.start*stride;i+window<=(g.end+1)*stride;i+=stride) {
+        total++;
+        if(Number.isFinite(pitchAt(samples,i,rate))) hits++;
+      }
+      if(hits<4||hits/total<.55) return phraseUnclear();
+    }
+    const syllables=voiced.map((g,i)=>{
+      const expected=tones[i], base={position:i,expected,from:g.start*stride/rate,to:(g.end+1)*stride/rate};
+      if(expected===0) return {...base,contour:[],verdict:unclear('Нейтральный слог: сравни на слух с образцом.')};
+      if(expected===3&&i<tones.length-1) return {...base,contour:[],verdict:unclear('Внутри фразы третий тон часто звучит низко. Здесь его лучше проверить отдельно.')};
+      const from=Math.max(0,(g.start-2)*stride);
+      const to=Math.min(samples.length,(g.end+3)*stride);
+      return {...base,...analyze(samples.subarray(from,to),rate,expected)};
+    });
+    if(!syllables.some(s=>s.verdict.status!=='unclear')) return phraseUnclear();
+    return {status:'aligned',message:'Что слышно в тонах',syllables};
+  }
+
+  async function record({signal, maxMs=3000, tone, tones}={}) {
+    const wantsPhrase=Array.isArray(tones), wantsTone=[1,2,3,4].includes(tone);
     if(!available()) throw new Error('Микрофон здесь недоступен. Открой сайт в браузере по HTTPS.');
     if(signal?.aborted) throw new DOMException('Запись отменена','AbortError');
     const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
@@ -113,7 +165,7 @@ const a1Voice = (() => {
     try {
       recorder=new MediaRecorder(stream);
       const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
-      if([1,2,3,4].includes(tone)&&Context) {
+      if((wantsTone||wantsPhrase)&&Context) {
         try {ctx=new Context();} catch { /* Playback still works. */ }
       }
     } catch(e) {stopTracks();throw e;}
@@ -150,12 +202,13 @@ const a1Voice = (() => {
       const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||''});
       if(!blob.size){finish(new Error('Запись пустая. Попробуй ещё раз.'));return;}
       let result={contour:[],verdict:null};
-      if([1,2,3,4].includes(tone)) {
-        result=failure();
+      if(wantsTone||wantsPhrase) {
+        result=wantsPhrase?{...result,phrase:phraseUnclear()}:failure();
         try{
           if(ctx) {
             const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
-            result=analyze(audio.getChannelData(0),audio.sampleRate,tone);
+            result=wantsPhrase ? {...result,phrase:analyzePhrase(audio.getChannelData(0),audio.sampleRate,tones)} :
+              analyze(audio.getChannelData(0),audio.sampleRate,tone);
           }
         }catch{/* Some browsers cannot decode the microphone's format; keep playback. */}
       }
@@ -169,5 +222,5 @@ const a1Voice = (() => {
     } catch(e) {finish(e);throw e;}
     return {stop,cancel,done};
   }
-  return Object.freeze({available,record,analyze});
+  return Object.freeze({available,record,analyze,analyzePhrase});
 })();

@@ -261,45 +261,33 @@ button.play{background:var(--acc);color:var(--on-acc)}
 /* Тумблеры настроек: общее правило input[type=checkbox]{20×20} из app.css сжимало их до кружка — возвращаем размер дорожки */
 .tg11 input[type=checkbox]{width:46px;height:28px}
 
-/* The exam workspace has its own palette; the rest of the app keeps its existing skin. */
+/* А1 использует ту же палитру, что и основной сайт. */
 .a1-entry,#oral-a1 {
-  --exam-paper:#f7f5ec;--exam-panel:#fffef8;--exam-ink:#192d27;--exam-muted:#4e6258;
-  --exam-line:#d4dbd0;--exam-action:#12523e;--exam-action-hover:#0b3c2d;--exam-on:#fff;
-  --exam-accent:#dceee0;--exam-ghost:#edf3e9;--exam-alert:#fbedd5;--exam-alert-ink:#57360e;
-  --exam-radius:15px;--exam-gap:clamp(.7rem,2.6vw,1.2rem);
-}
-@media(prefers-color-scheme:dark) {
-  :root:not([data-theme=light]) :is(.a1-entry,#oral-a1){
-    --exam-paper:#192722;--exam-panel:#21332c;--exam-ink:#f0f5ef;--exam-muted:#b3c6ba;--exam-line:#4a6457;
-    --exam-action:#a4ddbb;--exam-action-hover:#c4efd3;--exam-on:#112a20;
-    --exam-accent:#304b3d;--exam-ghost:#293f35;--exam-alert:#423624;--exam-alert-ink:#ffdfa4;
-  }
-}
-:root[data-theme=dark] :is(.a1-entry,#oral-a1){
-  --exam-paper:#192722;--exam-panel:#21332c;--exam-ink:#f0f5ef;--exam-muted:#b3c6ba;--exam-line:#4a6457;
-  --exam-action:#a4ddbb;--exam-action-hover:#c4efd3;--exam-on:#112a20;
-  --exam-accent:#304b3d;--exam-ghost:#293f35;--exam-alert:#423624;--exam-alert-ink:#ffdfa4;
+  --exam-paper:var(--bg);--exam-panel:var(--card);--exam-ink:var(--ink);--exam-muted:var(--mut);
+  --exam-line:var(--line);--exam-action:var(--acc);--exam-action-hover:var(--acc-h);--exam-on:var(--on-acc);
+  --exam-accent:var(--acc-soft);--exam-ghost:var(--bg);--exam-alert:var(--warn-soft);--exam-alert-ink:var(--warn);
+  --exam-radius:var(--rad);--exam-gap:clamp(.7rem,2.6vw,1.2rem);
 }
 .a1-entry {
   display:flex;align-items:center;gap:.8rem;margin:.75rem 0;padding:.8rem 1rem;
-  border:1px solid var(--exam-line);border-radius:var(--exam-radius);background:var(--exam-paper);
+  border:1px solid var(--exam-line);border-radius:var(--exam-radius);background:var(--exam-panel);
   color:var(--exam-ink);text-decoration:none;text-align:start;line-height:1.25;min-height:56px;
 }
 .a1-entry:hover {background:var(--exam-accent)}
 .a1-entry-mark {
   flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:10px;
-  color:var(--exam-on);background:var(--exam-action);font-weight:750;letter-spacing:.02em;
+  color:var(--exam-action);background:var(--exam-accent);font-weight:750;
 }
 .a1-entry b,.a1-entry small {display:block}
 .a1-entry small {margin-top:.2rem;color:var(--exam-muted);font-size:.84rem}
 .a1-entry-arrow {margin-inline-start:auto;color:var(--exam-action);font-size:1.2rem}
 #oral-a1 {
-  max-width:46rem;margin:0 auto;padding:clamp(.75rem,3vw,1.6rem);border-radius:20px;
+  max-width:46rem;margin:0 auto;padding:0 0 1rem;
   background:var(--exam-paper);color:var(--exam-ink);font:400 1rem/1.45 var(--f-head);
 }
 #view > #oral-a1 {animation:none}
 #oral-a1 :is(h1,h2,p,fieldset) {margin:0}
-#oral-a1 h1 {font-size:clamp(1.45rem,5vw,2.4rem);line-height:1.12;margin:.15rem 0 .68rem;font-weight:750}
+#oral-a1 h1 {font-size:clamp(1.45rem,5vw,2.4rem);line-height:1.12;margin:.15rem 0 .68rem;font-weight:650}
 #oral-a1 h2 {font-size:1.12rem;line-height:1.26;font-weight:700}
 #oral-a1 .a1-card {
   display:grid;gap:var(--exam-gap);padding:clamp(.75rem,2.8vw,1.45rem);margin:.7rem 0;
@@ -333,7 +321,7 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-reading {display:block;font-size:.93rem;color:var(--exam-muted);font-weight:450;line-height:1.42}
 .pyoff #oral-a1 .a1-reading {display:none}
 .a1-stimulus {padding:clamp(.75rem,3vw,1.15rem);border-radius:12px;background:var(--exam-paper)}
-.a1-stimulus .a1-actions,.a1-oral-intro p {margin-top:.45rem!important}
+.a1-stimulus .a1-actions {margin-top:.45rem!important}
 .a1-question {font-size:clamp(1.52rem,6vw,2.45rem);line-height:1.25;margin-bottom:.45rem}
 #oral-a1 .a1-link {background:none;color:var(--exam-action);border:0;padding:.45rem .15rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
 #oral-a1 .b {color:var(--exam-action);background:var(--exam-ghost);border:1px solid var(--exam-line);font-size:.95rem;min-height:44px;border-radius:10px}
@@ -352,7 +340,7 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-feedback,.a1-note,.a1-rec,.a1-side {
   display:grid;gap:.52rem;padding:clamp(.72rem,3vw,1.1rem);border-radius:12px;background:var(--exam-ghost);line-height:1.45;
 }
-.a1-feedback[data-tone=good] {background:var(--exam-accent)}
+.a1-feedback[data-tone=good] {background:var(--exam-ghost)}
 .a1-feedback[data-tone=retry],.a1-warning {background:var(--exam-alert);color:var(--exam-alert-ink)}
 .a1-example {display:grid;gap:.24rem;padding:.7rem;background:var(--exam-panel);color:var(--exam-ink);border-radius:10px}
 .a1-example [lang=zh] {font-size:1.2rem}
@@ -394,13 +382,39 @@ button.play{background:var(--acc);color:var(--on-acc)}
 #oral-a1 .a1-tone-nav {padding:.25rem .58rem;border-radius:8px;background:var(--exam-accent);font-size:.87rem}
 #oral-a1 [data-a1^=audio-] {padding:.43rem .57rem}
 @media(max-width:480px) {
-  #oral-a1 {padding:.6rem .46rem}
-  #oral-a1 .a1-toolbar {padding-inline:.28rem}
-  #oral-a1 .a1-card {padding:.68rem}
+  #oral-a1 .a1-card {padding:.9rem}
   .a1-lesson-meta {font-size:.81rem;gap:.24rem .65rem}
 }
-@media(max-width:480px) {
-  .a1-audio-controls {display:grid;grid-template-columns:max-content minmax(0,1fr)}
-  .a1-audio-controls button {margin:0;justify-self:start}
-  .a1-audio-controls [data-a1=listen-only] {grid-column:1/-1}
-}
+
+#oral-a1 .a1-browse-row {display:flex;width:100%;justify-content:space-between;align-items:center;gap:.75rem;padding:.82rem 1rem;margin:.7rem 0;color:var(--exam-ink);border:1px solid var(--exam-line);font:inherit;text-align:start;cursor:pointer}
+#oral-a1 .a1-browse-row:hover {border-color:var(--exam-action)}
+.a1-browse-row small {display:block;margin-top:.16rem;color:var(--exam-muted);font-size:.87rem}
+.a1-browse-chevron {font-size:1.5rem;color:var(--exam-action)}
+#oral-a1 .a1-toolbar {min-height:45px}
+.a1-lesson progress {margin-top:-.28rem}
+.a1-focus-question {border-inline-start:3px solid var(--exam-action);padding:clamp(.8rem,3.5vw,1.5rem)}
+#oral-a1 .a1-focus-question h2.a1-question {font-size:clamp(1.8rem,7.7vw,2.85rem);font-weight:650;line-height:1.25;margin:0 0 .38rem}
+#oral-a1 .a1-translation {margin-top:.2rem}
+.a1-focus-question .a1-audio-controls {margin-top:.7rem!important}
+#oral-a1 .a1-focus-question .a1-link {padding-inline:.35rem;font-size:.88rem}
+.a1-response,.a1-voice-panel {display:grid;gap:.58rem}
+.a1-response>.a1-link {justify-self:start}
+.a1-voice-panel {border-block-start:1px solid var(--exam-line);padding-top:1rem}
+.a1-target {padding:.62rem .8rem;border-radius:var(--r-ctl);background:var(--exam-ghost);display:flex;gap:.65rem;align-items:baseline;flex-wrap:wrap}
+.a1-target strong {font-size:1.6rem}
+.a1-voice-panel .a1-rec {background:transparent;padding:0}
+.a1-tone-switch {border-top:1px solid var(--exam-line);padding-top:.45rem}
+.a1-tone-result {background:var(--exam-ghost);border-radius:var(--r-ctl);padding:.7rem}
+.a1-tone-result ul {margin:.3rem 0 0;padding:0;list-style:none}
+.a1-tone-result li {display:grid;grid-template-columns:2rem 1fr;gap:.45rem;padding:.4rem 0;border-top:1px solid var(--exam-line)}
+.a1-tone-result li .a1-reading {display:inline-block;margin-inline-end:.45rem}
+.a1-tone-result li .a1-meta {display:block;margin-top:.15rem}
+.a1-tone-token {font-size:1.2rem;font-weight:600}
+.a1-coach summary {font-weight:600;min-height:32px;cursor:pointer}
+#oral-a1 .a1-question-list {padding:0;gap:0;list-style:none}
+.a1-question-list li {display:grid;grid-template-columns:2rem 1fr;gap:.5rem;padding:.7rem .95rem}
+.a1-question-list li+li {border-top:1px solid var(--exam-line)}
+.a1-question-list li>span {font-size:.85rem;color:var(--exam-muted);font-variant-numeric:tabular-nums;padding-top:.22rem}
+.a1-list-zh {font-size:1.23rem;font-weight:600}
+.a1-sound-message:empty {display:none}
+.a1-tone-result li[data-verdict=different] .a1-tone-token {color:var(--exam-alert-ink)}

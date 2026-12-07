@@ -41,6 +41,33 @@ twice.set(signal(2),0); twice.set(signal(2),length);
 assert.equal(a1Voice.analyze(twice,rate,2).verdict.status,'unclear');
 console.log('PASS four tone contours at three pitch ranges; wrong contour, ambiguous level third, silence, noise and two syllables');
 
+function phraseFixture(tones,{gap=.07,length=.55,base=138,leading=.10,noise=false}={}) {
+  const pcm=new Float32Array(Math.ceil(rate*(2*leading+tones.length*(gap+length))));
+  let phase=0,seed=17;
+  for(let i=0;i<pcm.length;i++){
+    const t=i/rate-leading, idx=Math.floor(t/(length+gap)), f=(t-idx*(length+gap))/length;
+    if(t<0||idx>=tones.length||f<0||f>=1)continue;
+    const shape=tones[idx]===2?7*f:tones[idx]===3?8*Math.abs(2*f-1):tones[idx]===4?7*(1-f):.25*Math.sin(6.28*f);
+    phase+=2*Math.PI*base*2**(shape/12)/rate;
+    const sound=noise ? ((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296-.5)*2 : Math.sin(phase)+.12*Math.sin(phase*2);
+    pcm[i]=.15*sound*Math.min(1,f*22,(1-f)*22);
+  }
+  return pcm;
+}
+const verdicts=(capture,expected)=>Array.from(a1Voice.analyzePhrase(capture,rate,expected).syllables,s=>s.verdict.status);
+const pair=a1Voice.analyzePhrase(phraseFixture([2,4]),rate,[2,4]);
+assert.equal(pair.status,'aligned');
+assert.deepEqual(Array.from(pair.syllables,s=>[s.position,s.verdict.status,s.verdict.observed]),[[0,'match',2],[1,'match',4]]);
+assert(pair.syllables[0].to<pair.syllables[1].from);
+assert.deepEqual(verdicts(phraseFixture([1,2,4,1]),[1,2,4,0]),['match','match','match','unclear']);
+assert.deepEqual(verdicts(phraseFixture([4,2]),[2,2]),['different','match']);
+assert.deepEqual(verdicts(phraseFixture([4,2]),[3,2]),['unclear','match']);
+assert.deepEqual(verdicts(phraseFixture([2,3]),[2,3]),['match','match']);
+for(const capture of [phraseFixture([2]),phraseFixture([2,4,2]),phraseFixture([2,4],{noise:true}),phraseFixture([2,4],{gap:.49}),new Float32Array(rate*3)]) {
+  assert.equal(a1Voice.analyzePhrase(capture,rate,[2,4]).status,'unclear');
+}
+console.log('PASS 2–4 syllables, surface-tone targets and refusal of bad boundaries');
+
 async function mediaLifecycle() {
   let stopped=0,captureFail=false,captureHook=()=>{};
   const clip=new Blob(['local test clip'],{type:'audio/webm'});
@@ -67,6 +94,10 @@ async function mediaLifecycle() {
   assert.equal(result.blob.size,clip.size);assert.equal(result.verdict,null);
   const tone=await api.record({tone:2});tone.stop();
   const fallback=await tone.done;assert.equal(fallback.blob.size,clip.size);assert.equal(fallback.verdict.status,'unclear');
+  const phrase=await api.record({tones:[1,4]});phrase.stop();
+  const noDecode=await phrase.done;
+  assert.equal(noDecode.phrase.status,'unclear');
+  assert.equal(noDecode.verdict,null);
   const ctl=new AbortController(), cancelled=await api.record({signal:ctl.signal});
   ctl.abort();
   await assert.rejects(cancelled.done,{name:'AbortError'});

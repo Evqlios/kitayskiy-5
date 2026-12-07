@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { let f = path.join(cur.ROOT, decodeURIC
   await p.goto('http://localhost:8766/beta.html'); await p.evaluate(() => localStorage.setItem('hz5how', '1')); await p.reload(); await p.waitForTimeout(2500);
   const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const a = r && (r.active || r.waiting || r.installing); const ks = await caches.keys(); const c = ks.includes('hz5-beta') ? (await (await caches.open('hz5-beta')).keys()).map(x => x.url) : []; return { script: a && a.scriptURL, caches: ks, cached: c }; });
   out.sw = sw; if (!/sw-beta\.js$/.test(sw.script || '')) out.problems.push('воркер Beta не зарегистрирован: ' + sw.script); if (!sw.cached.some(u => /beta\.html$/.test(u))) out.problems.push('страница не в кэше');
-  const sprite = '/assets/a1/mandarin-v1.mp3';
+  const sprite = '/assets/a1/mandarin-v2.mp3';
   const onlineSize = await p.evaluate(async u => {
     const r = await fetch(u);
     return r.ok ? (await r.arrayBuffer()).byteLength : 0;
