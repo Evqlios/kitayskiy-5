@@ -89,8 +89,22 @@ const a1Rules = {
   'Настроение':['Какое состояние ты хочешь описать?','高兴 может быть сказуемым. Перед ним можно указать степень.','Как сказать «я очень рад»?','我很高兴|wǒ hěn gāoxìng','我很是学生|wǒ hěn shì xuésheng','学生 обозначает учащегося. Настроение передаёт 高兴.']
 };
 
+function a1NormalizeAnswer(draft) {
+  return draft.normalize('NFKC').replace(/[\s。！？!?，,.、]/gu,'');
+}
+
+function a1ValidDraft(task, draft) {
+  if (typeof draft!=='string' || draft.length>160) return false;
+  if (task.kind==='choice') return draft==='' || /^\d$/.test(draft) && Number(draft)<task.options.length;
+  if (task.kind==='build') {
+    const tiles = [...draft];
+    return new Set(tiles).size===tiles.length && tiles.every(n=>/^\d$/.test(n) && Number(n)<task.words.length);
+  }
+  return true;
+}
+
 function a1Evaluate(task, draft) {
-  const value = draft.normalize('NFKC').replace(/[\s。！？!?，,.、]/gu,'');
+  const value = a1NormalizeAnswer(draft);
   const ok = message => ({status:'ok', message});
   const wrong = message => ({status:'again', message});
   const open = {status:'open', message:'Открытая самооценка. Сравни конструкцию с примером. Имена, факты и другие естественные формулировки могут отличаться.'};
@@ -116,7 +130,8 @@ function a1Evaluate(task, draft) {
       'Наличие': {不有:'Чтобы отрицать 有, поставь перед ним 没.'},
       'Отрицание': {没:'В этой реплике речь об обычном действии или статусе. Его отрицают с 不.'}
     };
-    const reason = confusion[task.rule]?.[value];
+    const lookup = confusion[task.rule];
+    const reason = lookup && Object.hasOwn(lookup,value) ? lookup[value] : null;
     if (reason) return wrong(reason);
     if (task.prompt.includes('своей ситуации')) return open;
     return wrong('В пропуске получилось «'+draft+'». Здесь подходит «'+task.words[0]+'». '+a1Rules[task.rule][1]);

@@ -261,30 +261,66 @@ button.play{background:var(--acc);color:var(--on-acc)}
 /* Тумблеры настроек: общее правило input[type=checkbox]{20×20} из app.css сжимало их до кружка — возвращаем размер дорожки */
 .tg11 input[type=checkbox]{width:46px;height:28px}
 
-.a1-entry {display:block;padding:1rem;margin:.75rem 0;background:var(--card);border-radius:var(--rad);color:var(--acc);font-weight:650;text-decoration:none}
-.a1-entry::after {content:'›';float:right}
-#oral-a1 {max-width:40rem;margin:auto;overflow-wrap:anywhere;color:var(--ink)}
-#oral-a1 .card {display:grid;gap:.85rem;padding:clamp(.85rem,4vw,1.5rem);margin:.75rem 0}
+/* A1 reuses the site's light/dark palette, headings and primary buttons. */
+.a1-entry {display:block;padding:1rem;margin:.75rem 0;background:var(--acc-soft);border-radius:var(--rad);color:var(--acc);font-weight:650;text-decoration:none;min-height:48px}
+.a1-entry::after {content:'›';float:inline-end}
+#oral-a1 {
+  --a1-gap:clamp(.85rem,2.8vw,1.25rem);--a1-pad:clamp(.85rem,4vw,1.65rem);
+  --a1-meta:.875rem;--a1-size:1rem;
+  max-width:44rem;margin:auto;overflow-wrap:anywhere;color:var(--ink);font-size:var(--a1-size);
+}
+#view > #oral-a1 {animation:none}
 #oral-a1 :is(h1,h2,p,fieldset) {margin:0}
-#oral-a1 h1 {font-size:clamp(1.4rem,5vw,2rem)}
-#oral-a1 h2 {font-size:1.05rem}
+#oral-a1 h1 {font-size:clamp(1.48rem,5vw,2.25rem);line-height:1.15;margin:.25rem 0 .65rem}
+#oral-a1 h2 {font-size:1.08rem;line-height:1.3}
+#oral-a1 .a1-card {display:grid;gap:var(--a1-gap);padding:var(--a1-pad);margin:.75rem 0;text-align:start}
 #oral-a1 fieldset {border:0;padding:0;min-width:0}
-#oral-a1 legend {font-weight:650;margin-bottom:.4rem}
-.a1-options,.a1-actions {display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
-.a1-options label,.a1-chip {display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--edge);border-radius:var(--r-ctl);padding:.5rem .7rem;color:var(--ink);background:var(--card);font:inherit;min-height:44px;cursor:pointer}
+#oral-a1 legend {font-weight:650;margin-bottom:.45rem}
+.a1-meta,.a1-stats,.a1-lesson-meta,.a1-option-copy small {font-size:var(--a1-meta);line-height:1.45;color:var(--mut)}
+.a1-lead {line-height:1.45;color:var(--mut)}
+.a1-stats,.a1-lesson-meta {display:flex;gap:.4rem .85rem;flex-wrap:wrap}
+.a1-stats {margin:.75rem 0}
+.a1-stats b,.a1-lesson-meta span:last-child {color:var(--ink)}
+.a1-stats span {background:var(--bg2);border-radius:var(--r-ctl);padding:.35rem .65rem}
+.a1-lesson-meta {justify-content:space-between}
+.a1-options,.a1-actions {display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.a1-picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.a1-answers {display:grid;grid-template-columns:minmax(0,1fr)}
+.a1-options label,.a1-chip {display:flex;gap:.5rem;align-items:center;border:1px solid var(--edge);border-radius:var(--r-ctl);padding:.6rem .7rem;color:var(--ink);background:var(--card);font:inherit;min-height:44px;cursor:pointer;text-align:start}
+.a1-options input {accent-color:var(--acc);margin:0;flex:none}
 .a1-options label:has(:checked) {border-color:var(--acc);background:var(--acc-soft)}
-.a1-reading {display:block;font-size:.85rem;color:var(--mut);font-weight:400}
+.a1-option-copy {min-width:0;font-weight:600}
+.a1-option-copy small {display:block;font-weight:400}
+.a1-tile-target {min-height:3.5rem;padding:.4rem;border:1px dashed var(--edge);border-radius:var(--r-ctl);background:var(--bg)}
+.a1-tile-target .a1-chip {background:var(--acc-soft)}
+.a1-reading {display:block;font-size:var(--a1-meta);color:var(--mut);font-weight:400;line-height:1.45}
 .pyoff #oral-a1 .a1-reading {display:none}
-.a1-question {font-size:clamp(1.5rem,6vw,2.15rem);line-height:1.45}
-.a1-link {background:none;color:var(--acc);border:0;padding:.55rem 0;font:inherit;cursor:pointer;min-height:44px}
-#oral-a1 input[type=text] {display:block;width:100%;min-width:0;box-sizing:border-box;margin:.4rem 0;padding:.7rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:var(--r-ctl)}
-#oral-a1 progress {width:100%;height:.45rem;accent-color:var(--acc)}
-.a1-feedback {border-inline-start:3px solid var(--acc);padding-inline-start:.85rem}
-.a1-feedback p + p {margin-top:.4rem!important}
-#oral-a1 :focus-visible,.a1-entry:focus-visible {outline:2px solid var(--acc);outline-offset:2px}
-#oral-a1 .card {text-align:start}
-#oral-a1 .card:has(.a1-question) {border-top:3px solid var(--acc)}
-#oral-a1 progress {appearance:none;border:0;background:var(--line);border-radius:1rem;overflow:hidden}
+.a1-stimulus {padding:clamp(.75rem,3vw,1.15rem);border-radius:var(--r-ctl);background:var(--bg)}
+.a1-question {font-size:clamp(1.55rem,6vw,2.35rem);line-height:1.3;margin-bottom:.45rem}
+.a1-link {background:none;color:var(--acc);border:0;padding:.5rem .15rem;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.a1-prompt {font-weight:600}
+#oral-a1 input[type=text] {display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:.5rem;padding:.7rem;font:inherit;font-weight:400;text-align:start;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:var(--r-ctl)}
+#oral-a1 progress {display:block;width:100%;height:.45rem;accent-color:var(--acc);appearance:none;border:0;background:var(--line);border-radius:1rem;overflow:hidden}
 #oral-a1 progress::-webkit-progress-bar {background:var(--line)}
 #oral-a1 progress::-webkit-progress-value {background:var(--acc)}
-#view > #oral-a1 {animation:none}
+.a1-feedback,.a1-note {display:grid;gap:.5rem;padding:clamp(.75rem,3vw,1.15rem);border-radius:var(--r-ctl);background:var(--bg);line-height:1.45}
+.a1-feedback[data-tone=good] {background:var(--good-soft)}
+.a1-feedback[data-tone=retry],.a1-warning {background:var(--warn-soft)}
+.a1-example {display:grid;gap:.25rem;padding:.75rem;background:var(--card);border-radius:var(--r-ctl)}
+.a1-note .a1-link {justify-self:start}
+.a1-mobile-format {display:none}
+.a1-footer {display:flex}
+.a1-footer button {min-width:min(100%,13rem)}
+#oral-a1 :focus-visible,.a1-entry:focus-visible {outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:480px) {
+  #oral-a1 {--a1-gap:.65rem}
+  .a1-picks-track {grid-template-columns:minmax(0,1fr)}
+  .a1-picks label {padding:.45rem .55rem}
+  .a1-picks .a1-option-copy {font-size:.93rem;line-height:1.25;overflow-wrap:normal}
+  .a1-picks .a1-option-copy small {display:none}
+  .a1-mobile-format {display:block}
+  .a1-footer button {width:100%}
+}
+@media(max-width:360px) {
+  #oral-a1 .a1-lead {display:none}
+}
