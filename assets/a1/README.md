@@ -83,3 +83,17 @@ question and voice. `t_a1_prompt_parity.js` checks text and byte selection,
 while the browser test checks the question voiced when the listener switches
 the speaker. Similar-sounding characters in ASR output do not establish a
 difference in spoken wording or validate tone accuracy.
+
+## Build 41
+
+Serena v5 is unchanged. Dylan v6 replaces both takes of question 03; the
+remaining audio is byte-for-byte identical to Dylan v5. The decoded Q03
+files were cross-checked offline by Whisper Small (multilingual) and
+Sherpa Mandarin; both returned the printed question for both voices at
+both speeds after script/punctuation normalization. This checks wording,
+not a native listener's evaluation of tones.
+
+A transcript with no credible match to the question's answer or a specific
+recognized correction is no longer shown as if it were heard; the learner
+can retry or continue without a mark. The Mandarin-only model does not
+reliably identify which language the learner is speaking.

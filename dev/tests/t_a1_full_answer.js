@@ -60,7 +60,7 @@ if(fixtures) (async()=>{
         return await a1ASR.transcribe(wave.getChannelData(0),wave.sampleRate);
       }finally{await audio.close();}
     });
-    assert.match(transcript,/\p{Script=Han}/u);
+    if (process.env.A1_ASR_STATE!=='unclear') assert.match(transcript,/\p{Script=Han}/u);
     if(process.env.A1_ASR_EXPECT) assert.match(transcript,new RegExp(process.env.A1_ASR_EXPECT,'u'));
     console.log('PASS actual Mandarin worker transcription:',transcript);
     await page.evaluate(()=>{
@@ -77,13 +77,22 @@ if(fixtures) (async()=>{
     const exam=page.locator('#oral-a1');
     await exam.getByLabel('Устно').check();
     await exam.locator('[data-a1=start]').click();
+    const question = Number(process.env.A1_ASR_Q || 1);
+    const id = n => String(n).padStart(2,'0');
+    for(let n=1;n<question;n++) await exam.locator('[data-a1=oral-next]').click();
     await exam.locator('[data-a1=record-answer]').click();
     await exam.getByText('Идёт запись',{exact:false}).waitFor();
     await page.waitForTimeout(600);
     await exam.locator('[data-a1=full-stop]').click();
     const result=exam.locator('#a1-speech-feedback');
     await result.waitFor();
-    assert.equal(await result.locator('.a1-heard [lang=zh]').innerText(),transcript);
+    const status=await result.getAttribute('data-state');
+    const judged=['clear','retry'].includes(status);
+    if(judged) assert.equal(await result.locator('.a1-heard [lang=zh]').innerText(),transcript);
+    else {
+      assert.equal(await result.locator('.a1-heard').count(),0,'uncertain guesses must not be displayed');
+      assert.equal(await result.locator('[lang=zh]').count(),0);
+    }
     const player=exam.locator('audio[aria-label="Прослушать свой ответ"]');
     await player.waitFor();
     await page.waitForFunction(()=>Number.isFinite(document.querySelector('#oral-a1 audio')?.duration));
@@ -99,13 +108,10 @@ if(fixtures) (async()=>{
     }
     assert.equal(await exam.locator('.a1-example:visible').count(),0,'examples stay hidden after automatic feedback');
     assert.equal(await exam.locator('[data-a1=ok],[data-a1=again],[data-a1=oral-repeat]').count(),0);
-    const status=await result.getAttribute('data-state');
-    if(['clear','retry'].includes(status)) {
-      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks['01']);
-      assert.equal(saved,status==='clear'?'ok':'again','verdict is saved before next');
-    }
+    const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks[key],id(question));
+    assert.equal(saved,judged?(status==='clear'?'ok':'again'):undefined,'only a judged answer produces a saved mark');
     await exam.locator('.a1-exam-disclosure summary').click();
-    assert.equal(await exam.locator('.a1-example:visible').count(),2);
+    assert.equal(await exam.locator('.a1-example:visible').count(),status==='unclear'?1:2);
     await exam.locator('.a1-exam-disclosure summary').click();
     assert.equal(await exam.locator('.a1-question').isVisible(),false);
     await exam.locator('[data-a1=oral-next]').click();
@@ -118,7 +124,7 @@ if(fixtures) (async()=>{
     await exam.locator('[data-a1=full-stop]').click();
     await result.getByText('Запись слишком тихая',{exact:true}).waitFor();
     assert.equal(await result.locator('[lang=zh]').count(),0);
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks['02']),undefined,'unclear audio is not automatically failed');
+    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks[key],id(question+1)),undefined,'unclear audio is not automatically failed');
     assert.deepEqual(loads,{wasm:1,model:1});
     assert.deepEqual(errors,[]);
     console.log('PASS mobile entry from Path and Practice; full recording→worker→hint, no audio uploads, next clears transcript');

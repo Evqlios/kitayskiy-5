@@ -175,7 +175,7 @@ function a1EntryLink() {
     const active = full.phase !== 'idle', report = full.report;
     const assessment = report ? '<section id="a1-speech-feedback" class="a1-speech-feed" data-state="'+esc(report.kind)+'" aria-label="Разбор ответа" tabindex="-1">'+
       '<h2>'+esc(report.title)+'</h2>'+
-      (report.heard?'<p class="a1-heard"><span class="a1-meta">Распознано из записи</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
+      (report.heard?'<p class="a1-heard"><span class="a1-meta">Предположительная расшифровка</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
       (report.repair?'<p><b>Что сделать:</b> '+esc(report.repair)+'</p>':'')+
       '<p>'+esc(report.detail)+'</p>'+
       (report.pauses>0?'<p class="a1-meta">Внутри записи есть '+(report.pauses===1?'длинная пауза.':'длинные паузы.')+' Для следующей попытки попробуй начать с короткой фразы, без длинного вступления.</p>':'')+

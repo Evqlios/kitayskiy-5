@@ -53,5 +53,15 @@ assert.equal(evaluate(cards[0],null).kind,'unclear');
 console.log('A1 exam feedback: all 30 canonical/alternate/silence cases, '+positives.length+' additional valid replies, '+mistakes.length+' precise repairs, '+uncertain.length+' ambiguous/non-answer cases passed.');
 const heardOnlyYes = forCard('03','是');
 assert.equal(heardOnlyYes.kind,'review');
-assert.match(heardOnlyYes.title,/не хватает ответа/);
+assert.match(heardOnlyYes.title,/Не удалось разобрать полный ответ/);
 assert.match(heardOnlyYes.detail,/как зовут преподавателя китайского/);
+
+// The screenshot's junk CTC text and invented-looking alternatives must never reach the learner.
+for (const text of ['就说么说他就去', '不清楚随便说', '皮斯基若吧皮斯基若吧', '皮斯基若吧吗']) {
+  const result = forCard('03', text);
+  assert.equal(result.kind,'review',text);
+  assert.equal(result.heard,'',text);
+  assert.equal(result.repair,'',text);
+}
+
+assert.equal(forCard('03','你的汉语老师叫什么名字？').title,'В записи слышится сам вопрос');

@@ -9,7 +9,7 @@ const {ROOT}=require('./cur');
 (async()=>{
   const srv=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
-    if(/^\/assets\/a1\/mandarin-v5-(?:female|male)\.mp3$/.test(url.pathname)) {
+    if(/^\/assets\/a1\/mandarin-v(?:5-female|6-male)\.mp3$/.test(url.pathname)) {
       res.setHeader('Content-Type','audio/mpeg');
       return fs.createReadStream(path.join(ROOT,url.pathname.slice(1))).pipe(res);
     }
@@ -104,7 +104,7 @@ const {ROOT}=require('./cur');
         await root.locator('.a1-focus-question .a1-question-reveal summary').tap();
         assert.equal(await root.locator('.a1-question').isVisible(),true);
         assert.equal(await root.locator('.a1-focus-question .a1-reading').isVisible(),true);
-        const male=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v5-male.mp3')&&r.ok());
+        const male=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v6-male.mp3')&&r.ok());
         await act('speaker-male');
         await male;
         assert.equal(await p.evaluate(()=>localStorage.getItem('a1-speaker')),'male');
@@ -120,7 +120,7 @@ const {ROOT}=require('./cur');
         assert.equal(await root.locator('.a1-question').innerText(),'你的汉语老师叫什么名字？');
         const questionClips = await p.evaluate(async()=>{
           const hashes = await Promise.all([a1AudioIndex,a1AudioMaleIndex].map(async (index,i)=>{
-            const path='assets/a1/mandarin-v5-'+(i?'male':'female')+'.mp3';
+            const path='assets/a1/mandarin-v'+(i?'6-male':'5-female')+'.mp3';
             const [start,len]=index['你的汉语老师叫什么名字'];
             const all=await fetch(path).then(r=>r.arrayBuffer());
             return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',all.slice(start,start+len))),n=>n.toString(16).padStart(2,'0')).join('');

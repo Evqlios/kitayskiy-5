@@ -14,7 +14,7 @@ const key = x => x.replace(/[？。！？\s]/gu,'');
 const soundMatch = x => x.replaceAll('吗','嘛');
 let checked = 0;
 for (const voice of ['female','male']) {
-  const pack = readFileSync(join(root,'assets/a1/mandarin-v5-'+voice+'.mp3'));
+  const pack = readFileSync(join(root,'assets/a1/mandarin-v'+(voice==='male'?'6-male':'5-female')+'.mp3'));
   assert.equal(Object.keys(audit[voice]).length,cards.length);
   for (const card of cards) {
     const expected = key(card.question), offsets=index[voice][expected], rows=audit[voice][expected];

@@ -55,9 +55,9 @@ const a1ExamFeedback = (() => {
   const possessionTopics = new Set(['18','21','23','25','26','27','29']);
   const naming = new Set(['01','02','03','04']);
   const knownCounts = {'18':'(?:好)?朋友','26':'笔记本|本子','27':'文具盒|铅笔盒'};
-  const evidence = (id,text) => {
-    if (/吗$/.test(text)) return 'Если ты действительно закончил ответ на 吗 (ma), получился встречный вопрос. Скажи ту же мысль без 吗.';
-    if (possessionTopics.has(id) && /不有/.test(text)) return 'Для отсутствия предмета замени 不有 на 没有 (méiyǒu).';
+  const evidence = (id,text, fits, question) => {
+    if (/吗$/.test(text) && (fits.test(text.slice(0,-1)) || text===question)) return 'Если ты действительно закончил ответ на 吗 (ma), получился встречный вопрос. Скажи ту же мысль без 吗.';
+    if (possessionTopics.has(id) && /不有/.test(text) && fits.test(text.replace('不有','没有'))) return 'Для отсутствия предмета замени 不有 на 没有 (méiyǒu).';
     if (naming.has(id) && /叫(?:什么(?:名字)?|名字)$/.test(text)) return 'После 叫 (jiào) поставь конкретное имя, а не 什么名字 («как зовут») или 名字 («имя»).';
     if (id==='03' && /(?:英语|英文)老师/.test(text)) return 'Сайт услышал «преподаватель английского». Здесь спрашивают про преподавателя китайского: 汉语老师 (Hànyǔ lǎoshī).';
     if (id==='04' && /(?:汉语|中文)老师/.test(text)) return 'Сайт услышал «преподаватель китайского». Здесь нужен преподаватель английского: 英语老师 (Yīngyǔ lǎoshī).';
@@ -83,14 +83,17 @@ const a1ExamFeedback = (() => {
     };
     const id = card?.id;
     const q = Object.hasOwn(questions,id) ? questions[id] : null;
-    if (!q) return {kind:'review', heard, title:'Ответ не оценён', detail:'Сайт распознал текст, но для этого вопроса нет правила проверки.', repair:'', examples:[]};
+    if (!q) return {kind:'review', heard:'', title:'Ответ не оценён', detail:'Для этого вопроса нет правила проверки.', repair:'', examples:[]};
     const bareYesNo = /^(?:对(?:的)?|是的|没错|不是的)$/u;
     const lead = /^(?:是的|对的|没错|对)[，,、。！!\s]+/u;
     const answer = heard.normalize('NFKC').replace(/^[嗯呃\s，,]+/u,'').replace(lead,'').replace(/[\s。！!，,、.?？]/gu,'');
     const examples = [{zh:card.answer,py:card.reading,ru:card.meaning},q.alternate];
-    const repair = evidence(id,answer);
+    const prompt = String(card.question || '').normalize('NFKC').replace(/[\s。！!，,、.?？]/gu,'');
+    if (answer===prompt) return {kind:'review',heard:'',title:'В записи слышится сам вопрос',
+      detail:'Дождись конца озвучки и запиши только свой ответ. Попытка не оценена.',repair:'',examples};
+    const repair = evidence(id,answer,q.fits,prompt);
     if (!closed.has(id) && /^(?:是(?:的)?|不是|不|对(?:的)?|有|没有)$/u.test(answer)) {
-      return {kind:'review', heard, title:'В расшифровке не хватает ответа на вопрос',
+      return {kind:'review', heard:'', title:'Не удалось разобрать полный ответ',
         detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
         repair:'Если ты произнёс полный ответ, но сайт услышал только это короткое слово, повтори запись. Попытка не отмечена как ошибка.',
         examples};
@@ -106,11 +109,12 @@ const a1ExamFeedback = (() => {
       return {kind:'clear', heard, title:'По расшифровке ответ подходит',
         detail:'Вопрос был о том, '+q.focus+'. '+q.explanation, repair:'', examples};
     }
-    return {kind:repair?'retry':'review', heard, title:repair?'По расшифровке есть что поправить':'Не могу уверенно подтвердить ответ',
+    if (!repair) return {kind:'review', heard:'', title:'Не удалось разобрать ответ',
+      detail:'Сайт не смог уверенно сопоставить запись с этим вопросом. Это не ошибка в твоём ответе. Попробуй ещё раз или открой пример.',
+      repair:'',examples};
+    return {kind:'retry', heard, title:'По расшифровке есть что поправить',
       detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
-      repair:repair?'Если расшифровка совпала с тем, что ты сказал: '+repair:
-        'Если сайт ослышался, повтори фразу. Если расшифровка точная, сравни смысл с примерами: другие формулировки тоже могут быть верными.',
-      examples};
+      repair:'Если расшифровка совпала с тем, что ты сказал: '+repair,examples};
   }
   return Object.freeze({evaluate});
 })();
