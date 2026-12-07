@@ -68,3 +68,18 @@ On recording completion the same local recognizer feeds the question-level
 Russian rubric in `src/js/120-a1-feedback.js`. Results describe how the
 recognized answer fits the question, not acoustic tone or phoneme accuracy.
 The unrelated word drills are not rendered inside the oral exam.
+
+## Edition v5 (build 40)
+
+Current presets are still Serena and Dylan. This edition retakes question
+recordings that did not agree with the printed prompt after decoding the
+served MP3 files at ordinary and slow speeds. The remaining audio is copied
+from v3 female / v4 male. Both v5 files use new immutable paths; earlier
+pack paths remain available to already-cached pages.
+
+`dev/tests/a1-prompt-audio-audit.json` binds the offline Mandarin ASR transcript
+and the SHA-256 digest of each of the 120 question renditions to its exact
+question and voice. `t_a1_prompt_parity.js` checks text and byte selection,
+while the browser test checks the question voiced when the listener switches
+the speaker. Similar-sounding characters in ASR output do not establish a
+difference in spoken wording or validate tone accuracy.

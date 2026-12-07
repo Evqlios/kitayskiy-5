@@ -9,7 +9,7 @@ const {ROOT}=require('./cur');
 (async()=>{
   const srv=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
-    if(/^\/assets\/a1\/mandarin-v(?:3-female|4-male)\.mp3$/.test(url.pathname)) {
+    if(/^\/assets\/a1\/mandarin-v5-(?:female|male)\.mp3$/.test(url.pathname)) {
       res.setHeader('Content-Type','audio/mpeg');
       return fs.createReadStream(path.join(ROOT,url.pathname.slice(1))).pipe(res);
     }
@@ -81,6 +81,10 @@ const {ROOT}=require('./cur');
         assert.equal(await root.locator('.a1-example:visible').count(),0);
         await root.locator('.a1-exam-disclosure summary').tap();
         assert.equal(await root.locator('.a1-example:visible').count(),1);
+        await act('speaker-male');
+        await root.getByRole('button',{name:'Остановить звук'}).waitFor();
+        assert.equal(await root.locator('.a1-example:visible').count(),1,'voice switch preserves the open example');
+        assert.equal(await root.getByText('Нет доступа к микрофону',{exact:true}).count(),1);
       } else {
         await root.getByText(/Идёт запись/).waitFor();
         await root.locator('audio').waitFor();
@@ -89,7 +93,7 @@ const {ROOT}=require('./cur');
         await p.goBack();
         assert.equal(await p.evaluate(url=>fetch(url).then(()=>false,()=>true),blob),true);
         await root.getByLabel('Устно').tap();
-        const female=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v3-female.mp3')&&r.ok());
+        const female=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v5-female.mp3')&&r.ok());
         await act('start');
         await female;
         await root.getByRole('button',{name:'Остановить звук'}).waitFor();
@@ -100,7 +104,7 @@ const {ROOT}=require('./cur');
         await root.locator('.a1-focus-question .a1-question-reveal summary').tap();
         assert.equal(await root.locator('.a1-question').isVisible(),true);
         assert.equal(await root.locator('.a1-focus-question .a1-reading').isVisible(),true);
-        const male=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v4-male.mp3')&&r.ok());
+        const male=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v5-male.mp3')&&r.ok());
         await act('speaker-male');
         await male;
         assert.equal(await p.evaluate(()=>localStorage.getItem('a1-speaker')),'male');
@@ -111,6 +115,30 @@ const {ROOT}=require('./cur');
         await root.getByRole('button',{name:'Остановить звук'}).waitFor();
         assert.equal(await root.locator('.a1-question').isVisible(),false);
         assert.equal(await root.locator('audio').count(),0);
+        await act('oral-next'); // Question 3 from the user's screenshot.
+        await root.locator('.a1-focus-question .a1-question-reveal summary').tap();
+        assert.equal(await root.locator('.a1-question').innerText(),'你的汉语老师叫什么名字？');
+        const questionClips = await p.evaluate(async()=>{
+          const hashes = await Promise.all([a1AudioIndex,a1AudioMaleIndex].map(async (index,i)=>{
+            const path='assets/a1/mandarin-v5-'+(i?'male':'female')+'.mp3';
+            const [start,len]=index['你的汉语老师叫什么名字'];
+            const all=await fetch(path).then(r=>r.arrayBuffer());
+            return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',all.slice(start,start+len))),n=>n.toString(16).padStart(2,'0')).join('');
+          }));
+          const original=AudioContext.prototype.decodeAudioData;
+          window.examClipHashes=[];
+          AudioContext.prototype.decodeAudioData=function(buffer,...args) {
+            crypto.subtle.digest('SHA-256',buffer).then(hash=>window.examClipHashes.push(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')));
+            return original.call(this,buffer,...args);
+          };
+          return hashes;
+        });
+        assert.notEqual(questionClips[0],questionClips[1]);
+        for(const [i,voice] of ['female','male'].entries()) {
+          await act('speaker-'+voice);
+          await p.waitForFunction(hash=>window.examClipHashes.includes(hash),questionClips[i]);
+          assert.equal(await root.locator('.a1-question').innerText(),'你的汉语老师叫什么名字？');
+        }
       }
       assert.deepEqual(errs,[]);
       await c.close();

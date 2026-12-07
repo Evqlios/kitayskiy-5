@@ -8,7 +8,7 @@ const {ROOT} = require('./cur');
 
 (async () => {
  for(const voice of ['female','male']) {
-  const sprite=voice==='male'?'assets/a1/mandarin-v4-male.mp3':'assets/a1/mandarin-v3-female.mp3';
+  const sprite=voice==='male'?'assets/a1/mandarin-v5-male.mp3':'assets/a1/mandarin-v5-female.mp3';
   const audio=fs.readFileSync(path.join(ROOT,sprite));
   const source=['src/data/a1-cards.js','src/data/a1-audio.js','src/js/120-a1-voice.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
   const demo=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{};

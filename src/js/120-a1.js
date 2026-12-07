@@ -164,11 +164,11 @@ function a1EntryLink() {
   function oralExamples(c, report) {
     const examples = report?.examples?.length ? report.examples : [{zh:c.answer,py:c.reading,ru:c.meaning}];
     return '<details class="a1-question-reveal a1-exam-disclosure"><summary>Пример ответа</summary><div class="a1-exam-examples">'+
-      examples.map(ex=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
-        '<p class="a1-meta">'+esc(ex.ru)+'</p></div>').join('')+
-      '<div class="a1-actions">'+action('audio-answer','▶ Слушать пример','b ghost')+
-      action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать пример медленнее"')+
-      '</div><p class="a1-sound-message" role="status"></p></div></details>';
+      examples.map((ex,i)=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
+        '<p class="a1-meta">'+esc(ex.ru)+'</p>'+
+        (i===0?'<div class="a1-actions">'+action('audio-answer','▶ Слушать этот пример','b ghost')+
+          action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать этот пример медленнее"')+
+          '</div><p class="a1-sound-message" role="status"></p>':'')+'</div>').join('')+'</div></details>';
   }
   function fullPanel() {
     const supported = a1Voice.available() && a1ASR.available();
@@ -187,7 +187,7 @@ function a1EntryLink() {
           (full.phase==='recording'?'<span class="a1-recording" role="status">● Идёт запись</span>':
             active?'<span class="a1-meta" role="status">'+(full.phase==='arming'?'Открываю микрофон…':'Разбираю ответ… При первой проверке это дольше.')+'</span>':'')+'</div>')+
       (!report&&!active&&supported?'<p class="a1-meta">После записи разбор откроется сам.</p>':'')+
-      (full.url?'<audio controls preload="metadata" src="'+esc(full.url)+'" aria-label="Прослушать свой ответ"></audio>':'')+
+      (full.url?'<div class="a1-meta">Твоя запись<audio controls preload="metadata" src="'+esc(full.url)+'" aria-label="Прослушать свой ответ"></audio></div>':'')+
       '<details class="a1-speech-details"><summary>Как работает проверка</summary><p class="a1-meta">При первой проверке скачивается модель распознавания (~40 МБ). Запись остаётся на устройстве. Сайт разбирает услышанные слова, но не выставляет балл за произношение или тоны.</p></details></section>';
   }
   async function recordAnswer(card, run) {
@@ -204,7 +204,7 @@ function a1EntryLink() {
       keep.capture=capture; keep.phase='recording'; show();
       const result=await capture.done;
       if(keep!==full||abort.signal.aborted) return;
-      if(result.blob?.size) keep.url=URL.createObjectURL(result.blob);
+      if(result.replay?.size) keep.url=URL.createObjectURL(result.replay);
       const metrics=a1SpokenAnswer.measurements(result.pcm,result.rate), quality=metrics.quality;
       if(!result.pcm||quality!=='usable') {
         const missing=!result.pcm;
@@ -261,6 +261,7 @@ function a1EntryLink() {
   async function listen(text, slow=false, button, auto=false) {
     if (!text || !button || micActive()) return;
     if (soundButton?.button===button) return stopSound();
+    view.querySelectorAll('#oral-a1 audio').forEach(el=>el.pause());
     stopSound();
     const ticket = soundTicket;
     soundButton = {button,label:button.textContent,aria:button.getAttribute('aria-label')};
@@ -459,6 +460,7 @@ function a1EntryLink() {
       persist();
       root.querySelector('#a1-save-notice').hidden = !volatile;
     }
+    root.addEventListener('play',e=>{if(e.target.tagName==='AUDIO') stopSound();},true);
     root.oninput = e => { if (e.target.id==='a1-input') updateDraft(e.target.value); };
     root.onchange = e => {
       const el = e.target;
@@ -488,8 +490,8 @@ function a1EntryLink() {
       if (act==='speaker-female'||act==='speaker-male') {
         speaker=act.slice(8); stopSound();
         try {localStorage.setItem('a1-speaker',speaker);} catch {}
-        show(); view.querySelector('[data-a1="'+act+'"]')?.focus({preventScroll:true});
-        if (oral && c && !r.result && !full.report) listen(c.question,false,view.querySelector('[data-a1=audio-question]'));
+        root.querySelectorAll('[data-a1^=speaker-]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+        if (oral && c) listen(c.question,false,root.querySelector('[data-a1=audio-question]'));
         return;
       }
       if (act==='questions') return navigate(home+'/questions');

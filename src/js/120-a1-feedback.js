@@ -89,6 +89,12 @@ const a1ExamFeedback = (() => {
     const answer = heard.normalize('NFKC').replace(/^[嗯呃\s，,]+/u,'').replace(lead,'').replace(/[\s。！!，,、.?？]/gu,'');
     const examples = [{zh:card.answer,py:card.reading,ru:card.meaning},q.alternate];
     const repair = evidence(id,answer);
+    if (!closed.has(id) && /^(?:是(?:的)?|不是|不|对(?:的)?|有|没有)$/u.test(answer)) {
+      return {kind:'review', heard, title:'В расшифровке не хватает ответа на вопрос',
+        detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
+        repair:'Если ты произнёс полный ответ, но сайт услышал только это короткое слово, повтори запись. Попытка не отмечена как ошибка.',
+        examples};
+    }
     const undecided = /(?:什么|谁|几个|哪(?:个|种|位|些)|是不是|有没有|学不学|吃不吃|听不听)/u.test(answer)
       && !/什么(?:球|语(?:言)?)(?:都|也)不[打学]/u.test(answer);
     const namedAlternative =

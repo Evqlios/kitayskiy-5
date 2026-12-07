@@ -84,6 +84,12 @@ if(fixtures) (async()=>{
     const result=exam.locator('#a1-speech-feedback');
     await result.waitFor();
     assert.equal(await result.locator('.a1-heard [lang=zh]').innerText(),transcript);
+    const player=exam.locator('audio[aria-label="Прослушать свой ответ"]');
+    await player.waitFor();
+    await page.waitForFunction(()=>Number.isFinite(document.querySelector('#oral-a1 audio')?.duration));
+    const replay=await player.evaluate(async a=>({seconds:a.duration,type:(await fetch(a.src).then(r=>r.blob())).type}));
+    assert.equal(replay.type,'audio/wav');
+    assert(replay.seconds>0 && replay.seconds<=12.1,'recording duration: '+replay.seconds);
     if(transcript==='我叫安娜') assert.equal(await result.getAttribute('data-state'),'clear');
     if(process.env.A1_ASR_STATE) assert.equal(await result.getAttribute('data-state'),process.env.A1_ASR_STATE);
     if(process.env.A1_ASR_STATE==='retry') assert.match(await result.innerText(),/Что сделать:.*конкретное имя/);

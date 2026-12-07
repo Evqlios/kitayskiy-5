@@ -149,6 +149,20 @@ const a1Voice = (() => {
     return {status:'aligned',message:'Что слышно в тонах',syllables};
   }
 
+  // Replay the exact decoded mono samples used for recognition. Unlike streaming WebM,
+  // RIFF carries its true sample count and is seekable in Chromium and Safari.
+  function replayWav(pcm,rate) {
+    const data = new DataView(new ArrayBuffer(44 + pcm.length*2));
+    const tag = (offset,text)=>{ for(let i=0;i<text.length;i++) data.setUint8(offset+i,text.charCodeAt(i)); };
+    tag(0,'RIFF'); data.setUint32(4,data.byteLength-8,true);
+    tag(8,'WAVE'); tag(12,'fmt '); data.setUint32(16,16,true);
+    data.setUint16(20,1,true); data.setUint16(22,1,true);
+    data.setUint32(24,rate,true); data.setUint32(28,rate*2,true);
+    data.setUint16(32,2,true); data.setUint16(34,16,true);
+    tag(36,'data'); data.setUint32(40,pcm.length*2,true);
+    for(let i=0;i<pcm.length;i++) data.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,pcm[i]))*32767),true);
+    return new Blob([data.buffer],{type:'audio/wav'});
+  }
   async function record({signal, maxMs=3000, tone, tones, transcript=false}={}) {
     const wantsPhrase=Array.isArray(tones), wantsTone=[1,2,3,4].includes(tone);
     if(!available()) throw new Error('Микрофон здесь недоступен. Открой сайт в браузере по HTTPS.');
@@ -209,7 +223,7 @@ const a1Voice = (() => {
           if(ctx) {
             const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
             const pcm=audio.getChannelData(0), rate=audio.sampleRate;
-            if(transcript) Object.assign(result,{pcm,rate});
+            if(transcript) Object.assign(result,{pcm,rate,replay:replayWav(pcm,rate)});
             if(wantsPhrase) result.phrase=analyzePhrase(pcm,rate,tones);
             else if(wantsTone) result=analyze(pcm,rate,tone);
           }

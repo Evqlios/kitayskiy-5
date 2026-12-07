@@ -51,3 +51,7 @@ for(const [id,text,kind='review'] of uncertain) assert.equal(forCard(id,text).ki
 assert.equal(evaluate(undefined,'你好').kind,'review');
 assert.equal(evaluate(cards[0],null).kind,'unclear');
 console.log('A1 exam feedback: all 30 canonical/alternate/silence cases, '+positives.length+' additional valid replies, '+mistakes.length+' precise repairs, '+uncertain.length+' ambiguous/non-answer cases passed.');
+const heardOnlyYes = forCard('03','是');
+assert.equal(heardOnlyYes.kind,'review');
+assert.match(heardOnlyYes.title,/не хватает ответа/);
+assert.match(heardOnlyYes.detail,/как зовут преподавателя китайского/);
