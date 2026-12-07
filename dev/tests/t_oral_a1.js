@@ -1,104 +1,150 @@
-// Run from the offline stand with its NODE_PATH and offline.cjs preload.
+// Offline Playwright scenario. Set A1_SHOTS to an existing directory for PNGs.
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const path = require('node:path');
+const http = require('node:http');
+const fs = require('node:fs');
+const {chromium} = require('playwright');
 const cur = require('./cur');
-const key = 'oral-a1.v1';
+const key = 'exam-a1.v2';
 
 (async () => {
+  const server = http.createServer((req,res) => {
+    const name = new URL(req.url,'http://localhost').pathname.slice(1);
+    if (!['index.html','beta.html','next.html'].includes(name)) { res.writeHead(404).end(); return; }
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+    fs.createReadStream(path.join(cur.ROOT,name)).pipe(res);
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base = 'http://127.0.0.1:'+server.address().port+'/';
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({ colorScheme: process.argv.includes('dark') ? 'dark' : 'light', viewport: { width: 320, height: 568 }, serviceWorkers: 'block' });
-    await context.route(/^(https?|wss?):/, route => route.abort());
-    await context.addInitScript(() => localStorage.setItem('hz5ask', String(Date.now())));
-    const page = await context.newPage();
-    page.setDefaultTimeout(4500);
-    await page.goto(process.argv[2] === 'next' ? new URL('next.html', cur.URL).href : cur.URL);
-    const entry = page.locator('.a1-entry');
-    const dialog = page.locator('#oral-a1');
-    const act = action => dialog.locator('[data-a1="' + action + '"]').click();
-    const title = () => dialog.locator('h2').innerText();
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    const cards = await page.evaluate(() => a1Cards);
-    assert.deepEqual(cards.map(c => c.id), Array.from({ length: 30 }, (_, i) => String(i + 1).padStart(2, '0')));
-    assert(cards.every(c => Object.values(c).every(v => typeof v === 'string' && v.trim()) && /[\u3400-\u9fff]/.test(c.answer)));
-    await entry.click();
-    await dialog.waitFor({ state: 'visible' });
-    await page.keyboard.press('Escape');
-    assert.equal(await dialog.isVisible(), false);
-    await page.locator('#nav').getByText('Практика').click();
-    await entry.focus();
-    await page.keyboard.press('Enter');
-    await dialog.locator('summary').click();
-    assert(await dialog.getByText(/играть в футбол/).isVisible());
-    await act('practice');
-    assert.equal(await dialog.getByText(cards[0].answer, { exact: false }).count(), 0);
-    await act('show');
-    assert(await dialog.getByText(cards[0].tip).isVisible());
-    assert.equal(await dialog.locator('[lang=zh-Latn]').count(), 2);
-    await act('again');
-    assert.match(await title(), /2 из 30/);
-    await page.reload();
-    assert.match(await title(), /2 из 30/);
-    await act('exit');
-    assert(await entry.isVisible());
-    await entry.click();
-    assert.match(await title(), /2 из 30/);
-    await act('plan');
-    assert(await dialog.getByText(/Имена \(1\)/).isVisible());
-    await act('repeat');
-    assert.match(await title(), /1 из 1/);
-    await act('show');
-    await act('ok');
-    await act('plan');
-    assert.equal(await dialog.locator('[data-a1="repeat"]').count(), 0);
-    await act('control');
-    for (const c of cards) {
-      assert.equal(await dialog.locator('.a1-question').innerText(), c.question);
-      assert.equal(await dialog.locator('section,details,[lang=zh-Latn],[data-a1="show"],[data-a1="ok"]').count(), 0);
-      await act('spoken');
+    for (const width of [320,390]) for (const colorScheme of ['light','dark']) {
+      const context = await browser.newContext({viewport:{width,height:width===320?640:844},colorScheme,serviceWorkers:'block'});
+      await context.route(/^(https?|wss?):/, route => route.request().url().startsWith(base)?route.continue():route.abort());
+      await context.addInitScript(() => localStorage.setItem('hz5ask',String(Date.now())));
+      const page = await context.newPage();
+      page.setDefaultTimeout(4500);
+      const errors = [];
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.goto(new URL(colorScheme==='light'?'index.html':'next.html',process.env.A1_FILE ? cur.URL : base).href);
+      const entry = page.locator('.a1-entry'), root = page.locator('#oral-a1');
+      const act = (name) => root.locator('[data-a1="'+name+'"]').first().click();
+      const input = root.locator('input[type=text]');
+      const read = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+      async function layout(stage) {
+        assert(await root.isVisible());
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        assert(await root.locator('button,input').evaluateAll(els=>els.every(el=>{
+          const r=el.getBoundingClientRect(); return r.left>=0 && r.right<=innerWidth+1;
+        })));
+        if (process.env.A1_SHOTS) {
+          await page.locator('#toast').waitFor({state:'hidden'});
+          await page.screenshot({animations:'disabled',path:path.join(process.env.A1_SHOTS,width+'-'+colorScheme+'-'+stage+'.png')});
+        }
+      }
+      await entry.click();
+      assert.equal(await page.locator('dialog[open]').count(),0);
+      assert(await root.locator('[data-a1=start]').isDisabled());
+      await layout('menu');
+      await page.goBack();
+      await entry.waitFor();
+      await page.locator('#nav').getByText('Практика').click();
+      await entry.focus(); await page.keyboard.press('Enter');
+      await root.getByLabel('Работа над ошибками').check();
+      await root.getByText(/Очередь пуста/).waitFor();
+      await root.getByLabel('Тренировка').check();
+      await root.getByLabel('Письменно').check();
+      await act('start');
+      await layout('question');
+      const toggle = page.locator('header .pybtn'), py=root.locator('.a1-question .a1-reading');
+      assert(await py.isVisible());
+      await toggle.click(); assert(!await py.isVisible());
+      await toggle.click(); assert(await py.isVisible());
+      await act('hint'); await act('hint');
+      assert.equal(await root.locator('[data-a1=hint]').count(),0);
+      await input.fill('我叫玛丽');
+      await input.dispatchEvent('keydown',{key:'Enter',isComposing:true,keyCode:229});
+      assert.equal(await root.locator('.a1-feedback').count(),0);
+      // Exercise the tab-local backup when file:// storage disappears on reload.
+      if (process.env.A1_FILE) await page.evaluate(k=>localStorage.removeItem(k),key);
+      await page.reload();
+      await input.waitFor().catch(async e=>{throw Error([e.message,page.url(),JSON.stringify(await read()),await page.locator('#view').innerText(),errors].join(' | '));});
+      assert.equal(await input.inputValue(),'我叫玛丽');
+      await input.press('Enter');
+      await root.getByRole('heading',{name:'Верно',exact:true}).waitFor();
+      await page.reload();
+      await root.getByText(/Твой ответ · 我叫玛丽/).waitFor().catch(async e=>{throw Error([e.message,page.url(),JSON.stringify(await read()),await page.locator('#view').innerText(),errors].join(' | '));});
+      await toggle.click(); assert.equal(await root.locator('.a1-reading:visible').count(),0);
+      await toggle.click(); await act('next');
+      await input.fill('是'); await act('check');
+      assert(await root.getByRole('heading',{name:'Разберём ответ'}).isVisible());
+      await layout('feedback');
+      await root.locator('[data-a1=drill][data-index="4"]').click();
+      await root.getByText(/Попробуй ещё/).waitFor();
+      await root.locator('[data-a1=drill][data-index="3"]').click();
+      assert.equal((await read()).errors['02'],'Имя');
+      await act('next');
+      for (const n of [2,0,1]) await root.locator('[data-a1=tile][data-index="'+n+'"]').click();
+      await act('check'); await act('next');
+      await input.fill('По-разному'); await act('check');
+      assert(await root.getByRole('heading',{name:'Самопроверка'}).isVisible());
+      assert.equal((await read()).marks['04'],undefined);
+      await act('ok'); await act('next');
+      await toggle.click();
+      assert.equal(await root.locator('.a1-reading:visible').count(),0);
+      await toggle.click();
+      assert.equal(await root.locator('.a1-reading:visible').count(),4);
+      await root.locator('[name=answer]').first().check(); await act('check');
+      await root.getByText(/название роли вместо имени/).waitFor();
+      await act('back');
+      await root.getByLabel('Работа над ошибками').check();
+      await root.getByLabel('Устно').check(); await act('start');
+      await act('check');
+      assert(await root.getByRole('heading',{name:'Самопроверка'}).isVisible());
+      await act('ok'); await act('next'); await act('check'); await act('ok'); await act('next');
+      await root.getByRole('heading',{name:'Занятие завершено'}).waitFor();
+      await act('back'); await root.getByText(/Очередь пуста/).waitFor();
+      await page.locator('#nav').getByText('Путь',{exact:true}).click();
+      await entry.waitFor();
+      await page.addInitScript(k=>{
+        localStorage.removeItem(k);
+        localStorage.setItem('oral-a1.v1',JSON.stringify({marks:{'01':'again','30':'ok'}}));
+      },key);
+      await page.reload({waitUntil:'load'}); await entry.click();
+      await root.getByText(/Освоено 1 из 30 · На повторение 1/).waitFor().catch(async e=>{throw Error(e.message+' '+page.url()+' '+await page.locator('#view').innerText());});
+      const checks = await page.evaluate(() => {
+        const check=(id,value)=>a1Evaluate(a1Tasks[id-1],value).status;
+        return [a1Tasks.length,check(1,'我叫小雨。'),check(23,'我不有文具盒'),check(23,'没有。'),
+          check(27,'我有三文具盒'),check(27,'我有四个文具盒'),check(13,'我学汉语吗？'),check(22,'1302'),check(22,'3102'),
+          check(1,'大家都叫我小雨'),check(26,'本'),check(26,'个')];
+      });
+      assert.deepEqual(checks,[30,'ok','again','ok','again','ok','again','ok','ok','open','ok','ok']);
+      if (width===390 && colorScheme==='dark') {
+        for (const f of ['Письменно','Устно']) {
+          await root.getByLabel(f).check();
+          await act('start');
+          const cards = await page.evaluate(()=>a1Cards.map((card,i)=>({question:card.question,...a1Tasks[i]})));
+          for (const t of cards) {
+            assert.equal(await root.locator('.a1-question [lang=zh]').innerText(),t.question);
+            if (f==='Письменно') {
+              if (t.kind==='build') {
+                for (const n of t.orders[0]) await root.locator('[data-a1=tile][data-index="'+n+'"]').click();
+              } else if (t.kind==='choice') {
+                await root.locator('[name=answer]').nth(t.options.findIndex(o=>o.split('|').length===2)).check();
+              } else await input.fill(t.kind==='gap'?t.words[0]:'我想自己比较');
+            }
+            await act('check');
+            if (await root.locator('[data-a1=ok]').count()) await act('ok');
+            await act('next');
+          }
+          await root.getByRole('heading',{name:'Занятие завершено'}).waitFor();
+          await act('back');
+        }
+      }
+      assert.deepEqual(errors,[]);
+      assert.equal(context.pages().length,1);
+      console.log(width,colorScheme,'OK');
+      await context.close();
     }
-    assert.match(await title(), /Разбор контроля · 1 из 30/);
-    await page.reload();
-    for (const c of cards) {
-      assert(await dialog.getByText(c.tip, { exact: true }).isVisible());
-      assert(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth && [...d.querySelectorAll('button')].every(b => {
-        const r = b.getBoundingClientRect();
-        return r.left >= 0 && r.right <= innerWidth && r.height >= 44;
-      })));
-      assert.equal(await dialog.getByText('По желанию · Почему?').count(), Number(c.id === '30'));
-      await act(c.id === '30' ? 'again' : 'ok');
-    }
-    await act('plan');
-    assert(await dialog.getByText(/Сегодня \(1\)/).isVisible());
-    // Incomplete, old and partially corrupt saves all retain a full first pass.
-    await page.evaluate(key => localStorage.setItem(key, JSON.stringify({
-      marks: { '01': 'again', '02': 'again', '03': 'again', '30': 'again' },
-      misses: { '01': {count: 2, last: 1}, '02': {count: 2, last: 7}, '03': {count: -1, last: 8}, '30': {count: 9, last: 9} },
-      runs: {practice: {ids: ['01','01'], pos: 1, phase: 'speak'}}, active: 'practice'
-    })), key);
-    await page.reload();
-    await act('practice');
-    const queue = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).runs.practice.ids, key);
-    assert.deepEqual(queue.slice(0, 4), ['02','01','03','30']);
-    assert.deepEqual(queue.slice().sort(), cards.map(c => c.id));
-    await page.evaluate(key => localStorage.setItem(key, '{broken'), key);
-    await page.reload();
-    await act('practice');
-    assert.match(await title(), /1 из 30/);
-    await page.addInitScript(key => {
-      const original = Storage.prototype.setItem;
-      Storage.prototype.setItem = function(k, v) {
-        if (k === key) throw new Error('disabled');
-        original.call(this, k, v);
-      };
-    }, key);
-    await page.reload();
-    await act('show');
-    await act('ok');
-    assert(await dialog.getByRole('status').isVisible());
-    assert.match(await title(), /2 из 30/);
-    assert.deepEqual(errors, []);
-    console.log('PASS 30 IDs, practice/path entries, keyboard/exit, queue and topics, reload, 30 blind prompts + 30 reviews, 320px, broken/blocked storage');
-  } finally { await browser.close(); }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+  } finally { await browser.close(); server.close(); }
+})().catch(e=>{ console.error(e); process.exitCode=1; });

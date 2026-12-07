@@ -261,11 +261,30 @@ button.play{background:var(--acc);color:var(--on-acc)}
 /* Тумблеры настроек: общее правило input[type=checkbox]{20×20} из app.css сжимало их до кружка — возвращаем размер дорожки */
 .tg11 input[type=checkbox]{width:46px;height:28px}
 
-.a1-entry { display: inline-block; padding: .7rem 0; text-decoration: underline; color: inherit; }
-#oral-a1 { box-sizing: border-box; width: min(32rem, 94vw); max-height: 90vh; overflow: auto; padding: 1.25rem; border: 1px solid #84928f; border-radius: 1rem; color: CanvasText; background: Canvas; overflow-wrap: anywhere; }
-#oral-a1::backdrop { background: rgb(0 0 0 / .55); }
-#oral-a1 h2, #oral-a1 h3 { margin: .8rem 0 .4rem; }
-#oral-a1 p { margin: .65rem 0; line-height: 1.5; }
-#oral-a1 .a1-question { font-size: 1.65rem; }
-#oral-a1 button { display: block; width: 100%; min-height: 44px; margin: .45rem 0; padding: .5rem; border: 1px solid currentColor; border-radius: .5rem; color: inherit; background: transparent; font: inherit; white-space: normal; }
-#oral-a1 button:focus-visible, .a1-entry:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+.a1-entry {display:block;padding:1rem;margin:.75rem 0;background:var(--card);border-radius:var(--rad);color:var(--acc);font-weight:650;text-decoration:none}
+.a1-entry::after {content:'›';float:right}
+#oral-a1 {max-width:40rem;margin:auto;overflow-wrap:anywhere;color:var(--ink)}
+#oral-a1 .card {display:grid;gap:.85rem;padding:clamp(.85rem,4vw,1.5rem);margin:.75rem 0}
+#oral-a1 :is(h1,h2,p,fieldset) {margin:0}
+#oral-a1 h1 {font-size:clamp(1.4rem,5vw,2rem)}
+#oral-a1 h2 {font-size:1.05rem}
+#oral-a1 fieldset {border:0;padding:0;min-width:0}
+#oral-a1 legend {font-weight:650;margin-bottom:.4rem}
+.a1-options,.a1-actions {display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.a1-options label,.a1-chip {display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--edge);border-radius:var(--r-ctl);padding:.5rem .7rem;color:var(--ink);background:var(--card);font:inherit;min-height:44px;cursor:pointer}
+.a1-options label:has(:checked) {border-color:var(--acc);background:var(--acc-soft)}
+.a1-reading {display:block;font-size:.85rem;color:var(--mut);font-weight:400}
+.pyoff #oral-a1 .a1-reading {display:none}
+.a1-question {font-size:clamp(1.5rem,6vw,2.15rem);line-height:1.45}
+.a1-link {background:none;color:var(--acc);border:0;padding:.55rem 0;font:inherit;cursor:pointer;min-height:44px}
+#oral-a1 input[type=text] {display:block;width:100%;min-width:0;box-sizing:border-box;margin:.4rem 0;padding:.7rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:var(--r-ctl)}
+#oral-a1 progress {width:100%;height:.45rem;accent-color:var(--acc)}
+.a1-feedback {border-inline-start:3px solid var(--acc);padding-inline-start:.85rem}
+.a1-feedback p + p {margin-top:.4rem!important}
+#oral-a1 :focus-visible,.a1-entry:focus-visible {outline:2px solid var(--acc);outline-offset:2px}
+#oral-a1 .card {text-align:start}
+#oral-a1 .card:has(.a1-question) {border-top:3px solid var(--acc)}
+#oral-a1 progress {appearance:none;border:0;background:var(--line);border-radius:1rem;overflow:hidden}
+#oral-a1 progress::-webkit-progress-bar {background:var(--line)}
+#oral-a1 progress::-webkit-progress-value {background:var(--acc)}
+#view > #oral-a1 {animation:none}
