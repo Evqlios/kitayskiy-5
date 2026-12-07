@@ -91,10 +91,20 @@ if(fixtures) (async()=>{
       await result.scrollIntoViewIfNeeded();
       await page.screenshot({path:path.join(process.env.A1_SHOTS,process.env.A1_ASR_STATE==='retry'?'answer-repair.png':'whole-answer.png')});
     }
-    assert.equal(await result.locator('.a1-example').count(),2,'two translated examples shown without a second check action');
+    assert.equal(await exam.locator('.a1-example:visible').count(),0,'examples stay hidden after automatic feedback');
+    assert.equal(await exam.locator('[data-a1=ok],[data-a1=again],[data-a1=oral-repeat]').count(),0);
+    const status=await result.getAttribute('data-state');
+    if(['clear','retry'].includes(status)) {
+      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks['01']);
+      assert.equal(saved,status==='clear'?'ok':'again','verdict is saved before next');
+    }
+    await exam.locator('.a1-exam-disclosure summary').click();
+    assert.equal(await exam.locator('.a1-example:visible').count(),2);
+    await exam.locator('.a1-exam-disclosure summary').click();
     assert.equal(await exam.locator('.a1-question').isVisible(),false);
     await exam.locator('[data-a1=oral-next]').click();
     assert.equal(await result.count(),0);
+    assert.equal(await exam.locator('.a1-example:visible').count(),0);
     await page.evaluate(()=>window.asrTestQuiet=true);
     await exam.locator('[data-a1=record-answer]').click();
     await exam.getByText('Идёт запись',{exact:false}).waitFor();
@@ -102,6 +112,7 @@ if(fixtures) (async()=>{
     await exam.locator('[data-a1=full-stop]').click();
     await result.getByText('Запись слишком тихая',{exact:true}).waitFor();
     assert.equal(await result.locator('[lang=zh]').count(),0);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks['02']),undefined,'unclear audio is not automatically failed');
     assert.deepEqual(loads,{wasm:1,model:1});
     assert.deepEqual(errors,[]);
     console.log('PASS mobile entry from Path and Practice; full recording→worker→hint, no audio uploads, next clears transcript');

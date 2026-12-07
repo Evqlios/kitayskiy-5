@@ -6366,7 +6366,7 @@ function route25(){
 const VERSION25 = 'Next';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site93.html)
 const FEAT30 = true;   // новое ночи 29–30.11 (подсказка гостю, стартовый тест, отчёты об ошибках, цель дня): включено на всех страницах после проверки владельцем
 const NEXT = VERSION25 === 'Next';   // тестовая страница next.html: новое включается здесь, в beta.html остаётся выключенным до слова владельца
-const BUILD25 = '07.12.2026 · сборка 38';
+const BUILD25 = '07.12.2026 · сборка 39';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -8675,7 +8675,7 @@ function a1EntryLink() {
     state.marks[id] = mark;
     if (mark === 'again') {
       const error = saved.errors?.[id];
-      state.errors[id] = Object.hasOwn(a1Rules,error) ? error : 'Устная самопроверка';
+      state.errors[id] = Object.hasOwn(a1Rules,error) || error==='Устный ответ' ? error : 'Устная самопроверка';
     }
   }
   function restoreRun(r, oral) {
@@ -8684,11 +8684,11 @@ function a1EntryLink() {
     const next = {ids:r.ids,pos:r.pos};
     resetItem(next);
     const t = a1Tasks[Number(r.ids[r.pos])-1];
-    if (!t) return next;
-    if (!oral && a1ValidDraft(t,r.draft)) next.draft = r.draft;
+    if (!t || oral) return next; // Do not restore the legacy oral self-assessment screen.
+    if (a1ValidDraft(t,r.draft)) next.draft = r.draft;
     if ([0,1,2].includes(r.hint)) next.hint = r.hint;
-    if (['open','ok','again'].includes(r.result?.status) && (oral || ready(t,next))) {
-      next.result = oral ? oralResult() : a1Evaluate(t,next.draft);
+    if (['open','ok','again'].includes(r.result?.status) && ready(t,next)) {
+      next.result = a1Evaluate(t,next.draft);
       next.mark = next.result.status==='open' ?
         (['ok','again'].includes(r.mark)?r.mark:'') : next.result.status;
       if (next.mark==='again' && [3,4].includes(r.drill)) next.drill = r.drill;
@@ -8743,7 +8743,7 @@ function a1EntryLink() {
       '<div class="a1-stats"><span><b>'+ids.filter(id=>state.marks[id]==='ok').length+' / '+ids.length+'</b> освоено</span>'+
       '<span><b>'+list.length+'</b> на повторение</span></div><div class="card a1-card">'+
       field('track','Что тренируем?',tracks,track,{practice:'Все вопросы',review:'Только сложные'})+
-      (empty?'<div class="a1-note"><p><b>Пока нечего повторять</b></p><p>Отметь трудный вопрос в ходе занятия, и он появится здесь.</p>'+
+      (empty?'<div class="a1-note"><p><b>Пока нечего повторять</b></p><p>Вопросы с ошибками появятся здесь после проверки.</p>'+
         action('practice','К тренировке')+'</div>':
         field('format','Как будешь отвечать?',formats,format,{written:'Задания с проверкой',oral:'Послушать, ответить и получить разбор'})+
         '<div class="a1-footer">'+primary('start',!format?'Выбери формат':resume?'Продолжить занятие':'Начать занятие',!format)+'</div>')+'</div>';
@@ -8793,22 +8793,25 @@ function a1EntryLink() {
     if (full.url) URL.revokeObjectURL(full.url);
     full={ctx,phase:'idle'};
   }
+  function oralExamples(c, report) {
+    const examples = report?.examples?.length ? report.examples : [{zh:c.answer,py:c.reading,ru:c.meaning}];
+    return '<details class="a1-question-reveal a1-exam-disclosure"><summary>Пример ответа</summary><div class="a1-exam-examples">'+
+      examples.map(ex=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
+        '<p class="a1-meta">'+esc(ex.ru)+'</p></div>').join('')+
+      '<div class="a1-actions">'+action('audio-answer','▶ Слушать пример','b ghost')+
+      action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать пример медленнее"')+
+      '</div><p class="a1-sound-message" role="status"></p></div></details>';
+  }
   function fullPanel() {
     const supported = a1Voice.available() && a1ASR.available();
     const active = full.phase !== 'idle', report = full.report;
-    const explain = report?.examples?.length ? '<div class="a1-exam-examples"><h3>Как можно ответить</h3>'+
-      report.examples.map(ex=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
-        '<p class="a1-meta">'+esc(ex.ru)+'</p></div>').join('')+
-      '<div class="a1-actions">'+action('audio-answer','▶ Образец','b ghost')+
-      action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать ответ медленнее"')+
-      '</div><p class="a1-sound-message" role="status"></p></div>':'';
     const assessment = report ? '<section id="a1-speech-feedback" class="a1-speech-feed" data-state="'+esc(report.kind)+'" aria-label="Разбор ответа" tabindex="-1">'+
       '<h2>'+esc(report.title)+'</h2>'+
       (report.heard?'<p class="a1-heard"><span class="a1-meta">Распознано из записи</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
       (report.repair?'<p><b>Что сделать:</b> '+esc(report.repair)+'</p>':'')+
       '<p>'+esc(report.detail)+'</p>'+
       (report.pauses>0?'<p class="a1-meta">Внутри записи есть '+(report.pauses===1?'длинная пауза.':'длинные паузы.')+' Для следующей попытки попробуй начать с короткой фразы, без длинного вступления.</p>':'')+
-      explain+'</section>':'';
+      '</section>':'';
     return '<section class="a1-speech" aria-labelledby="a1-reply-title"><h2 id="a1-reply-title">'+(report?'Разбор устного ответа':'2. Ответь вслух')+'</h2>'+assessment+
       (!supported?'<p class="a1-meta">Запись в этом браузере недоступна. Можно разобрать пример или вернуться и выбрать письменный формат.</p>':
         '<div class="a1-actions">'+(active?action('full-stop',full.phase==='recording'?'Закончить ответ':'Отменить','b ghost'):
@@ -8819,7 +8822,7 @@ function a1EntryLink() {
       (full.url?'<audio controls preload="metadata" src="'+esc(full.url)+'" aria-label="Прослушать свой ответ"></audio>':'')+
       '<details class="a1-speech-details"><summary>Как работает проверка</summary><p class="a1-meta">При первой проверке скачивается модель распознавания (~40 МБ). Запись остаётся на устройстве. Сайт разбирает услышанные слова, но не выставляет балл за произношение или тоны.</p></details></section>';
   }
-  async function recordAnswer(card) {
+  async function recordAnswer(card, run) {
     if (full.phase!=='idle'||micActive()||!a1ASR.available()) return;
     const keep=full, abort=new AbortController();
     keep.abort=abort; keep.phase='arming'; keep.report=null;
@@ -8843,7 +8846,14 @@ function a1EntryLink() {
       }
       keep.phase='checking'; show();
       const text=await a1ASR.transcribe(result.pcm,result.rate,{signal:abort.signal});
-      if(keep===full&&!abort.signal.aborted) keep.report={...a1ExamFeedback.evaluate(card,text),pauses:metrics.pauses};
+      if(keep===full&&!abort.signal.aborted) {
+        keep.report={...a1ExamFeedback.evaluate(card,text),pauses:metrics.pauses};
+        const verdict = keep.report.kind;
+        if (verdict==='clear' || verdict==='retry') {
+          mark(run,verdict==='clear'?'ok':'again','Устный ответ');
+          persist();
+        }
+      }
     } catch(error) {
       if(keep!==full||abort.signal.aborted) return;
       const denied=error?.name==='NotAllowedError', missing=error?.name==='NotFoundError';
@@ -8969,9 +8979,6 @@ function a1EntryLink() {
     if (!a1ValidDraft(t,r.draft)) return false;
     return t.kind==='build' ? r.draft.length===t.words.length : !!a1NormalizeAnswer(r.draft);
   }
-  function oralResult() {
-    return {status:'open',message:'Имя и факты могут быть другими. Сначала проверь, что ответил на сам вопрос, затем сравни порядок слов.'};
-  }
   function skipCleared(r) {
     if (!r || r.result) return;
     while (r.pos<r.ids.length && state.marks[r.ids[r.pos]]!=='again') {
@@ -8994,7 +9001,7 @@ function a1EntryLink() {
     if (value==='again') state.errors[id] = type;
     else delete state.errors[id];
   }
-  function feedback(c,t,r,oral) {
+  function feedback(c,t,r) {
     const rule = a1Rules[t.rule], result = r.result;
     let reply = r.draft;
     if (t.kind==='build') reply = [...reply].map(i=>t.words[i].split('|')[0]).join('');
@@ -9002,15 +9009,14 @@ function a1EntryLink() {
     const self = result.status==='open';
     const title = self?'Самопроверка':result.status==='ok'?'Верно':'Разберём ответ';
     let example = c.answer+'|'+c.reading;
-    if (!oral && t.kind==='choice') example = t.options.find(o=>o.split('|').length===2);
-    if (!oral && t.kind==='build') example = [...t.orders[0]].map(i=>t.words[i].split('|')[0]).join('')+'|'+[...t.orders[0]].map(i=>t.words[i].split('|')[1]).join(' ');
+    if (t.kind==='choice') example = t.options.find(o=>o.split('|').length===2);
+    if (t.kind==='build') example = [...t.orders[0]].map(i=>t.words[i].split('|')[0]).join('')+'|'+[...t.orders[0]].map(i=>t.words[i].split('|')[1]).join(' ');
     const tone = self?'neutral':result.status==='ok'?'good':'retry';
-    let html = '<section class="a1-feedback" data-tone="'+tone+'"><h2>'+(oral?'Пример ответа':title)+'</h2>'+
-      (!oral && reply?'<p class="a1-meta">Твой ответ: <span lang="zh">'+esc(reply)+'</span></p>':'')+
-      (!oral && result.status!=='ok'?'<p>'+esc(result.message)+'</p>':'')+
-      '<div class="a1-example">'+(!oral?'<p class="a1-meta">Вариант ответа</p>':'')+'<div>'+phrase(example)+'</div>'+
-      (oral || t.kind==='gap' || t.kind==='free'?'<p class="a1-meta">'+esc(c.meaning)+'</p>':'')+'</div>'+
-      (oral?'<div class="a1-actions a1-audio-controls">'+action('audio-answer','▶ Слушать ответ','b ghost')+action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать ответ медленнее"')+'</div><p class="a1-sound-message" role="status"></p>':'')+
+    let html = '<section class="a1-feedback" data-tone="'+tone+'"><h2>'+title+'</h2>'+
+      (reply?'<p class="a1-meta">Твой ответ: <span lang="zh">'+esc(reply)+'</span></p>':'')+
+      (result.status!=='ok'?'<p>'+esc(result.message)+'</p>':'')+
+      '<div class="a1-example"><p class="a1-meta">Вариант ответа</p><div>'+phrase(example)+'</div>'+
+      (t.kind==='gap' || t.kind==='free'?'<p class="a1-meta">'+esc(c.meaning)+'</p>':'')+'</div>'+
       '</section>';
     if (self && !r.mark) return html+'<div class="a1-actions">'+action('again','Хочу повторить','b ghost')+action('ok','Получилось','b pri')+'</div>';
     if (self && r.mark) html += '<p class="a1-meta" role="status">'+(r.mark==='again'?'Добавлено в работу над ошибками.':'Отмечено как освоенное.')+'</p>';
@@ -9025,15 +9031,14 @@ function a1EntryLink() {
     if (r.pos===r.ids.length) return '<div class="card a1-card"><h2>Занятие завершено</h2><p>Осталось на повторение: '+weak().length+'.</p><div class="a1-footer">'+primary('back','К выбору занятия')+'</div></div>';
     const n = Number(r.ids[r.pos])-1, c = a1Cards[n], t = a1Tasks[n], rule = a1Rules[t.rule];
     let body;
-    if (r.result) body = (oral&&a1Voice.available()&&a1ASR.available()?'<div class="a1-actions">'+action('oral-reopen','Ответить вслух','b ghost')+'</div>':'')+feedback(c,t,r,oral);
-    else if (oral) {
-      const report = full.report, canAdvance = report?.examples?.length;
+    if (oral) {
+      const label = full.report?.heard ? (r.pos+1===r.ids.length?'Завершить':'Следующий вопрос') :
+        (r.pos+1===r.ids.length?'Завершить без ответа':'Пропустить вопрос');
       body = '<div class="a1-response">'+fullPanel()+
-        (full.phase!=='idle'?'':canAdvance?
-          '<div class="a1-footer a1-exam-nav">'+action('oral-repeat','На повторение и дальше','b ghost')+
-          primary('oral-next',r.pos+1===r.ids.length?'Завершить':'Следующий вопрос')+'</div>':
-          '<div class="a1-actions a1-exam-secondary">'+action('check','Разобрать без ответа','a1-link')+'</div>')+'</div>';
-    } else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
+        (full.phase!=='idle'?'':oralExamples(c,full.report)+'<div class="a1-footer a1-exam-nav">'+
+          action('oral-next',label,full.report?.heard?'b pri':'a1-link')+'</div>')+'</div>';
+    } else if (r.result) body = feedback(c,t,r);
+    else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
       '<div class="a1-actions">'+primary('check','Проверить',!ready(t,r))+
       (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
     const speakerPicker = '<div class="a1-speaker" aria-label="Голос озвучки" role="group"><span aria-hidden="true">Голос</span>'+
@@ -9056,13 +9061,13 @@ function a1EntryLink() {
     const k = routeKey(), isTone = k==='tones', isList = k==='questions', r = Object.hasOwn(state.runs,k) ? state.runs[k] : null;
     if (r) {
       [track,format] = k.split('/');
-      if (track==='review') skipCleared(r);
+      if (track==='review' && !(full.ctx===k+':'+r.ids[r.pos] && (full.report || full.phase!=='idle'))) skipCleared(r);
     }
     const oral = format==='oral';
     const c = r && a1Cards[Number(r.ids[r.pos])-1];
     const questionKey = oral&&c?k+':'+c.id:'';
     const autoplay = !!questionKey && questionKey!==autoQuestion && !r.result;
-    questionVisible=questionKey===autoQuestion && !!view.querySelector('.a1-question-reveal')?.open;
+    questionVisible=questionKey===autoQuestion && !!view.querySelector('.a1-focus-question .a1-question-reveal')?.open;
     autoQuestion=questionKey;
     switchFull(questionKey);
     switchVoice(isTone?'tone:'+toneIndex:'');
@@ -9123,7 +9128,7 @@ function a1EntryLink() {
       if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,false,b);
       if (act==='audio-question' || act==='audio-question-slow') return listen(c?.question,act.endsWith('slow'),b);
       if (act==='audio-answer' || act==='audio-answer-slow') return listen(c?.answer,act.endsWith('slow'),b);
-      if (act==='record-answer'&&oral&&c) return recordAnswer(c);
+      if (act==='record-answer'&&oral&&c) return recordAnswer(c,r);
       if (act==='full-stop') {
         if(full.phase==='recording'&&full.capture) return full.capture.stop();
         full.abort?.abort(); full.abort=null; full.phase='idle'; return show();
@@ -9136,9 +9141,15 @@ function a1EntryLink() {
       if (act==='start') return start();
       if (act==='practice') { track='practice'; show(); view.querySelector('[name=track]:checked').focus(); return; }
       if (!r || !t) return;
-      if (act==='oral-reopen' && oral && r.result) {
-        r.result=null; r.mark=''; r.drill=null; persist();
-        return recordAnswer(c);
+      if (oral) {
+        if (act==='oral-next' && full.phase==='idle') {
+          r.pos++;
+          resetItem(r);
+          if (track==='review') skipCleared(r);
+          persist();
+          return show(true);
+        }
+        return;
       }
       if (act==='tile') {
         const i = b.dataset.index;
@@ -9147,20 +9158,11 @@ function a1EntryLink() {
       if (act==='hint') r.hint = Math.min(2,r.hint+1);
       if (act==='check') {
         if (micActive()) return;
-        if (!oral && !ready(t,r)) return;
-        r.result = oral?oralResult():a1Evaluate(t,r.draft);
+        if (!ready(t,r)) return;
+        r.result = a1Evaluate(t,r.draft);
         if (r.result.status!=='open') mark(r,r.result.status,t.rule);
       }
-      if (oral && ['oral-next','oral-repeat'].includes(act) && full.report?.examples?.length && full.phase==='idle') {
-        if (act==='oral-repeat') mark(r,'again','Устная самопроверка');
-        else if (full.report.kind==='clear') mark(r,'ok','Устная самопроверка');
-        r.pos++;
-        resetItem(r);
-        if (track==='review') skipCleared(r);
-        persist();
-        return show(true);
-      }
-      if (act==='again' || act==='ok') mark(r,act,oral?'Устная самопроверка':t.rule);
+      if (act==='again' || act==='ok') mark(r,act,t.rule);
       if (act==='drill') r.drill = Number(b.dataset.index);
       if (act==='next' && r.mark && !micActive()) {
         r.pos++;

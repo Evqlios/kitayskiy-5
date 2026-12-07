@@ -110,11 +110,24 @@ const key = 'exam-a1.v2';
       await root.getByLabel('Работа над ошибками').check();
       await root.getByLabel('Устно').check(); await act('start');
       await root.getByRole('heading',{name:/Ответь вслух/}).waitFor();
-      await act('check');
-      assert(await root.getByRole('heading',{name:'Пример ответа'}).isVisible());
-      await act('ok'); await root.getByText('Отмечено как освоенное.').waitFor(); await act('next'); await act('check'); await act('ok'); await act('next');
+      const oldId=await page.evaluate(()=>{
+        const k='exam-a1.v2', state=JSON.parse(localStorage.getItem(k)), run=state.runs['review/oral'];
+        run.result={status:'open'};
+        localStorage.setItem(k,JSON.stringify(state));
+        return run.ids[run.pos];
+      });
+      await page.reload();
+      await root.getByRole('heading',{name:/Ответь вслух/}).waitFor();
+      assert.equal(await root.locator('.a1-example:visible').count(),0);
+      assert.equal(await root.locator('[data-a1=check],[data-a1=ok],[data-a1=again]').count(),0);
+      await root.locator('.a1-exam-disclosure summary').click();
+      assert.equal(await root.locator('.a1-example:visible').count(),1);
+      await act('oral-next');
+      assert.equal(await root.locator('.a1-example:visible').count(),0);
+      assert.equal((await read()).marks[oldId],'again','preview and skip do not award a mark');
+      await act('oral-next');
       await root.getByRole('heading',{name:'Занятие завершено'}).waitFor();
-      await act('back'); await root.getByText(/Пока нечего повторять/).waitFor();
+      await act('back');
       await page.locator('#nav').getByText('Путь',{exact:true}).click();
       await entry.waitFor();
       await page.addInitScript(k=>{
@@ -141,7 +154,7 @@ const key = 'exam-a1.v2';
             const stimulus = root.locator('.a1-question[lang=zh]');
             if (f==='Устно') {
               assert.equal(await stimulus.isVisible(),false);
-              await root.locator('.a1-question-reveal summary').click();
+              await root.locator('.a1-focus-question .a1-question-reveal summary').click();
               assert.equal(await stimulus.isVisible(),true);
             }
             assert.equal(await stimulus.innerText(),t.question);
@@ -152,9 +165,14 @@ const key = 'exam-a1.v2';
                 await root.locator('[name=answer]').nth(t.options.findIndex(o=>o.split('|').length===2)).check();
               } else await input.fill(t.kind==='gap'?t.words[0]:'我想自己比较');
             }
-            await act('check');
-            if (await root.locator('[data-a1=ok]').count()) await act('ok');
-            await act('next');
+            if (f==='Устно') {
+              assert.equal(await root.locator('.a1-example:visible').count(),0);
+              await act('oral-next');
+            } else {
+              await act('check');
+              if (await root.locator('[data-a1=ok]').count()) await act('ok');
+              await act('next');
+            }
           }
           await root.getByRole('heading',{name:'Занятие завершено'}).waitFor();
           await act('back');
