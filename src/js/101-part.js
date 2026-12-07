@@ -14,7 +14,9 @@ window.addEventListener('load', async () => {
     // site51: страница СТАРОЙ версии (закладка, окно иконки, откат) не должна откатывать воркер назад: если в области уже стоит воркер новее — не регистрируем
     const sw = navigator.serviceWorker, reg = sw.getRegistration ? await sw.getRegistration(sc) : null;
     const act = reg && (reg.active || reg.waiting || reg.installing), mm = act && /sw-site(\d+)\.js/.exec(act.scriptURL);
-    if(!(mm && +mm[1] > me)) sw.register('sw-' + VERSION25.toLowerCase() + '.js', { scope: sc }).catch(() => {});   // область — вся папка сайта (иконка с экрана ведёт на ./)
+    if(!(mm && +mm[1] > me)) sw.register('sw-' + VERSION25.toLowerCase() + '.js', { scope: sc }).then(registration=>{
+      if (VERSION25 === 'Beta') registration.active?.postMessage({type:'WARM_A1_AUDIO'});
+    }).catch(() => {});   // область — вся папка сайта (иконка с экрана ведёт на ./)
     // старые узкие воркеры (scope = адрес одной страницы, версии до site51) больше не нужны: их кэши чистит новый воркер
     if(sw.getRegistrations) (await sw.getRegistrations()).forEach(r => { if(/\.html$/.test(new URL(r.scope).pathname)) r.unregister(); });
     // site51: вышла версия новее? (страница открыта по старому адресу — закладка, окно иконки). index.html перекидывает на актуальную; показываем плашку со ссылкой, сами не перекидываем

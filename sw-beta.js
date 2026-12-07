@@ -9,6 +9,37 @@ const PAGE = new URL('beta.html', SCOPE).href;       // страница это�
 const ROOTS = [SCOPE, SCOPE + 'index.html'];          // то, на что ведёт иконка (start_url "./")
 const PACKRE = /\/pack2_(?:[nms]|[fxyjbe][nms])\.mp3$/;   // имя звукового пакета (может лежать и на другом хосте)
 const STATIC = /\/(pack2_(?:[nms]|[fxyjbe][nms])\.mp3|icon-\d+\.png|manifest\.webmanifest)$/;
+const STATIC_CACHE = 'hz5-static';
+const EXAM_AUDIO = new Set(['assets/a1/mandarin-v3-female.mp3','assets/a1/mandarin-v4-male.mp3'].map(p=>new URL(p,SCOPE).href));
+const examTransfers = new Map();
+async function cachedExamAudio(url) {
+  let cache;
+  try {
+    cache = await caches.open(STATIC_CACHE);
+    const hit = await cache.match(url);
+    if (hit) return hit;
+  } catch { /* A full or disabled cache must not block playback. */ }
+  if (!examTransfers.has(url)) {
+    const transfer = (async () => {
+      const controller = new AbortController();
+      const deadline = setTimeout(()=>controller.abort(),15000);
+      let response;
+      try {
+        response = await fetch(url,{signal:controller.signal});
+        if (cache && response.status===200 && /^audio\//i.test(response.headers.get('Content-Type')||'')) {
+          try { await cache.put(url,response.clone()); } catch { /* Playback still works. */ }
+        }
+      } finally { clearTimeout(deadline); }
+      return response;
+    })().finally(()=>examTransfers.delete(url));
+    examTransfers.set(url,transfer);
+  }
+  return (await examTransfers.get(url)).clone();
+}
+const warmExamAudio = () => Promise.allSettled([...EXAM_AUDIO].map(cachedExamAudio));
+self.addEventListener('message', e => {
+  if (e.data?.type==='WARM_A1_AUDIO') e.waitUntil(warmExamAudio());
+});
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.add(new Request(PAGE, { cache: 'reload' }))).then(() => self.skipWaiting()));
 });
@@ -16,7 +47,7 @@ self.addEventListener('activate', e => {
   // site46: чистим кэши СТАРЫХ версий (hz5-siteNN с меньшим NN) — раньше они копились на телефоне вечно (страница ~1 МБ на каждую версию).
   // Свой кэш, кэши более новых версий и любые чужие имена (не hz5-siteNN) не трогаем.
   const mine = Infinity;                                  // Beta новее любого siteNN: чистим ВСЕ кэши hz5-siteNN
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => { const m = /^hz5-site(\d+)$/.exec(k); return (m && +m[1] < mine) ? caches.delete(k) : null; }))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => { const m = /^hz5-site(\d+)$/.exec(k); return (m && +m[1] < mine) ? caches.delete(k) : null; }))).then(() => self.clients.claim()).then(warmExamAudio));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -33,10 +64,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(Promise.race([net, slow]).then(res => (res && res.status < 500) ? res : fromCache().then(m => m || net)).catch(() => fromCache().then(m => m || Response.error())));
     return;
   }
-  if(STATIC.test(u.pathname) || (u.origin===location.origin && /\/assets\/a1\/(?:mandarin-v[12]\.mp3|mandarin-v3-(?:female|male)\.mp3|asr\/(?:worker-v1\.js|sherpa-onnx-(?:asr|wasm-nodejs)\.js|tokens\.txt))$/.test(u.pathname))){
+  if(STATIC.test(u.pathname) || (u.origin===location.origin && /\/assets\/a1\/(?:mandarin-v[12]\.mp3|mandarin-v3-(?:female|male)\.mp3|mandarin-v4-male\.mp3|asr\/(?:worker-v1\.js|sherpa-onnx-(?:asr|wasm-nodejs)\.js|tokens\.txt))$/.test(u.pathname))){
     // звук приходит запросами Range (кусками): если целый файл уже в кэше, отдаём нужный кусок (206); иначе — из сети
     // site53: звук и иконки лежат в отдельном кэше hz5-static (имя не hz5-siteNN), его не чистит activate — новая версия не стирает скачанный звук
-    e.respondWith(caches.open('hz5-static').then(async c => {
+    if (EXAM_AUDIO.has(here) && !r.headers.has('range')) {
+      e.respondWith(cachedExamAudio(here).catch(()=>Response.error()));
+      return;
+    }
+    e.respondWith(caches.open(STATIC_CACHE).then(async c => {
       const key = new Request(u.href);
       let m = await c.match(key);
       if(!r.headers.has('range')){

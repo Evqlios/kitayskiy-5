@@ -109,7 +109,7 @@ const key = 'exam-a1.v2';
       await act('back');
       await root.getByLabel('Работа над ошибками').check();
       await root.getByLabel('Устно').check(); await act('start');
-      await root.getByRole('heading',{name:'Ответь вслух'}).waitFor();
+      await root.getByRole('heading',{name:/Ответь вслух/}).waitFor();
       await act('check');
       assert(await root.getByRole('heading',{name:'Пример ответа'}).isVisible());
       await act('ok'); await root.getByText('Отмечено как освоенное.').waitFor(); await act('next'); await act('check'); await act('ok'); await act('next');
@@ -138,7 +138,13 @@ const key = 'exam-a1.v2';
           await act('start');
           const cards = await page.evaluate(()=>a1Cards.map((card,i)=>({question:card.question,...a1Tasks[i]})));
           for (const t of cards) {
-            assert.equal(await root.locator('.a1-question[lang=zh]').innerText(),t.question);
+            const stimulus = root.locator('.a1-question[lang=zh]');
+            if (f==='Устно') {
+              assert.equal(await stimulus.isVisible(),false);
+              await root.locator('.a1-question-reveal summary').click();
+              assert.equal(await stimulus.isVisible(),true);
+            }
+            assert.equal(await stimulus.innerText(),t.question);
             if (f==='Письменно') {
               if (t.kind==='build') {
                 for (const n of t.orders[0]) await root.locator('[data-a1=tile][data-index="'+n+'"]').click();

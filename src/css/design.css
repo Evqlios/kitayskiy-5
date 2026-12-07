@@ -444,3 +444,14 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-speaker span {margin-inline-end:.12rem}
 .a1-speaker-choice {min-height:42px;padding:.22rem .55rem;font:inherit;color:var(--exam-ink);background:var(--exam-panel);border:1px solid var(--exam-line);border-radius:var(--r-ctl);cursor:pointer}
 .a1-speaker-choice[aria-pressed=true] {background:var(--exam-accent);border-color:var(--exam-action);color:var(--exam-action);font-weight:650}
+
+/* Oral exam: disclose the written prompt on demand; keep the spoken path linear. */
+.a1-question-reveal {margin:.35rem 0 .55rem}
+.a1-question-reveal summary {cursor:pointer;color:var(--exam-action);width:fit-content;max-width:100%;padding:.55rem .12rem;font-weight:600}
+.a1-question-reveal[open]>div {margin:.3rem 0 .55rem}
+.a1-exam-examples {display:grid;gap:.45rem;margin-top:.3rem}
+.a1-exam-examples h3 {font-size:1rem;margin:0}
+.a1-exam-examples .a1-example {border:1px solid var(--exam-line);background:var(--exam-panel)}
+.a1-exam-examples .a1-reading {margin:.16rem 0}
+.a1-exam-nav {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem}
+.a1-exam-secondary {border-top:1px solid var(--exam-line);padding-top:.35rem}

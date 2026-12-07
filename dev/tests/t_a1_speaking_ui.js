@@ -9,7 +9,7 @@ const {ROOT}=require('./cur');
 (async()=>{
   const srv=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
-    if(/^\/assets\/a1\/mandarin-v3-(?:female|male)\.mp3$/.test(url.pathname)) {
+    if(/^\/assets\/a1\/mandarin-v(?:3-female|4-male)\.mp3$/.test(url.pathname)) {
       res.setHeader('Content-Type','audio/mpeg');
       return fs.createReadStream(path.join(ROOT,url.pathname.slice(1))).pipe(res);
     }
@@ -28,7 +28,7 @@ const {ROOT}=require('./cur');
         localStorage.setItem('hz5ask',String(Date.now()));
         if(deny) navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('fixture denied','NotAllowedError'));
         else {
-          // Dispatch a known rising second syllable through the real analysis path.
+          // Dispatch a rising tone when checking the isolated-sound lesson.
           // Keep bundled sample audio decoding native; substitute only captured WebM bytes.
           const decode=AudioContext.prototype.decodeAudioData;
           AudioContext.prototype.decodeAudioData=function(bytes,...args) {
@@ -37,8 +37,8 @@ const {ROOT}=require('./cur');
             const rate=24000, output=this.createBuffer(1,Math.floor(rate*1.58),rate), pcm=output.getChannelData(0);
             let phase=0;
             for(let i=0;i<pcm.length;i++) {
-              const t=i/rate-.10, idx=Math.floor(t/.64), f=(t-idx*.64)/.55;
-              if(t<0||idx>1||f<0||f>=1)continue;
+              const t=i/rate-.10, f=t/.55;
+              if(f<0||f>=1)continue;
               phase+=2*Math.PI*155*2**(7*f/12)/rate;
               pcm[i]=.15*Math.sin(phase)*Math.min(1,f*22,(1-f)*22);
             }
@@ -49,6 +49,14 @@ const {ROOT}=require('./cur');
       const p=await c.newPage(); p.setDefaultTimeout(5500);
       const errs=[];p.on('pageerror',e=>errs.push(e.message));
       await p.goto(base+'/beta.html');
+      if (deny) await p.evaluate(()=> {
+        const resume=AudioContext.prototype.resume;
+        AudioContext.prototype.resume=function(){
+          if (window.fixtureBlockAudio) return Promise.reject(new DOMException('fixture autoplay blocked','NotAllowedError'));
+          return resume.call(this);
+        };
+        window.fixtureBlockAudio=true;
+      });
       await p.locator('.a1-entry').tap();
       const root=p.locator('#oral-a1');
       const act=name=>root.locator('[data-a1="'+name+'"]').first().tap();
@@ -61,63 +69,49 @@ const {ROOT}=require('./cur');
       if(deny) {
         await root.getByText(/Микрофон выключен/).waitFor();
         await act('back'); await root.getByRole('heading',{name:'Подготовка к экзамену А1'}).waitFor();
+        await root.getByLabel('Устно').tap(); await act('start');
+        await root.getByText(/Браузер не включил звук сам/).waitFor();
+        assert.equal(await root.locator('.a1-question').isVisible(),false);
+        await p.evaluate(()=>window.fixtureBlockAudio=false);
+        await act('audio-question');
+        await root.getByRole('button',{name:'Остановить звук'}).waitFor();
+        await act('record-answer'); // Recording stops the example so the mic cannot record it.
+        await root.getByText('Нет доступа к микрофону',{exact:true}).waitFor();
+        assert.equal(await root.getByRole('button',{name:'Остановить звук'}).count(),0);
+        await act('check');
+        await root.getByRole('heading',{name:'Пример ответа',exact:true}).waitFor();
       } else {
         await root.getByText(/Идёт запись/).waitFor();
         await root.locator('audio').waitFor();
-        await root.locator('[data-verdict]').waitFor();
-        const blob=root.locator('audio');
-        assert.match(await blob.getAttribute('src'),/^blob:/);
+        const blob=await root.locator('audio').getAttribute('src');
+        assert.match(blob,/^blob:/);
         await p.goBack();
-        await root.getByLabel('Устно').tap(); await act('start');
-        const audioRequest=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v3-female.mp3')&&r.ok());
-        await act('audio-question'); await audioRequest;
+        assert.equal(await p.evaluate(url=>fetch(url).then(()=>false,()=>true),blob),true);
+        await root.getByLabel('Устно').tap();
+        const female=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v3-female.mp3')&&r.ok());
+        await act('start');
+        await female;
         await root.getByRole('button',{name:'Остановить звук'}).waitFor();
-        await act('audio-question');
-        await root.getByRole('button',{name:'Послушать вопрос',exact:true}).waitFor();
-        await root.getByRole('button',{name:'Мужской',exact:true}).tap();
-        assert.equal(await root.getByRole('button',{name:'Мужской',exact:true}).getAttribute('aria-pressed'),'true');
-        const maleRequest=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v3-male.mp3')&&r.ok());
-        await act('audio-question'); await maleRequest;
-        await root.getByRole('button',{name:'Остановить звук'}).waitFor();
-        await act('audio-question');
+        assert.equal(await root.locator('.a1-question').isVisible(),false);
+        assert.equal(await root.locator('.a1-focus-question .a1-reading').isVisible(),false);
+        assert.equal(await root.locator('[data-a1=voice-open]').count(),0);
+        if (process.env.A1_VOICE_SHOTS) await p.screenshot({path:path.join(process.env.A1_VOICE_SHOTS,'mobile-oral-listen.png')});
+        await root.locator('.a1-question-reveal summary').tap();
+        assert.equal(await root.locator('.a1-question').isVisible(),true);
+        assert.equal(await root.locator('.a1-focus-question .a1-reading').isVisible(),true);
+        const male=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v4-male.mp3')&&r.ok());
+        await act('speaker-male');
+        await male;
         assert.equal(await p.evaluate(()=>localStorage.getItem('a1-speaker')),'male');
-        await act('listen-only'); await root.getByText('Вопрос на слух',{exact:true}).waitFor();
-        assert.equal(await root.locator('.a1-question').count(),0);
-        await act('listen-only'); await root.locator('.a1-question').waitFor();
-        await act('voice-open');
-        await root.getByRole('heading',{name:'Проверка тонов'}).waitFor();
-        assert.equal(await root.locator('.a1-target strong').innerText(),'我叫');
-        await act('record');
-        await root.getByText(/Идёт запись/).waitFor();
-        await p.waitForTimeout(500);
-        await act('record-stop');
-        await root.locator('audio').waitFor();
-        const firstPhrase=await root.locator('audio').getAttribute('src');
-        await root.getByText(/Не получилось различить слоги/).waitFor();
-        await p.evaluate(()=>window.mockExamVoice=true);
-        await act('record'); await root.getByText(/Идёт запись/).waitFor();
-        await p.waitForTimeout(500); await act('record-stop');
-        await root.locator('.a1-tone-result li[data-verdict="different"]').getByText(/Голос шёл вверх.*опусти/).waitFor();
-        if (process.env.A1_VOICE_SHOTS) {
-          await root.locator('.a1-tone-result').scrollIntoViewIfNeeded();
-          await p.screenshot({path:path.join(process.env.A1_VOICE_SHOTS,'mobile-tone-feedback.png')});
-        }
-        const phrase=await root.locator('audio').getAttribute('src');
-        assert.notEqual(phrase,firstPhrase);
         await act('check'); await root.getByRole('heading',{name:'Пример ответа',exact:true}).waitFor();
-        assert.equal(await root.locator('audio').getAttribute('src'),phrase);
-        if (process.env.A1_VOICE_SHOTS) await p.screenshot({path:path.join(process.env.A1_VOICE_SHOTS,'mobile-oral-review.png')});
-        await root.getByRole('button',{name:'Проверить слог jiào'}).tap();
-        assert.equal(await root.locator('.a1-target strong').innerText(),'叫');
-        await act('whole');
-        assert.equal(await root.locator('.a1-target strong').innerText(),'我叫');
         await act('ok'); await act('next');
+        await root.getByRole('button',{name:'Остановить звук'}).waitFor();
+        assert.equal(await root.locator('.a1-question').isVisible(),false);
         assert.equal(await root.locator('audio').count(),0);
-        assert.equal(await p.evaluate(url=>fetch(url).then(()=>false,()=>true),phrase),true);
       }
       assert.deepEqual(errs,[]);
       await c.close();
-      console.log('PASS Android viewport:',deny?'microphone denied, navigation preserved':'tone and phrase recorded; unclear and wrong-pitch feedback; recording removed after leaving');
+      console.log('PASS Android viewport:',deny?'autoplay denied → manual replay; microphone denied → example works':'isolated tone recording, auto playback for both voices, reveal on demand, next card resets');
     }
   }finally{await b.close();srv.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

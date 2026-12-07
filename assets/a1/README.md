@@ -53,3 +53,18 @@ The browser adaptation keeps the virtual in-memory filesystem and reduces the
 initial WASM heap from 512 to 128 MiB; it may still grow. Transcript matching is
 conservative; different plausible answers and recognition uncertainty are not
 graded wrong. Isolated-tone and transcript practice are separate.
+
+## Edition v4 (build 38)
+
+The current default pair is unchanged Serena (`mandarin-v3-female.mp3`) and
+Dylan (`mandarin-v4-male.mp3`, younger Beijing preset), not pitch-shifted
+Uncle_Fu. The legacy v3 male file remains available for old pages. Beta's
+service worker starts fetching both current packs on site entry and reuses
+them across visits. The oral session starts playback when opening each
+question and offers a manual replay if autoplay is blocked. The written
+prompt stays collapsed until the learner chooses to reveal it.
+
+On recording completion the same local recognizer feeds the question-level
+Russian rubric in `src/js/120-a1-feedback.js`. Results describe how the
+recognized answer fits the question, not acoustic tone or phoneme accuracy.
+The unrelated word drills are not rendered inside the oral exam.

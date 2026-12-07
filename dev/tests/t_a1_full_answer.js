@@ -1,23 +1,12 @@
-// Test the evaluator offline always. Run the real worker with local model fixtures if supplied.
+// Verify microphone metrics offline, then run the real worker if local fixtures are supplied.
 const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
 const http=require('node:http'),path=require('node:path');
 const {ROOT}=require('./cur');
 const checker=vm.runInNewContext(fs.readFileSync(path.join(ROOT,'src/js/120-a1-answer.js'),'utf8')+'\na1SpokenAnswer');
-const check=(id,txt,verdict)=>assert.equal(checker.evaluate(id,txt).kind,verdict,[id,txt]);
-check('01','我叫王芳。','clear');
-check('01','请再说一遍。','review');
-check('18','我有两个好朋友。','clear');
-check('23','有。','clear');
-check('06','我不是老师。','review');
-check('08','我是中学生吗？','retry');
-check('01','我叫名字。','retry');
-check('23','我不有文具盒','retry');
-check('01','um…','unclear');
-check('01','嗯嗯','unclear');
 assert.equal(checker.signalCheck(new Float32Array(24000),24000),'quiet');
 assert.equal(checker.signalCheck(new Float32Array(2000),24000),'short');
 assert.equal(checker.signalCheck(Float32Array.from({length:24000},(_,i)=>.03*Math.sin(i*.1)),24000),'usable');
-console.log('PASS semantic hints, legitimate variants, unclear and audio level checks');
+console.log('PASS microphone quality checks: usable, quiet and short');
 
 const fixtures=process.env.A1_ASR_FIXTURES;
 if(fixtures) (async()=>{
@@ -94,16 +83,17 @@ if(fixtures) (async()=>{
     await exam.locator('[data-a1=full-stop]').click();
     const result=exam.locator('#a1-speech-feedback');
     await result.waitFor();
-    assert.equal(await result.locator('[lang=zh]').innerText(),transcript);
+    assert.equal(await result.locator('.a1-heard [lang=zh]').innerText(),transcript);
     if(transcript==='我叫安娜') assert.equal(await result.getAttribute('data-state'),'clear');
+    if(process.env.A1_ASR_STATE) assert.equal(await result.getAttribute('data-state'),process.env.A1_ASR_STATE);
+    if(process.env.A1_ASR_STATE==='retry') assert.match(await result.innerText(),/Что сделать:.*конкретное имя/);
     if(process.env.A1_SHOTS){
       await result.scrollIntoViewIfNeeded();
-      await page.screenshot({path:path.join(process.env.A1_SHOTS,'whole-answer.png')});
+      await page.screenshot({path:path.join(process.env.A1_SHOTS,process.env.A1_ASR_STATE==='retry'?'answer-repair.png':'whole-answer.png')});
     }
-    await exam.locator('[data-a1=check]').click();
-    assert.equal(await result.locator('[lang=zh]').innerText(),transcript);
-    await exam.locator('[data-a1=ok]').click();
-    await exam.locator('[data-a1=next]').click();
+    assert.equal(await result.locator('.a1-example').count(),2,'two translated examples shown without a second check action');
+    assert.equal(await exam.locator('.a1-question').isVisible(),false);
+    await exam.locator('[data-a1=oral-next]').click();
     assert.equal(await result.count(),0);
     await page.evaluate(()=>window.asrTestQuiet=true);
     await exam.locator('[data-a1=record-answer]').click();

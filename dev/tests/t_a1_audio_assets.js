@@ -8,7 +8,7 @@ const {ROOT} = require('./cur');
 
 (async () => {
  for(const voice of ['female','male']) {
-  const sprite='assets/a1/mandarin-v3-'+voice+'.mp3';
+  const sprite=voice==='male'?'assets/a1/mandarin-v4-male.mp3':'assets/a1/mandarin-v3-female.mp3';
   const audio=fs.readFileSync(path.join(ROOT,sprite));
   const source=['src/data/a1-cards.js','src/data/a1-audio.js','src/js/120-a1-voice.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
   const demo=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{};
@@ -25,7 +25,7 @@ const {ROOT} = require('./cur');
       `window.results=[];
       for(const [id,slow] of [['play',false],['slow',true]]) {
         document.getElementById(id).onclick=()=>{
-          window.pending=a1Audio.play('妈',{slow,voice:${JSON.stringify(voice)}}).then(
+          window.pending=a1Audio.play('你叫什么名字？',{slow,voice:${JSON.stringify(voice)}}).then(
             r=>window.results.push(r.source),e=>window.results.push(e.name+': '+e.message)
           );
         };
@@ -105,7 +105,7 @@ const {ROOT} = require('./cur');
     await p.waitForFunction(()=>results.length===1);
     assert.match(await p.evaluate(()=>results[0]),/Не удалось загрузить озвучку/);
     await fresh.close();
-    console.log('A1 audio:',voice,JSON.stringify(audit),'reference play, slow play, stop and 503 fallback passed');
+    console.log('A1 audio:',voice,JSON.stringify(audit),'question play, slow play, stop and 503 fallback passed');
   } finally {await browser.close();server.close();}
  }
 })().catch(error=>{console.error(error);process.exitCode=1;});

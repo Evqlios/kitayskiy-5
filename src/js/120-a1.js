@@ -10,40 +10,13 @@ function a1EntryLink() {
   const ids = a1Cards.map(c => c.id);
   const tracks = {practice:'Тренировка', review:'Работа над ошибками'};
   const formats = {oral:'Устно', written:'Письменно'};
-  const speakingFrames = [
-    '我叫…','我的朋友叫…','我的汉语老师叫…','我的英语老师叫…','…是我的汉语老师',
-    '…是我的好朋友','…是我的英语老师','我是中学生 / 我不是中学生','我是大学生 / 我不是大学生','…是大学生',
-    '我的朋友（不）是中学生','我的朋友（不）是大学生','我学汉语 / 我不学汉语','我（不）学西班牙语','我的好朋友（不）学英语',
-    '我的好朋友（不）学西班牙语','我的好朋友学…','我有…个好朋友','我打… / 我踢足球','我的朋友打…',
-    '我的朋友（没）有中文光盘','我今天（不）吃蛋糕','我（没）有文具盒','我今天（不）听音乐','我（没）有笔记本',
-    '我有…本笔记本','我有…个文具盒 / 我没有文具盒','今天（不）是我的生日','我（没）有中文光盘','我今天很高兴 / 我今天不高兴'
-  ];
-  // One short target from each model reply; citation tones, then connected-speech overrides.
-  const pronunciationItems = {
-    '我叫':['wǒ jiào',[3,4]], '朋友':['péng you',[2,0]], '汉语':['hàn yǔ',[4,3]],
-    '英语':['yīng yǔ',[1,3]], '老师':['lǎo shī',[3,1]], '好朋友':['hǎo péng you',[3,2,0]],
-    '中学生':['zhōng xué shēng',[1,2,1]], '大学生':['dà xué shēng',[4,2,1]],
-    '西班牙语':['xī bān yá yǔ',[1,1,2,3]], '法语':['fǎ yǔ',[3,3],[2,3]],
-    '两个':['liǎng ge',[3,0]], '足球':['zú qiú',[2,2]], '排球':['pái qiú',[2,2]],
-    '光盘':['guāng pán',[1,2]], '蛋糕':['dàn gāo',[4,1]], '没有':['méi yǒu',[2,3]],
-    '音乐':['yīn yuè',[1,4]], '笔记本':['bǐ jì běn',[3,4,3]], '三本':['sān běn',[1,3]],
-    '文具盒':['wén jù hé',[2,4,2]], '生日':['shēng rì',[1,4]], '高兴':['gāo xìng',[1,4]]
-  };
-  const pronunciationOrder = ['我叫','朋友','汉语','英语','老师','好朋友','老师','中学生','大学生','大学生',
-    '中学生','大学生','汉语','西班牙语','英语','西班牙语','法语','两个','足球','排球','光盘','蛋糕','没有','音乐',
-    '笔记本','三本','文具盒','生日','光盘','高兴'];
-  const oralTipIds = new Set(['01','05','08','09','13','18','19','23','25','26','30']);
-  const targetFor = card => {
-    const zh = pronunciationOrder[Number(card.id)-1], [py,lexical,connected=lexical] = pronunciationItems[zh];
-    return {zh,py,chars:[...zh],syllables:py.split(' '),lexical,connected};
-  };
   const tones = [
     {n:1,zh:'妈',py:'mā',label:'Ровно',cue:'Начни комфортно высоко и удержи высоту. Не делай русский ударный скачок.',line:'0,13 24,13 48,13 72,13 96,13'},
     {n:2,zh:'麻',py:'má',label:'Вверх',cue:'Начни со средней высоты и подними голос к концу, как в коротком переспросе.',line:'0,36 24,34 48,27 72,17 96,7'},
     {n:3,zh:'马',py:'mǎ',label:'Низко',cue:'Для отдельного слога опусти голос, задержись низко и мягко подними в конце. В фразе подъём может не звучать.',line:'0,27 24,40 48,45 72,35 96,22'},
     {n:4,zh:'骂',py:'mà',label:'Резко вниз',cue:'Начни выше и быстро опусти голос. Меняй высоту, а не громкость.',line:'0,8 24,19 48,30 72,39 96,44'}
   ];
-  let toneIndex = 0, listenOnly = false, soundOpen = false, syllableIndex = -1;
+  let toneIndex = 0, questionVisible = false, autoQuestion = '';
   let voice = {ctx:'',phase:'idle'}, full = {ctx:'',phase:'idle'};
   const readSpeaker = () => { try {return localStorage.getItem('a1-speaker')==='male'?'male':'female';} catch {return 'female';} };
   let speaker = readSpeaker();
@@ -140,7 +113,7 @@ function a1EntryLink() {
       field('track','Что тренируем?',tracks,track,{practice:'Все вопросы',review:'Только сложные'})+
       (empty?'<div class="a1-note"><p><b>Пока нечего повторять</b></p><p>Отметь трудный вопрос в ходе занятия, и он появится здесь.</p>'+
         action('practice','К тренировке')+'</div>':
-        field('format','Как будешь отвечать?',formats,format,{written:'Задания с проверкой',oral:'Вопросы на слух и проверка тонов'})+
+        field('format','Как будешь отвечать?',formats,format,{written:'Задания с проверкой',oral:'Послушать, ответить и получить разбор'})+
         '<div class="a1-footer">'+primary('start',!format?'Выбери формат':resume?'Продолжить занятие':'Начать занятие',!format)+'</div>')+'</div>';
   }
   function questionList() {
@@ -176,32 +149,11 @@ function a1EntryLink() {
       (voice.phrase?phraseResult(voice.phrase,voice.target):'')+
       (voice.verdict?'<p class="a1-tone-feedback" data-verdict="'+voice.verdict.status+'" role="status">'+esc(voice.verdict.message)+'</p>':'')+
       '<div class="a1-actions a1-rec-actions">'+reference+(active?action('record-stop',voice.phase==='arming'?'Отменить запрос':'Остановить запись','b ghost'):
-        action('record',voice.url?'Записать ещё раз':tone||syllableIndex>=0?'Записать слог':'Записать и проверить','b pri'))+
+        action('record',voice.url?'Записать ещё раз':'Записать слог','b pri'))+
       (voice.phase==='recording'?'<span class="a1-recording">● Идёт запись</span>':'')+'</div>'+soundMessage+
       (voice.url?'<audio controls src="'+esc(voice.url)+'" aria-label="Прослушай свою запись"></audio>':'')+
       (voice.message?'<p class="a1-meta" role="status">'+esc(voice.message)+'</p>':'')+
       '<p class="a1-meta">'+('Запись не отправляется с устройства.')+'</p></div>';
-  }
-  function phraseResult(result,target) {
-    return '<div class="a1-tone-result" role="status"><b>'+esc(result.message)+'</b>'+
-      (result.status==='aligned'?'<ul>'+result.syllables.map(({position,expected,verdict})=>
-        '<li data-verdict="'+verdict.status+'"><span class="a1-tone-token" lang="zh">'+esc(target.chars[position])+'</span><span>'+reading(target.syllables[position])+
-        '<b class="a1-tone-number">'+(expected===0?'Нейтральный тон':expected+'-й тон')+'</b><span class="a1-meta">'+esc(verdict.message)+'</span></span></li>'
-      ).join('')+'</ul>':'')+'</div>';
-  }
-  function pronunciation(c) {
-    const t = targetFor(c), i = syllableIndex, showWord = i<0;
-    const zh = showWord?t.zh:t.chars[i], py = showWord?t.py:t.syllables[i], available = a1Audio.hasClip(zh,speaker);
-    return '<section class="a1-voice-panel" aria-labelledby="a1-voice-title"><h2 id="a1-voice-title" tabindex="-1">Проверка тонов</h2>'+
-      '<p class="a1-meta">Произнеси выделенное. Сайт проверит движение высоты голоса.</p>'+
-      '<div class="a1-target"><strong lang="zh">'+esc(zh)+'</strong>'+reading(py)+'</div>'+
-      (i>=0?'<p class="a1-meta">'+(t.lexical[i]+'-й тон · '+tones[t.lexical[i]-1].cue)+'</p>':'')+
-      '<div class="a1-actions">'+action('audio-target',available?'▶ Слушать образец':'▶ Слушать в ответе','b ghost')+'</div>'+
-      '<p class="a1-sound-message" role="status"></p>'+recorder()+
-      (t.lexical.length>1?'<div class="a1-tone-switch a1-actions"><span class="a1-meta">Если не получается: </span>'+
-        (showWord?t.chars.map((ch,n)=>t.lexical[n]===0?'':action('syllable',esc(ch),'a1-chip','data-index="'+n+'" aria-label="Проверить слог '+esc(t.syllables[n])+'"')).join(''):
-          action('whole','Проверить слово целиком'))+'</div>':'')+
-      '<p class="a1-meta">Это не проверка слов или звуков и не оценка ответа целиком.</p></section>';
   }
   function switchFull(ctx) {
     if (full.ctx===ctx) return;
@@ -209,23 +161,31 @@ function a1EntryLink() {
     if (full.url) URL.revokeObjectURL(full.url);
     full={ctx,phase:'idle'};
   }
-  function fullPanel(c) {
-    if (!a1Voice.available() || !a1ASR.available()) return '<section class="a1-speech"><h2>Ответь вслух</h2><p class="a1-meta">Проверка речи здесь недоступна. Открой сайт в браузере с поддержкой записи или продолжи с примером.</p></section>';
-    const active=['arming','recording','checking'].includes(full.phase);
-    const report=full.report;
-    return '<section class="a1-speech" aria-labelledby="a1-reply-title"><h2 id="a1-reply-title">Ответь вслух</h2>'+
-      (report?'<div id="a1-speech-feedback" class="a1-speech-feed" data-state="'+esc(report.kind)+'" role="status" tabindex="-1"><strong>'+esc(report.title)+'</strong>'+
-        (report.heard?'<p class="a1-heard"><span class="a1-meta">Сайт услышал</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
-        '<p>'+esc(report.detail)+'</p>'+
-        (report.pauses>0?'<p class="a1-meta">В середине записи есть '+(report.pauses===1?'пауза дольше 0,7 с.':'паузы дольше 0,7 с.')+' Если ищешь слово, попробуй ещё раз той же короткой фразой.</p>':'')+'</div>':'')+
-      '<div class="a1-actions">'+
-      (active?action('full-stop',full.phase==='recording'?'Закончить и проверить':'Отменить','b ghost'):
-        primary('record-answer',report?'Ответить ещё раз':'Записать и проверить',micActive()))+
-      (full.phase==='recording'?'<span class="a1-recording" role="status">● Идёт запись</span>':
-        full.phase==='arming'||full.phase==='checking'?'<span class="a1-meta" role="status">'+(full.phase==='arming'?'Открываю микрофон…':'Проверяю речь… При первом запуске это дольше.')+'</span>':'')+'</div>'+
+  function fullPanel() {
+    const supported = a1Voice.available() && a1ASR.available();
+    const active = full.phase !== 'idle', report = full.report;
+    const explain = report?.examples?.length ? '<div class="a1-exam-examples"><h3>Как можно ответить</h3>'+
+      report.examples.map(ex=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
+        '<p class="a1-meta">'+esc(ex.ru)+'</p></div>').join('')+
+      '<div class="a1-actions">'+action('audio-answer','▶ Образец','b ghost')+
+      action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать ответ медленнее"')+
+      '</div><p class="a1-sound-message" role="status"></p></div>':'';
+    const assessment = report ? '<section id="a1-speech-feedback" class="a1-speech-feed" data-state="'+esc(report.kind)+'" aria-label="Разбор ответа" tabindex="-1">'+
+      '<h2>'+esc(report.title)+'</h2>'+
+      (report.heard?'<p class="a1-heard"><span class="a1-meta">Распознано из записи</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
+      (report.repair?'<p><b>Что сделать:</b> '+esc(report.repair)+'</p>':'')+
+      '<p>'+esc(report.detail)+'</p>'+
+      (report.pauses>0?'<p class="a1-meta">Внутри записи есть '+(report.pauses===1?'длинная пауза.':'длинные паузы.')+' Для следующей попытки попробуй начать с короткой фразы, без длинного вступления.</p>':'')+
+      explain+'</section>':'';
+    return '<section class="a1-speech" aria-labelledby="a1-reply-title"><h2 id="a1-reply-title">'+(report?'Разбор устного ответа':'2. Ответь вслух')+'</h2>'+assessment+
+      (!supported?'<p class="a1-meta">Запись в этом браузере недоступна. Можно разобрать пример или вернуться и выбрать письменный формат.</p>':
+        '<div class="a1-actions">'+(active?action('full-stop',full.phase==='recording'?'Закончить ответ':'Отменить','b ghost'):
+          (report?action('record-answer','Ответить ещё раз','b ghost'):primary('record-answer','Записать ответ',micActive())))+
+          (full.phase==='recording'?'<span class="a1-recording" role="status">● Идёт запись</span>':
+            active?'<span class="a1-meta" role="status">'+(full.phase==='arming'?'Открываю микрофон…':'Разбираю ответ… При первой проверке это дольше.')+'</span>':'')+'</div>')+
+      (!report&&!active&&supported?'<p class="a1-meta">После записи разбор откроется сам.</p>':'')+
       (full.url?'<audio controls preload="metadata" src="'+esc(full.url)+'" aria-label="Прослушать свой ответ"></audio>':'')+
-      (!report&&!active?'<p class="a1-meta">Ответь своими словами. Первая проверка скачает ~40 МБ.</p>':'')+
-      '<details class="a1-speech-details"><summary>Как работает проверка</summary><p class="a1-meta">Распознавание запускается на устройстве. При первом использовании скачивается модель; запись никуда не отправляется. Это не экзаменационная оценка произношения. Тоны можно потренировать отдельно.</p></details></section>';
+      '<details class="a1-speech-details"><summary>Как работает проверка</summary><p class="a1-meta">При первой проверке скачивается модель распознавания (~40 МБ). Запись остаётся на устройстве. Сайт разбирает услышанные слова, но не выставляет балл за произношение или тоны.</p></details></section>';
   }
   async function recordAnswer(card) {
     if (full.phase!=='idle'||micActive()||!a1ASR.available()) return;
@@ -246,18 +206,18 @@ function a1EntryLink() {
       if(!result.pcm||quality!=='usable') {
         const missing=!result.pcm;
         keep.report={kind:'unclear',title:missing?'Не удалось открыть запись для проверки':quality==='quiet'?'Запись слишком тихая':'Запись слишком короткая',
-          detail:missing?'Попробуй ещё раз или открой сайт в другом браузере.':quality==='quiet'?'Поднеси телефон ближе и повтори обычным голосом.':'Дождись надписи «Идёт запись», скажи весь ответ и нажми «Закончить и проверить».'};
+          detail:missing?'Попробуй ещё раз или открой сайт в другом браузере.':quality==='quiet'?'Поднеси телефон ближе и повтори обычным голосом.':'Дождись надписи «Идёт запись», скажи весь ответ и нажми «Закончить ответ».'};
         return;
       }
       keep.phase='checking'; show();
       const text=await a1ASR.transcribe(result.pcm,result.rate,{signal:abort.signal});
-      if(keep===full&&!abort.signal.aborted) keep.report={...a1SpokenAnswer.evaluate(card.id,text),pauses:metrics.pauses};
+      if(keep===full&&!abort.signal.aborted) keep.report={...a1ExamFeedback.evaluate(card,text),pauses:metrics.pauses};
     } catch(error) {
       if(keep!==full||abort.signal.aborted) return;
       const denied=error?.name==='NotAllowedError', missing=error?.name==='NotFoundError';
       keep.report={kind:'unclear',title:denied?'Нет доступа к микрофону':missing?'Микрофон не найден':'Не удалось проверить запись',
         detail:denied?'Разреши микрофон для сайта в настройках браузера.':missing?'Выбери подключённый микрофон и попробуй ещё раз.':
-          keep.phase==='checking'?'Проверь соединение: при первом запуске нужна загрузка модели. Можно повторить или открыть пример.':'Проверь микрофон и попробуй ещё раз.'};
+          keep.phase==='checking'?'При первом запуске нужна загрузка модели (~40 МБ). Проверь соединение и попробуй ещё раз.':'Проверь микрофон и попробуй ещё раз.'};
     } finally {
       if(keep===full&&keep.abort===abort) {
         keep.phase='idle'; keep.capture=null; keep.abort=null;
@@ -288,8 +248,8 @@ function a1EntryLink() {
     a1Audio.stop();
     view.querySelectorAll('.a1-sound-message').forEach(el=>{el.textContent='';});
   }
-  async function listen(text, slow=false, button) {
-    if (!text || micActive()) return;
+  async function listen(text, slow=false, button, auto=false) {
+    if (!text || !button || micActive()) return;
     if (soundButton?.button===button) return stopSound();
     stopSound();
     const ticket = soundTicket;
@@ -299,28 +259,26 @@ function a1EntryLink() {
     const paint = str=>{if(message?.classList.contains('a1-sound-message')) message.textContent=str;};
     paint('Включаю звук…');
     try {
-      await a1Audio.play(text,{slow,voice:button.dataset.a1==='audio-tone'?'reference':speaker});
+      await a1Audio.play(text,{slow,auto,voice:button.dataset.a1==='audio-tone'?'reference':speaker,onPlaying:()=>{if(ticket===soundTicket)paint('');}});
       if (ticket===soundTicket) paint('');
     } catch (error) {
-      if (ticket===soundTicket) paint(error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
+      if (ticket===soundTicket) paint(error?.name==='NotAllowedError' ? 'Браузер не включил звук сам. Нажми «Слушать вопрос».' : error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
     } finally {
       if (ticket===soundTicket) resetSoundButton();
     }
   }
-  async function recordVoice(isTone, target) {
+  async function recordVoice() {
     if (voice.phase!=='idle'||micActive()) return;
     stopSound();
     const keep = voice;
     const abort = new AbortController();
     keep.abort = abort;
-    keep.phase = 'arming'; keep.message = ''; keep.verdict = null; keep.contour = null; keep.phrase = null; keep.target = target;
+    keep.phase = 'arming'; keep.message = ''; keep.verdict = null; keep.contour = null;
     if (keep.url) URL.revokeObjectURL(keep.url);
     keep.url = '';
     show();
     try {
-      const isolated = isTone?tones[toneIndex].n:(syllableIndex>=0?target.lexical[syllableIndex]:undefined);
-      const capture = await a1Voice.record({signal:abort.signal,maxMs:isolated?2700:5000,
-        tone:isolated,tones:isolated?undefined:target.connected});
+      const capture = await a1Voice.record({signal:abort.signal,maxMs:2700,tone:tones[toneIndex].n});
       if (keep!==voice || abort.signal.aborted) { capture.cancel(); return; }
       keep.capture = capture; keep.phase = 'recording'; show();
       const result = await capture.done;
@@ -328,7 +286,6 @@ function a1EntryLink() {
       if (result.blob?.size) keep.url = URL.createObjectURL(result.blob);
       keep.contour = result.contour;
       keep.verdict = result.verdict;
-      keep.phrase = result.phrase;
       if (!keep.url && !result.verdict) keep.message = 'Запись не получилась. Попробуй ещё раз.';
     } catch (error) {
       if (keep!==voice || abort.signal.aborted) return;
@@ -422,8 +379,7 @@ function a1EntryLink() {
       '<div class="a1-example">'+(!oral?'<p class="a1-meta">Вариант ответа</p>':'')+'<div>'+phrase(example)+'</div>'+
       (oral || t.kind==='gap' || t.kind==='free'?'<p class="a1-meta">'+esc(c.meaning)+'</p>':'')+'</div>'+
       (oral?'<div class="a1-actions a1-audio-controls">'+action('audio-answer','▶ Слушать ответ','b ghost')+action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать ответ медленнее"')+'</div><p class="a1-sound-message" role="status"></p>':'')+
-      (oral&&oralTipIds.has(c.id)?'<details class="a1-coach"><summary>Как построить свой ответ</summary>'+
-      '<p class="a1-frame" lang="zh">'+esc(speakingFrames[Number(c.id)-1])+'</p><p>'+esc(c.tip)+'</p></details>':'')+'</section>';
+      '</section>';
     if (self && !r.mark) return html+'<div class="a1-actions">'+action('again','Хочу повторить','b ghost')+action('ok','Получилось','b pri')+'</div>';
     if (self && r.mark) html += '<p class="a1-meta" role="status">'+(r.mark==='again'?'Добавлено в работу над ошибками.':'Отмечено как освоенное.')+'</p>';
     if (r.mark==='again') {
@@ -437,26 +393,32 @@ function a1EntryLink() {
     if (r.pos===r.ids.length) return '<div class="card a1-card"><h2>Занятие завершено</h2><p>Осталось на повторение: '+weak().length+'.</p><div class="a1-footer">'+primary('back','К выбору занятия')+'</div></div>';
     const n = Number(r.ids[r.pos])-1, c = a1Cards[n], t = a1Tasks[n], rule = a1Rules[t.rule];
     let body;
-    if (r.result) body = (oral&&full.report?fullPanel(c):'')+feedback(c,t,r,oral);
-    else if (oral) body = '<div class="a1-response">'+fullPanel(c)+
-      '<div class="a1-actions">'+action('check','Показать пример','b ghost',micActive()||full.phase!=='idle'?'disabled':'')+
-        action('voice-open',soundOpen?'Скрыть проверку тонов':'Проверить тоны','b ghost','aria-expanded="'+soundOpen+'"')+'</div>'+
-      (r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
-      (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
-    else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
+    if (r.result) body = (oral&&a1Voice.available()&&a1ASR.available()?'<div class="a1-actions">'+action('oral-reopen','Ответить вслух','b ghost')+'</div>':'')+feedback(c,t,r,oral);
+    else if (oral) {
+      const report = full.report, canAdvance = report?.examples?.length;
+      body = '<div class="a1-response">'+fullPanel()+
+        (full.phase!=='idle'?'':canAdvance?
+          '<div class="a1-footer a1-exam-nav">'+action('oral-repeat','На повторение и дальше','b ghost')+
+          primary('oral-next',r.pos+1===r.ids.length?'Завершить':'Следующий вопрос')+'</div>':
+          '<div class="a1-actions a1-exam-secondary">'+action('check','Разобрать без ответа','a1-link')+'</div>')+'</div>';
+    } else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
       '<div class="a1-actions">'+primary('check','Проверить',!ready(t,r))+
       (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
     const speakerPicker = '<div class="a1-speaker" aria-label="Голос озвучки" role="group"><span aria-hidden="true">Голос</span>'+
       action('speaker-female','Женский','a1-speaker-choice','aria-pressed="'+(speaker==='female')+'"')+
       action('speaker-male','Мужской','a1-speaker-choice','aria-pressed="'+(speaker==='male')+'"')+'</div>';
-    const checkAfter = r.result&&!soundOpen?action('voice-open','Проверить тоны','b ghost','aria-expanded="false"'):'';
-    return '<article class="card a1-card a1-lesson"><div class="a1-lesson-meta"><span>Вопрос '+(r.pos+1)+' из '+r.ids.length+'</span><span>'+esc(c.topic)+'</span></div>'+
+    const prompt = '<h2 class="a1-question" lang="zh">'+esc(c.question)+'</h2>'+reading(c.pinyin)+
+      '<p class="a1-meta a1-translation">'+esc(c.translation)+'</p>';
+    return '<article class="card a1-card a1-lesson"><div class="a1-lesson-meta"><span>Вопрос '+(r.pos+1)+' из '+r.ids.length+'</span>'+
+      (!oral?'<span>'+esc(c.topic)+'</span>':'')+'</div>'+
       '<progress aria-label="Пройдено вопросов" value="'+r.pos+'" max="'+r.ids.length+'"></progress>'+
-      '<div class="a1-stimulus a1-focus-question">'+(oral&&listenOnly?'<h2 class="a1-listening-title">Вопрос на слух</h2>':
-        '<h2 class="a1-question" lang="zh">'+esc(c.question)+'</h2>'+reading(c.pinyin)+'<p class="a1-meta a1-translation">'+esc(c.translation)+'</p>')+
-      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать','b ghost','aria-label="Послушать вопрос"')+action('audio-question-slow','Медленнее','a1-link','aria-label="Послушать вопрос медленнее"')+(oral?action('listen-only',listenOnly?'Показать текст':'Скрыть текст'):'')+'</div><p class="a1-sound-message" role="status"></p>'+speakerPicker+'</div>'+
-      body+(oral?(soundOpen?pronunciation(c):checkAfter):'')+'</article>';
+      '<div class="a1-stimulus a1-focus-question">'+(oral?'<h2 class="a1-listening-title">1. Вопрос на слух</h2>':'')+
+      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать вопрос','b ghost','aria-label="Послушать вопрос"')+
+      action('audio-question-slow','Медленнее','a1-link','aria-label="Послушать вопрос медленнее"')+'</div><p class="a1-sound-message" role="status"></p>'+
+      (oral?'<details class="a1-question-reveal" '+(questionVisible?'open':'')+'><summary>Показать текст вопроса</summary><div>'+prompt+'</div></details>':prompt)+speakerPicker+'</div>'+
+      body+'</article>';
   }
+
   function show(focus=false) {
     if (soundButton) stopSound();
     const k = routeKey(), isTone = k==='tones', isList = k==='questions', r = Object.hasOwn(state.runs,k) ? state.runs[k] : null;
@@ -466,22 +428,25 @@ function a1EntryLink() {
     }
     const oral = format==='oral';
     const c = r && a1Cards[Number(r.ids[r.pos])-1];
-    switchFull(oral&&c?k+':'+c.id:'');
-    const voiceKey = isTone?'tone:'+toneIndex:oral&&c?k+':'+c.id:'';
-    if (voiceKey!==voice.ctx.split('@')[0]) { soundOpen=false; syllableIndex=-1; }
-    switchVoice(voiceKey+(oral&&c?'@'+syllableIndex:''));
+    const questionKey = oral&&c?k+':'+c.id:'';
+    const autoplay = !!questionKey && questionKey!==autoQuestion && !r.result;
+    questionVisible=questionKey===autoQuestion && !!view.querySelector('.a1-question-reveal')?.open;
+    autoQuestion=questionKey;
+    switchFull(questionKey);
+    switchVoice(isTone?'tone:'+toneIndex:'');
     view.onclick = null;
     document.getElementById('sub').innerHTML = '';
     document.getElementById('ctlbar').style.display = 'none';
     view.innerHTML = '<section id="oral-a1">'+(r && r.pos===r.ids.length?'':'<div class="a1-toolbar">'+
       action('back','‹ '+(isList?'Назад':r||isTone?'К выбору занятия':st.tab==='path'?'К пути':'К практике'))+
-      (!r&&!isTone&&!isList?action('tones','Тоны и звуки','a1-link a1-tone-nav'):'')+'</div>')+
+      (!r&&!isTone&&!isList?action('tones','Тоны отдельно','a1-link a1-tone-nav'):'')+'</div>')+
       '<h1 tabindex="-1">'+(isTone?'Четыре тона':isList?'Вопросы экзамена':r?(oral?'Устная тренировка':'Письменная тренировка'):'Подготовка к экзамену А1')+'</h1>'+
       (isTone?tonesScreen():isList?questionList():r?lesson(r,oral):setup())+
       '<div id="a1-save-notice" '+(volatile?'':'hidden')+'><p class="a1-note a1-warning" role="status">Браузер не сохранил прогресс на устройстве. Не закрывай эту вкладку до конца занятия.</p></div></section>';
     const root = view.firstElementChild;
-    if (micActive()) root.querySelectorAll('[data-a1^=audio-], [data-a1=voice-open], [data-a1=syllable], [data-a1=whole]').forEach(btn=>{btn.disabled=true;});
+    if (micActive() || full.phase==='checking') root.querySelectorAll('[data-a1^=audio-], [data-a1^=speaker-]').forEach(btn=>{btn.disabled=true;});
     if (focus) { root.querySelector('h1').focus({preventScroll:true}); window.scrollTo(0,0); }
+    if (autoplay) listen(c.question,false,root.querySelector('[data-a1=audio-question]'),true);
     const t = r && a1Tasks[Number(r.ids[r.pos])-1];
     function updateDraft(value) {
       r.draft = value;
@@ -513,32 +478,16 @@ function a1EntryLink() {
       const b = e.target.closest('[data-a1]');
       if (!b) return;
       const act = b.dataset.a1;
-      if (act==='back') { switchVoice(''); switchFull(''); stopSound(); return back(); }
+      if (act==='back') { autoQuestion=''; switchVoice(''); switchFull(''); stopSound(); return back(); }
       if (act==='tones') return navigate(home+'/tones');
       if (act==='speaker-female'||act==='speaker-male') {
         speaker=act.slice(8); stopSound();
         try {localStorage.setItem('a1-speaker',speaker);} catch {}
         show(); view.querySelector('[data-a1="'+act+'"]')?.focus({preventScroll:true});
+        if (oral && c && !r.result && !full.report) listen(c.question,false,view.querySelector('[data-a1=audio-question]'));
         return;
       }
       if (act==='questions') return navigate(home+'/questions');
-      if (act==='voice-open' && oral && c) {
-        soundOpen = !soundOpen;
-        if (!soundOpen) { switchVoice(''); syllableIndex=-1; }
-        show();
-        if (soundOpen) view.querySelector('#a1-voice-title')?.focus();
-        else view.querySelector('[data-a1=voice-open]')?.focus();
-        return;
-      }
-      if ((act==='syllable'||act==='whole') && oral && c && soundOpen) {
-        syllableIndex = act==='whole'?-1:Number(b.dataset.index);
-        show(); view.querySelector('#a1-voice-title')?.focus(); return;
-      }
-      if (act==='audio-target' && oral && c && soundOpen) {
-        const target = targetFor(c), zh = syllableIndex<0?target.zh:target.chars[syllableIndex];
-        return listen(a1Audio.hasClip(zh,speaker)?zh:c.answer,false,b);
-      }
-      if (act==='listen-only' && oral) { listenOnly=!listenOnly; show(); view.querySelector('[data-a1=listen-only]')?.focus(); return; }
       if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,false,b);
       if (act==='audio-question' || act==='audio-question-slow') return listen(c?.question,act.endsWith('slow'),b);
       if (act==='audio-answer' || act==='audio-answer-slow') return listen(c?.answer,act.endsWith('slow'),b);
@@ -547,7 +496,7 @@ function a1EntryLink() {
         if(full.phase==='recording'&&full.capture) return full.capture.stop();
         full.abort?.abort(); full.abort=null; full.phase='idle'; return show();
       }
-      if (act==='record' && (isTone || oral&&c&&soundOpen)) return recordVoice(isTone,isTone?null:targetFor(c));
+      if (act==='record' && isTone) return recordVoice();
       if (act==='record-stop') {
         if (voice.capture) return voice.capture.stop();
         voice.abort?.abort(); voice.abort=null; voice.phase='idle'; return show();
@@ -555,6 +504,10 @@ function a1EntryLink() {
       if (act==='start') return start();
       if (act==='practice') { track='practice'; show(); view.querySelector('[name=track]:checked').focus(); return; }
       if (!r || !t) return;
+      if (act==='oral-reopen' && oral && r.result) {
+        r.result=null; r.mark=''; r.drill=null; persist();
+        return recordAnswer(c);
+      }
       if (act==='tile') {
         const i = b.dataset.index;
         r.draft = r.draft.includes(i)?r.draft.replace(i,''):r.draft+i;
@@ -565,6 +518,15 @@ function a1EntryLink() {
         if (!oral && !ready(t,r)) return;
         r.result = oral?oralResult():a1Evaluate(t,r.draft);
         if (r.result.status!=='open') mark(r,r.result.status,t.rule);
+      }
+      if (oral && ['oral-next','oral-repeat'].includes(act) && full.report?.examples?.length && full.phase==='idle') {
+        if (act==='oral-repeat') mark(r,'again','Устная самопроверка');
+        else if (full.report.kind==='clear') mark(r,'ok','Устная самопроверка');
+        r.pos++;
+        resetItem(r);
+        if (track==='review') skipCleared(r);
+        persist();
+        return show(true);
       }
       if (act==='again' || act==='ok') mark(r,act,oral?'Устная самопроверка':t.rule);
       if (act==='drill') r.drill = Number(b.dataset.index);
@@ -589,7 +551,7 @@ function a1EntryLink() {
   route = function() {
     const result = shellRoute.apply(this,arguments);
     if (inExam()) show();
-    else { switchVoice(''); switchFull(''); stopSound(); }
+    else { autoQuestion=''; switchVoice(''); switchFull(''); stopSound(); }
     return result;
   };
   document.addEventListener('click', e => {
