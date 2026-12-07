@@ -137,5 +137,7 @@ js/116-podskazka-gostyu.js
 js/117-startovyy-test.js
 js/118-oshibki-avtoru.js
 js/119-cel-dnya.js
+data/a1-cards.js
+js/120-a1.js
 js/199-pervyy-pokaz.js
 html/99-tail.html

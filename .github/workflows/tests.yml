@@ -14,7 +14,7 @@ jobs:
         run: python3 build/build.py --check
       - name: Звуковые пакеты из репозитория аудио (для тестов озвучки)
         uses: actions/checkout@v4
-        with: { repository: Evqlios/kitayskiy-audio, path: audio }
+        with: { repository: Evqlios/kitayskiy-audio, ref: 8167c1123f14b82dac0b7d4e6478e14f655fe363, path: audio }
       - name: Положить пакеты в корень
         run: cp audio/pack2_*.mp3 .
       - uses: actions/setup-node@v4
@@ -28,6 +28,7 @@ jobs:
       - name: Тесты dev/tests
         run: |
           mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
+          export NODE_OPTIONS="--require=$GITHUB_WORKSPACE/dev/tests/offline-browser.cjs"
           fail=0
           for t in "$GITHUB_WORKSPACE"/dev/tests/t_*.js; do
             if timeout 420 node "$t" > out.log 2>&1; then echo "ok   $(basename "$t")"; else echo "FAIL $(basename "$t")"; tail -20 out.log; fail=1; fi

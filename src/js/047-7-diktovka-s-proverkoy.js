@@ -2,13 +2,6 @@
    Ввод: пиньинь с цифрами тонов (wo3 jiao4 ma3li4) или иероглифы. Проверка по слогам:
    зелёный — верно, жёлтый — буквы верные, тон нет, красный — ошибка/лишний/пропущен.
    Кнопка «✍ Написать знаками» — пишешь каждый знак пальцем (Hanzi Writer, контура нет). */
-function allowedTones(P, i){
-  const p = P[i], o = new Set([p.t]);
-  if(p.t === 3 && P[i + 1] && P[i + 1].t === 3) o.add(2);                     // 3+3 → 2+3
-  if(p.b === 'bu' && (p.t === 2 || p.t === 4)){ o.add(2); o.add(4); }          // 不: bú/bù
-  if(p.b === 'yi' && [1, 2, 4].includes(p.t)){ o.add(1); o.add(2); o.add(4); }  // 一
-  return o;
-}
 function sylMarksHTML(r){
   return '<div class="sylm">' + r.E.map((e, i) => '<span class="' + r.marks[i] + '">' + esc(e) + '</span>').join('') + (r.extra ? '<span class="bad">+' + r.extra + ' лишн.</span>' : '') + '</div>' +
     '<div class="small">' + (r.hz ? 'зелёный — знак верный, красный — другой знак или пропущен' : 'зелёный — верно · жёлтый — буквы верные, тон нет · красный — другие буквы или пропущен') + '</div>';

@@ -26,7 +26,7 @@ function parseInput11(s){
 
 // Сопоставление с ожидаемыми слогами: идём по эталону слог за слогом и ищем его буквы в вводе.
 // Возвращает: marks[i] = 'ok' (слог и тон верны) | 'tone' (буквы верны, тон нет) | 'bad'; extra — лишние буквы в конце.
-function alignSyl11(sylList, input){
+function alignSyl11(sylList, input, chars){
   const P = sylList.map(parseSyl), u = parseInput11(input), L = u.letters, marks = [];
   let pos = 0;
   for(let i = 0; i < P.length; i++){
@@ -34,7 +34,7 @@ function alignSyl11(sylList, input){
     if(hit){
       let t = 0; for(let k = pos; k < pos + b.length; k++) if(u.tones[k]){ t = u.tones[k]; break; }
       if(t === 5) t = 0;                                   // «5» и «0» = нейтральный тон
-      const want = allowedTones(P, i);
+      const want = allowedTones(P, i, chars);
       // нейтральный тон (в эталоне 0): цифра/знак необязательны; тон 1–4 в эталоне: без тона — «буквы верные, тон нет»
       marks.push(want.has(t) ? 'ok' : 'tone'); pos += b.length;
     } else {
@@ -57,13 +57,13 @@ const onlyHz11 = s => [...String(s)].filter(c => HZ11.test(c)).join('');
 function checkPy(it, input){
   const v = String(input == null ? '' : input).trim(); if(!v) return 'bad';
   if(HZ11.test(v)) return onlyHz11(v) === expectedHz11(it) ? 'ok' : 'bad';   // написал знаками — это тоже правильный ответ
-  const r = alignSyl11(sylListOf(it), v);
+  const r = alignSyl11(sylListOf(it), v, toneCharacters(it));
   return r.good ? 'ok' : (r.lettersOk ? ((st.nt || 0) >= 1 ? 'ok' : 'tone') : 'bad');   // st.nt ≥ 1: буквы верны, тон не проверяем
 }
 
 // «Диктовка»: слоги — по эталону, а не по пробелам, поэтому «ni3hao3» и «nǐhǎo» тоже читаются.
 function checkSyl(s, input){
-  const r = alignSyl11(sylListOf(s), input);
+  const r = alignSyl11(sylListOf(s), input, toneCharacters(s));
   return { E: r.E, marks: r.marks, extra: r.extra, good: r.good };
 }
 

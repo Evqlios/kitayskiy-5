@@ -17,6 +17,7 @@ const HUBG114 = [['Слова и знаки', ['learn', 'write', 'wlist', 'quiz'
 function viewHub107(){
   const due = dueCount(), dg = dueGram17().length, ne = errCount56();
   view.innerHTML = '<h1 class="ptitle">Практика</h1><p class="small hubsub107">Тренируй то, что хочется. Порядок по урокам — на вкладке «Путь».</p>' +
+    '<a class="a1-entry" href="#oral-a1">Китайский А1 за два дня</a>' +
     ((due || dg || ne) ? '<div class="dues107">' + ((due || dg) ? '<button type="button" class="due107" data-go="rev">' + icon('repeat') + '<span><b>Повторение сегодня</b><small>' + [due ? due + ' ' + plural7(due, 'слово', 'слова', 'слов') : '', dg ? dg + ' ' + plural7(dg, 'вопрос', 'вопроса', 'вопросов') + ' по грамматике' : ''].filter(Boolean).join(' · ') + '</small></span></button>' : '') +
       (ne ? '<button type="button" class="due107" data-go="err">' + icon('target') + '<span><b>Мои ошибки</b><small>' + ne + ' ' + plural7(ne, 'задание', 'задания', 'заданий') + '</small></span></button>' : '') + '</div>' : '') +
     HUBG114.map(([title, keys]) => '<h2 class="hubg114">' + title + '</h2><div class="hub107">' + keys.map(k => HUB107.find(x => x[0] === k)).map(([k, ic, n, d]) => '<button type="button" class="ht107' + (k === 'learn' ? ' rec114' : '') + '" data-hub="' + k + '"><span class="hi107">' + icon(ic) + '</span><b>' + n + '</b>' + (k === 'learn' ? '<em class="rb114">Начни отсюда</em>' : '') + '<small>' + d + '</small></button>').join('') + '</div>').join('');

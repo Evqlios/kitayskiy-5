@@ -260,3 +260,12 @@ button.play{background:var(--acc);color:var(--on-acc)}
 
 /* Тумблеры настроек: общее правило input[type=checkbox]{20×20} из app.css сжимало их до кружка — возвращаем размер дорожки */
 .tg11 input[type=checkbox]{width:46px;height:28px}
+
+.a1-entry { display: inline-block; padding: .7rem 0; text-decoration: underline; color: inherit; }
+#oral-a1 { box-sizing: border-box; width: min(32rem, 94vw); max-height: 90vh; overflow: auto; padding: 1.25rem; border: 1px solid #84928f; border-radius: 1rem; color: CanvasText; background: Canvas; overflow-wrap: anywhere; }
+#oral-a1::backdrop { background: rgb(0 0 0 / .55); }
+#oral-a1 h2, #oral-a1 h3 { margin: .8rem 0 .4rem; }
+#oral-a1 p { margin: .65rem 0; line-height: 1.5; }
+#oral-a1 .a1-question { font-size: 1.65rem; }
+#oral-a1 button { display: block; width: 100%; min-height: 44px; margin: .45rem 0; padding: .5rem; border: 1px solid currentColor; border-radius: .5rem; color: inherit; background: transparent; font: inherit; white-space: normal; }
+#oral-a1 button:focus-visible, .a1-entry:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }

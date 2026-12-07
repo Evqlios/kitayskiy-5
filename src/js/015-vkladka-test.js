@@ -51,7 +51,7 @@ function markSyl(b, t){
 function toneOptions(it){
   let P; try{ P = sylListOf(it).map(parseSyl); }catch(e){ return null; }
   if(P.length > 3 || P.every(p => !p.t)) return null;
-  const good = variants(sylListOf(it));
+  const good = variants(sylListOf(it), toneCharacters(it));
   const dig = ts => P.map((p, i) => p.b + (ts[i] || '')).join('');
   const show = ts => P.map((p, i) => markSyl(p.b, ts[i])).join(' ');
   const base = P.map(p => p.t); const cand = [];

@@ -79,6 +79,7 @@ function viewPathMap(){
   // Прогресс курса: одна тонкая полоса «уроков пройдено X из 15» (раньше были башни «Великая стена» — выглядели как Lego)
   { let full = 0; for(let L = 1; L <= NL; L++){ const sg = NODES.filter(([n]) => nodeAv7(L, n)); if(sg.length && sg.every(([n]) => nodeStars(L, n))) full++; }
     h += '<section class="wall107"><div class="wt107"><b>Курс</b><small>уроков пройдено ' + full + ' из ' + NL + '</small></div><div class="cbar114"><i style="width:' + Math.round(100 * got / Math.max(1, tot)) + '%"></i></div></section>'; }
+  h += '<a class="a1-entry" href="#oral-a1">Китайский А1 за два дня</a>';
   BOOKSEC107.forEach(([a, b, ru, zh, c]) => {
     h += '<h2 class="bs107 c-' + c + '"><small>Часть ' + ((a - 1) / 5 + 1) + ' · уроки ' + a + '–' + b + '</small><b>' + esc(ru) + '</b><span class="hz">' + esc(zh) + '</span></h2>';
     for(let L = a; L <= b && L <= NL; L++) h += unit107(L, cur, nx);
