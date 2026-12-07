@@ -1,9 +1,30 @@
+function a1EntryLink() {
+  return '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>Послушай вопрос и потренируй ответ</small></span><span class="a1-entry-arrow" aria-hidden="true">↗</span></a>';
+}
+
 // The hash identifies an in-shell screen. Only exam data goes into this store.
 (() => {
   const home = '#oral-a1', key = 'exam-a1.v2';
   const ids = a1Cards.map(c => c.id);
   const tracks = {practice:'Тренировка', review:'Работа над ошибками'};
-  const formats = {written:'Письменно', oral:'Устно'};
+  const formats = {oral:'Устно', written:'Письменно'};
+  const speakingFrames = [
+    '我叫…','我的朋友叫…','我的汉语老师叫…','我的英语老师叫…','…是我的汉语老师',
+    '…是我的好朋友','…是我的英语老师','我是中学生 / 我不是中学生','我是大学生 / 我不是大学生','…是大学生',
+    '我的朋友（不）是中学生','我的朋友（不）是大学生','我学汉语 / 我不学汉语','我（不）学西班牙语','我的好朋友（不）学英语',
+    '我的好朋友（不）学西班牙语','我的好朋友学…','我有…个好朋友','我打… / 我踢足球','我的朋友打…',
+    '我的朋友（没）有中文光盘','我今天（不）吃蛋糕','我（没）有文具盒','我今天（不）听音乐','我（没）有笔记本',
+    '我有…本笔记本','我有…个文具盒 / 我没有文具盒','今天（不）是我的生日','我（没）有中文光盘','我今天很高兴 / 我今天不高兴'
+  ];
+  const tones = [
+    {n:1,zh:'妈',py:'mā',label:'Ровно',cue:'Начни комфортно высоко и удержи высоту. Не делай русский ударный скачок.',line:'0,13 24,13 48,13 72,13 96,13'},
+    {n:2,zh:'麻',py:'má',label:'Вверх',cue:'Начни со средней высоты и подними голос к концу, как в коротком переспросе.',line:'0,36 24,34 48,27 72,17 96,7'},
+    {n:3,zh:'马',py:'mǎ',label:'Низко',cue:'Для отдельного слога опусти голос, задержись низко и мягко подними в конце. В фразе подъём может не звучать.',line:'0,27 24,40 48,45 72,35 96,22'},
+    {n:4,zh:'骂',py:'mà',label:'Резко вниз',cue:'Начни выше и быстро опусти голос. Меняй высоту, а не громкость.',line:'0,8 24,19 48,30 72,39 96,44'}
+  ];
+  let toneIndex = 0, listenOnly = false;
+  let voice = {ctx:'',phase:'idle'};
+  let soundTicket = 0, soundButton = null;
   const state = {marks:{}, errors:{}, runs:{}};
   let track = 'practice', format = '', volatile = false;
   const read = (name, session = false) => {
@@ -89,16 +110,119 @@
     if (track==='review') skipCleared(run);
     const resume = run && run.pos < run.ids.length;
     const empty = track === 'review' && !list.length && !resume;
-    return '<p class="a1-lead">'+ids.length+' вопросов для устного экзамена.</p>'+
+    return '<div class="a1-intro"><p class="a1-lead">Услышь вопрос. Ответь своими словами. Сверься с примером.</p><p class="a1-meta">'+ids.length+' вопросов экзамена · Устно или письменно</p></div>'+
       '<div class="a1-stats"><span><b>'+ids.filter(id=>state.marks[id]==='ok').length+' из '+ids.length+'</b> освоено</span>'+
       '<span><b>'+list.length+'</b> на повторение</span></div><div class="card a1-card">'+
       field('track','Что потренируем?',tracks,track,{practice:'Все вопросы',review:'Сложные вопросы'})+
       (empty?'<div class="a1-note"><p><b>Пока нечего повторять</b></p><p>Ответь на несколько вопросов в тренировке. Сложные вопросы появятся здесь.</p>'+
         action('practice','К тренировке')+'</div>':
-        field('format','Как ответишь?',formats,format,{written:'С проверкой на сайте',oral:'Сверка с примером'})+
+        field('format','Как ответишь?',formats,format,{written:'С проверкой на сайте',oral:'Вопрос на слух и запись'})+
         (track==='review'&&list.length?'<p class="a1-meta">'+esc([...new Set(list.map(id=>state.errors[id]).filter(Boolean))].join(' · '))+'</p>':'')+
         '<div class="a1-footer">'+primary('start',!format?'Выбери формат':resume?'Продолжить занятие':'Начать занятие',!format)+'</div>'+
-        (format?'<p class="a1-mobile-format a1-meta">'+(format==='written'?'Сайт проверит типовые ответы.':'Записи нет. Сверишь ответ с примером.')+'</p>':''))+'</div>';
+        (format?'<p class="a1-mobile-format a1-meta">'+(format==='written'?'Сайт проверит типовые ответы.':'Запиши себя и сравни с китайским образцом.')+'</p>':''))+'</div>';
+  }
+  function graph(line, spoken='') {
+    return '<svg class="a1-graph" viewBox="0 0 96 50" preserveAspectRatio="none" role="img" aria-label="'+
+      (spoken?'Схема тона и высота твоего голоса':'Условная схема высоты тона')+
+      '"><path d="M0 10H96M0 25H96M0 40H96"/> <polyline class="model" points="'+line+'"/>'+
+      (spoken?'<polyline class="spoken" points="'+spoken+'"/>':'')+'</svg>';
+  }
+  function tonesScreen() {
+    const t = tones[toneIndex];
+    const spoken = voice.contour?.map(([x,y])=>Math.round(x*96)+','+Math.round(47-y*44)).join(' ');
+    return '<p class="a1-lead">Тон меняет значение слова. Послушай, затем произнеси один слог, не целую фразу.</p>'+
+      '<div class="card a1-card"><fieldset><legend>Какой тон повторить?</legend><div class="a1-tone-picks">'+
+      tones.map((item,i)=>radio('tone',i,item.n+' · '+item.py,i===toneIndex)).join('')+
+      '</div></fieldset>'+recorder(true)+'<div class="a1-stimulus a1-tone-card"><div><span lang="zh">'+t.zh+'</span> <b>'+t.py+'</b> <span class="a1-meta">· '+t.label+'</span></div>'+
+      graph(t.line,spoken)+'<p class="a1-meta">'+(spoken?'Пунктир: схема тона. Сплошная: высота твоего голоса.':'Это схема движения высоты, не запись носителя.')+'</p></div>'+
+      '<p>'+t.cue+'</p><p class="a1-meta">Проверка ориентировочная: слышит движение высоты, но не оценивает согласные и гласные.</p></div>'+
+      '<div class="a1-side a1-sounds"><div><b>Два звука, на которых легко споткнуться</b><p><b>x</b> в <span lang="zh-Latn">xué</span>: кончик языка у нижних зубов, не русское «ш». <b>q</b> в <span lang="zh-Latn">qiú</span>: близко к мягкому «ч», но с заметным выдохом.</p></div></div>';
+  }
+  function recorder(tone=false) {
+    const reference = tone?action('audio-tone','▶ Эталон','b ghost','aria-label="Послушать эталон слога"'):'';
+    const soundMessage = tone?'<p class="a1-sound-message" role="status"></p>':'';
+    if (!a1Voice.available()) return '<div class="a1-note">'+
+      (tone?'<div class="a1-actions">'+reference+'</div>'+soundMessage:'')+
+      '<p>В этом браузере запись недоступна. Можно послушать образец и повторить вслух.</p></div>';
+    const active = ['arming','recording'].includes(voice.phase);
+    return '<div class="a1-rec" aria-label="'+(tone?'Микрофон для проверки тона':'Запись ответа')+'">'+
+      '<div class="a1-actions a1-rec-actions">'+reference+(active?action('record-stop',voice.phase==='arming'?'Отменить запрос':'Остановить запись','b ghost'):
+        action('record',voice.url?'Записать ещё раз':tone?'Записать слог':'Записать ответ','b ghost'))+
+      (voice.phase==='recording'?'<span class="a1-recording">● Идёт запись</span>':'')+'</div>'+soundMessage+
+      (voice.url?'<audio controls src="'+esc(voice.url)+'" aria-label="Прослушай свою запись"></audio>':'')+
+      (voice.verdict?'<p class="a1-tone-feedback" data-verdict="'+voice.verdict.status+'" role="status">'+esc(voice.verdict.message)+'</p>':'')+
+      (voice.message?'<p class="a1-meta" role="status">'+esc(voice.message)+'</p>':'')+
+      '<p class="a1-meta">'+(tone?'До 3 секунд, запись не отправляется.':'До 12 секунд. Запись остаётся в этой вкладке. Сайт не выставляет балл за фразу.')+'</p></div>';
+  }
+  function switchVoice(ctx) {
+    if (ctx===voice.ctx) return;
+    voice.abort?.abort();
+    if (voice.url) URL.revokeObjectURL(voice.url);
+    voice = {ctx,phase:'idle'};
+    stopSound();
+  }
+  function resetSoundButton() {
+    if (!soundButton) return;
+    const {button,label,aria} = soundButton;
+    button.textContent = label;
+    if (aria) button.setAttribute('aria-label',aria); else button.removeAttribute('aria-label');
+    soundButton = null;
+  }
+  function stopSound() {
+    soundTicket++;
+    resetSoundButton();
+    a1Audio.stop();
+    view.querySelectorAll('.a1-sound-message').forEach(el=>{el.textContent='';});
+  }
+  async function listen(text, slow=false, button) {
+    if (!text || ['arming','recording'].includes(voice.phase)) return;
+    if (soundButton?.button===button) return stopSound();
+    stopSound();
+    const ticket = soundTicket;
+    soundButton = {button,label:button.textContent,aria:button.getAttribute('aria-label')};
+    button.textContent = '■ Стоп'; button.setAttribute('aria-label','Остановить звук');
+    const message = button.closest('.a1-actions')?.nextElementSibling;
+    const paint = str=>{if(message?.classList.contains('a1-sound-message')) message.textContent=str;};
+    paint('Включаю звук…');
+    try {
+      await a1Audio.play(text,{slow});
+      if (ticket===soundTicket) paint('');
+    } catch (error) {
+      if (ticket===soundTicket) paint(error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
+    } finally {
+      if (ticket===soundTicket) resetSoundButton();
+    }
+  }
+  async function recordVoice(isTone) {
+    if (voice.phase!=='idle') return;
+    stopSound();
+    const keep = voice;
+    const abort = new AbortController();
+    keep.abort = abort;
+    keep.phase = 'arming'; keep.message = ''; keep.verdict = null; keep.contour = null;
+    if (keep.url) URL.revokeObjectURL(keep.url);
+    keep.url = '';
+    show();
+    try {
+      const capture = await a1Voice.record({signal:abort.signal,maxMs:isTone?2700:12000,tone:isTone?tones[toneIndex].n:undefined});
+      if (keep!==voice || abort.signal.aborted) { capture.cancel(); return; }
+      keep.capture = capture; keep.phase = 'recording'; show();
+      const result = await capture.done;
+      if (keep!==voice || abort.signal.aborted) return;
+      if (result.blob?.size) keep.url = URL.createObjectURL(result.blob);
+      keep.contour = result.contour;
+      keep.verdict = result.verdict;
+      if (!keep.url && !result.verdict) keep.message = 'Запись не получилась. Попробуй ещё раз.';
+    } catch (error) {
+      if (keep!==voice || abort.signal.aborted) return;
+      keep.message = error?.name==='NotAllowedError'?'Микрофон выключен. Разреши доступ в настройках сайта или продолжи без записи.':
+        error?.name==='NotFoundError'?'Микрофон не найден. Можно продолжить без записи.':'Не удалось записать звук. Проверь микрофон и попробуй ещё раз.';
+    } finally {
+      if (keep===voice && keep.abort===abort) {
+        keep.phase = 'idle'; keep.capture = null; keep.abort = null;
+        if (inExam()) show();
+      }
+    }
   }
   function resetItem(r) {
     Object.assign(r,{draft:'',hint:0,result:null,mark:'',drill:null});
@@ -133,7 +257,7 @@
     return t.kind==='build' ? r.draft.length===t.words.length : !!a1NormalizeAnswer(r.draft);
   }
   function oralResult() {
-    return {status:'open',message:'Сравни свой ответ с примером. Смысл и конструкция важнее точного совпадения слов.'};
+    return {status:'open',message:'Имя и факты могут быть другими. Сначала проверь, что ответил на сам вопрос, затем сравни порядок слов.'};
   }
   function skipCleared(r) {
     if (!r || r.result) return;
@@ -172,7 +296,11 @@
       (reply?'<p class="a1-meta">Твой ответ: <span lang="zh">'+esc(reply)+'</span></p>':'')+
       '<p>'+esc(result.message)+'</p><div class="a1-example"><p class="a1-meta">Пример ответа</p><div>'+phrase(example)+'</div>'+
       (oral || t.kind==='gap' || t.kind==='free'?'<p class="a1-meta">'+esc(c.meaning)+'</p>':'')+'</div>'+
-      '<p class="a1-meta">'+esc(c.tip)+'</p></section>';
+      (oral?'<div class="a1-actions a1-audio-controls">'+action('audio-answer','▶ Слушать ответ','b ghost')+action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать ответ медленнее"')+'</div><p class="a1-sound-message" role="status"></p>':'')+
+      '<div class="a1-coach"><b>'+(oral?'Шаблон для своего ответа':'На что обратить внимание')+'</b>'+
+      (oral?'<p class="a1-frame" lang="zh">'+esc(speakingFrames[Number(c.id)-1])+'</p>':'')+
+      '<p>'+esc(c.tip)+'</p></div></section>'+
+      (oral?recorder():'');
     if (self && !r.mark) return html+'<div class="a1-actions">'+action('again','Хочу повторить','b ghost')+action('ok','Получилось','b pri')+'</div>';
     if (self && r.mark) html += '<p class="a1-meta" role="status">'+(r.mark==='again'?'Добавлено в работу над ошибками.':'Отмечено как освоенное.')+'</p>';
     if (r.mark==='again') {
@@ -188,29 +316,38 @@
     let body;
     if (r.result) body = feedback(c,t,r,oral);
     else {
-      body = oral?'<div class="a1-note"><h2>Ответь вслух</h2><p>Записи нет. После ответа открой пример и оцени себя.</p></div>':exercise(t,r);
+      body = oral?'<div class="a1-oral-intro"><h2>Ответь вслух</h2><p>Можно ответить своими словами. Если запишешься, сможешь сравнить свой голос с образцом.</p></div>'+recorder():exercise(t,r);
       body += (r.hint?'<p class="a1-note" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+'<div class="a1-actions">'+
-        primary('check',oral?'Сверить с примером':'Проверить',!oral && !ready(t,r))+
+        primary('check',oral?'Показать пример':'Проверить',oral?voice.phase!=='idle':!ready(t,r))+
         (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Подсказка'):'')+'</div>';
     }
     return '<div class="card a1-card"><div class="a1-lesson-meta"><span>'+formats[format]+' · '+esc(c.topic)+'</span><span>Вопрос '+(r.pos+1)+' из '+r.ids.length+'</span></div>'+
       '<progress aria-label="Пройдено вопросов" value="'+r.pos+'" max="'+r.ids.length+'"></progress>'+
-      '<div class="a1-stimulus"><div class="a1-question">'+phrase(c.question+'|'+c.pinyin)+'</div><p class="a1-meta">'+esc(c.translation)+'</p></div>'+body+'</div>';
+      '<div class="a1-stimulus">'+(oral&&listenOnly?'<p class="a1-listening-title">Вопрос на слух</p>':
+        '<div class="a1-question">'+phrase(c.question+'|'+c.pinyin)+'</div><p class="a1-meta">'+esc(c.translation)+'</p>')+
+      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать','b ghost','aria-label="Послушать вопрос"')+action('audio-question-slow','Медленнее','a1-link','aria-label="Послушать вопрос медленнее"')+(oral?action('listen-only',listenOnly?'Показать текст':'Скрыть текст'):'')+'</div><p class="a1-sound-message" role="status"></p></div>'+body+'</div>';
   }
   function show(focus=false) {
-    const k = routeKey(), r = Object.hasOwn(state.runs,k) ? state.runs[k] : null;
+    if (soundButton) stopSound();
+    const k = routeKey(), isTone = k==='tones', r = Object.hasOwn(state.runs,k) ? state.runs[k] : null;
     if (r) {
       [track,format] = k.split('/');
       if (track==='review') skipCleared(r);
     }
     const oral = format==='oral';
+    const c = r && a1Cards[Number(r.ids[r.pos])-1];
+    switchVoice(isTone?'tone:'+toneIndex:oral&&c?k+':'+c.id:'');
     view.onclick = null;
     document.getElementById('sub').innerHTML = '';
     document.getElementById('ctlbar').style.display = 'none';
-    view.innerHTML = '<section id="oral-a1">'+(r && r.pos===r.ids.length?'':action('back','‹ '+(r?'К выбору занятия':st.tab==='path'?'К пути':'К практике')))+
-      '<h1 tabindex="-1">'+(r?tracks[track]:'Подготовка к экзамену А1')+'</h1>'+(r?lesson(r,oral):setup())+
+    view.innerHTML = '<section id="oral-a1">'+(r && r.pos===r.ids.length?'':'<div class="a1-toolbar">'+
+      action('back','‹ '+(r||isTone?'К выбору занятия':st.tab==='path'?'К пути':'К практике'))+
+      (!r&&!isTone?action('tones','Тоны и звуки','a1-link a1-tone-nav'):'')+'</div>')+
+      '<h1 tabindex="-1">'+(isTone?'Четыре тона':r?tracks[track]:'Подготовка к экзамену А1')+'</h1>'+
+      (isTone?tonesScreen():r?lesson(r,oral):setup())+
       '<div id="a1-save-notice" '+(volatile?'':'hidden')+'><p class="a1-note a1-warning" role="status">Браузер не сохранил прогресс на устройстве. Не закрывай эту вкладку до конца занятия.</p></div></section>';
     const root = view.firstElementChild;
+    if (voice.phase!=='idle') root.querySelectorAll('[data-a1^=audio-]').forEach(btn=>{btn.disabled=true;});
     if (focus) { root.querySelector('h1').focus({preventScroll:true}); window.scrollTo(0,0); }
     const t = r && a1Tasks[Number(r.ids[r.pos])-1];
     function updateDraft(value) {
@@ -223,6 +360,11 @@
     root.onchange = e => {
       const el = e.target;
       if (el.name==='answer') updateDraft(el.value);
+      if (el.name==='tone' && isTone) {
+        toneIndex = Number(el.value);
+        show();
+        view.querySelector('[name=tone]:checked')?.focus();
+      }
       if (el.name==='track' || el.name==='format') {
         if (el.name==='track') track = el.value; else format = el.value;
         show();
@@ -238,7 +380,17 @@
       const b = e.target.closest('[data-a1]');
       if (!b) return;
       const act = b.dataset.a1;
-      if (act==='back') return back();
+      if (act==='back') { switchVoice(''); stopSound(); return back(); }
+      if (act==='tones') return navigate(home+'/tones');
+      if (act==='listen-only' && oral) { listenOnly=!listenOnly; show(); view.querySelector('[data-a1=listen-only]')?.focus(); return; }
+      if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,false,b);
+      if (act==='audio-question' || act==='audio-question-slow') return listen(c?.question,act.endsWith('slow'),b);
+      if (act==='audio-answer' || act==='audio-answer-slow') return listen(c?.answer,act.endsWith('slow'),b);
+      if (act==='record' && (isTone || oral&&c)) return recordVoice(isTone);
+      if (act==='record-stop') {
+        if (voice.capture) return voice.capture.stop();
+        voice.abort?.abort(); voice.abort=null; voice.phase='idle'; return show();
+      }
       if (act==='start') return start();
       if (act==='practice') { track='practice'; show(); view.querySelector('[name=track]:checked').focus(); return; }
       if (!r || !t) return;
@@ -275,14 +427,15 @@
   route = function() {
     const result = shellRoute.apply(this,arguments);
     if (inExam()) show();
+    else { switchVoice(''); stopSound(); }
     return result;
   };
   document.addEventListener('click', e => {
     if (e.target.closest('.a1-entry')) { e.preventDefault(); navigate(home); }
-    else if (inExam() && e.target.closest('#nav button, .profbtn')) history.replaceState(null,'',location.pathname+location.search);
+    else if (inExam() && e.target.closest('#nav button, .profbtn')) { switchVoice(''); stopSound(); history.replaceState(null,'',location.pathname+location.search); }
   },true);
   window.addEventListener('hashchange', () => {
     if (inExam()) show(true);
-    else if (view.querySelector('#oral-a1')) { route(); view.querySelector('.a1-entry')?.focus(); }
+    else if (view.querySelector('#oral-a1')) { switchVoice(''); stopSound(); route(); view.querySelector('.a1-entry')?.focus(); }
   });
 })();

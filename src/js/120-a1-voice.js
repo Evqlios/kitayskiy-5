@@ -1,0 +1,173 @@
+// Local Mandarin syllable pitch practice. It measures pitch movement, not spoken text,
+// vowel/consonant accuracy or sentence intonation. No audio is stored or sent anywhere.
+const a1Voice = (() => {
+  const available = () => !!(globalThis.isSecureContext && globalThis.MediaRecorder &&
+    globalThis.navigator?.mediaDevices?.getUserMedia);
+  const height = (hz) => 12 * Math.log2(hz);
+  const median = values => {
+    const s = [...values].sort((a,b)=>a-b), middle = Math.floor(s.length/2);
+    return s.length%2 ? s[middle] : (s[middle-1]+s[middle])/2;
+  };
+  const instructions = {
+    1:'Удержи звук на одной высоте, не скатывайся вниз.',
+    2:'Начни ниже и плавно подними голос к концу слога.',
+    3:'Сначала опусти голос, затем немного подними к концу. Это упражнение на один слог.',
+    4:'Начни выше и сразу опусти голос к концу слога.'
+  };
+  const unclear = message => ({status:'unclear',observed:null,message});
+  const unsure = 'По записи не удалось уверенно определить движение голоса. Произнеси один слог чуть протяжнее, в тишине.';
+  const failure = () => ({contour:[],verdict:unclear(unsure)});
+
+  function downsample(samples, rate) {
+    const step=Math.max(1,Math.round(rate/8000)), out=new Float32Array(Math.floor(samples.length/step));
+    for(let i=0;i<out.length;i++) {
+      let sum=0;
+      for(let j=0;j<step;j++) sum+=samples[i*step+j];
+      out[i]=sum/step;
+    }
+    return [out,rate/step];
+  }
+
+  // Difference-function pitch estimator; small frame strides keep this cheap on mobile.
+  function pitchAt(samples, start, rate) {
+    const length=Math.ceil(rate*.029), minLag=Math.floor(rate/450), maxLag=Math.ceil(rate/65);
+    let mean=0, energy=0;
+    for(let i=0;i<length;i++) mean+=samples[start+i];
+    mean/=length;
+    for(let i=0;i<length;i++) energy+=(samples[start+i]-mean)**2;
+    if(Math.sqrt(energy/length)<.006) return null;
+    const dd=new Float32Array(maxLag+1);
+    let sum=0;
+    for(let lag=1;lag<=maxLag;lag++) {
+      let d=0;
+      for(let j=0;j<length;j++) d+=(samples[start+j]-samples[start+j+lag])**2;
+      sum+=d;
+      dd[lag]=sum ? d*lag/sum : 1;
+    }
+    for(let lag=minLag;lag<maxLag;lag++) {
+      if(dd[lag]>.17) continue;
+      while(lag+1<maxLag && dd[lag+1]<dd[lag]) lag++;
+      const a=dd[lag-1],b=dd[lag],c=dd[lag+1];
+      const delta=(a-2*b+c)>1e-8 ? (a-c)/(2*(a-2*b+c)) : 0;
+      return rate/(lag+Math.max(-.5,Math.min(.5,delta)));
+    }
+    return null;
+  }
+
+  // A conservative estimate on one isolated voiced syllable. Multiple substantial
+  // voiced islands, octave jumps, and insufficient contrast return no judgment.
+  function analyze(pcm, sampleRate, expected) {
+    if(![1,2,3,4].includes(expected)||!Number.isFinite(sampleRate)||sampleRate<4000||
+      !pcm?.length||pcm.length/sampleRate<.23||pcm.length/sampleRate>14) return failure();
+    const [samples,rate]=downsample(pcm,sampleRate), frames=[];
+    const stride=Math.floor(rate*.02), window=Math.ceil(rate*.029)+Math.ceil(rate/65);
+    for(let i=0;i+window<=samples.length;i+=stride) frames.push(pitchAt(samples,i,rate));
+    const first=frames.findIndex(Number.isFinite);
+    let last=frames.length-1;
+    while(last>=0&&!Number.isFinite(frames[last])) last--;
+    if(first<0||last-first<9||last-first>78) return failure();
+    const segment=frames.slice(first,last+1), values=segment.map(v=>v===null?null:height(v));
+    const count=values.filter(Number.isFinite).length;
+    if(count/values.length<.72) return failure();
+    let gap=0, prev=null;
+    for(const v of values) {
+      if(v===null) { if(++gap>=5) return failure(); continue; }
+      if(prev!==null&&Math.abs(v-prev)>8) return failure();
+      gap=0;
+      prev=v;
+    }
+    const smoothed=values.map((v,i)=>v===null?null:median(values.slice(Math.max(0,i-2),i+3).filter(Number.isFinite)));
+    const average = (from,to) => median(smoothed.slice(Math.floor(smoothed.length*from),Math.ceil(smoothed.length*to)).filter(Number.isFinite));
+    const a=average(0,.25), mid=average(.36,.67), b=average(.76,1), voiced=smoothed.filter(Number.isFinite);
+    if(![a,mid,b].every(Number.isFinite)) return failure();
+    const ordered=[...voiced].sort((x,y)=>x-y);
+    const spread=ordered[Math.floor((ordered.length-1)*.9)]-ordered[Math.floor((ordered.length-1)*.1)];
+    const center=median(voiced), scale=Math.max(10,spread*1.5);
+    const contour=smoothed.flatMap((v,i)=>v===null?[]:[[i/(smoothed.length-1),Math.max(.03,Math.min(.97,.5+(v-center)/scale))]]);
+    let observed=null;
+    if(a-mid>=2&&b-mid>=2) observed=3;
+    else if(b-a>=3.2&&mid>=a-.8&&b>=mid+.7) observed=2;
+    else if(a-b>=3.2&&mid<=a+.8&&mid>=b+.7) observed=4;
+    else if(spread<=2&&Math.max(a,mid,b)-Math.min(a,mid,b)<=1.6) observed=1;
+    if(observed===null) return {contour,verdict:unclear(unsure)};
+    // A level sample and the low variant of tone 3 cannot be distinguished here.
+    if(expected===3&&observed===1) return {contour,verdict:unclear('Голос звучал ровно. Для третьего тона отдельно потренируй спуск и подъём. В связной речи подъём может быть слабее.')};
+    const status=observed===expected?'match':'different';
+    return {contour,verdict:{status,observed,message:status==='match'?
+      'Движение голоса похоже на образец. Послушай запись и сравни звучание слога.':
+      'Движение голоса отличается от образца. '+instructions[expected]}};
+  }
+
+  async function record({signal, maxMs=3000, tone}={}) {
+    if(!available()) throw new Error('Микрофон здесь недоступен. Открой сайт в браузере по HTTPS.');
+    if(signal?.aborted) throw new DOMException('Запись отменена','AbortError');
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    let tracksStopped=false;
+    const stopTracks=()=>{
+      if(tracksStopped)return;
+      tracksStopped=true;
+      stream.getTracks().forEach(track=>track.stop());
+    };
+    if(signal?.aborted) {stopTracks();throw new DOMException('Запись отменена','AbortError');}
+    let recorder, ctx=null;
+    try {
+      recorder=new MediaRecorder(stream);
+      const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
+      if([1,2,3,4].includes(tone)&&Context) {
+        try {ctx=new Context();} catch { /* Playback still works. */ }
+      }
+    } catch(e) {stopTracks();throw e;}
+    const closeAudio=()=>{if(ctx&&ctx.state!=='closed') { try{ctx.close().catch(()=>{});}catch{} }};
+    let timeout, cancelled=false, resolve,reject, settled=false;
+    const chunks=[], done=new Promise((ok,failed)=>{resolve=ok;reject=failed;});
+    // A caller may cancel before awaiting done; that should not create a global rejection.
+    done.catch(()=>{});
+    const abortError=()=>new DOMException('Запись отменена','AbortError');
+    function finish(error,result) {
+      if(settled)return;
+      settled=true;
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort',cancel);
+      stopTracks();
+      closeAudio();
+      if(error) reject(error); else resolve(result);
+    }
+    function stop() {
+      clearTimeout(timeout);
+      if(recorder.state!=='inactive') {try{recorder.stop();}catch(e){finish(e);}}
+      stopTracks();
+    }
+    function cancel() {
+      cancelled=true;
+      stop();
+      finish(abortError());
+    }
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    recorder.onerror=e=>finish(e.error||new Error('Не получилось записать звук.'));
+    recorder.onstop=async()=>{
+      if(settled)return;
+      if(cancelled) {finish(abortError());return;}
+      const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||''});
+      if(!blob.size){finish(new Error('Запись пустая. Попробуй ещё раз.'));return;}
+      let result={contour:[],verdict:null};
+      if([1,2,3,4].includes(tone)) {
+        result=failure();
+        try{
+          if(ctx) {
+            const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+            result=analyze(audio.getChannelData(0),audio.sampleRate,tone);
+          }
+        }catch{/* Some browsers cannot decode the microphone's format; keep playback. */}
+      }
+      if(cancelled) return;
+      finish(null,{blob,...result});
+    };
+    signal?.addEventListener('abort',cancel,{once:true});
+    try {
+      recorder.start();
+      timeout=setTimeout(stop,Math.max(400,Math.min(12000,Number(maxMs)||3000)));
+    } catch(e) {finish(e);throw e;}
+    return {stop,cancel,done};
+  }
+  return Object.freeze({available,record,analyze});
+})();

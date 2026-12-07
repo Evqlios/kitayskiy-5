@@ -10,6 +10,17 @@ const srv = http.createServer((q, r) => { let f = path.join(cur.ROOT, decodeURIC
   await p.goto('http://localhost:8766/beta.html'); await p.evaluate(() => localStorage.setItem('hz5how', '1')); await p.reload(); await p.waitForTimeout(2500);
   const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const a = r && (r.active || r.waiting || r.installing); const ks = await caches.keys(); const c = ks.includes('hz5-beta') ? (await (await caches.open('hz5-beta')).keys()).map(x => x.url) : []; return { script: a && a.scriptURL, caches: ks, cached: c }; });
   out.sw = sw; if (!/sw-beta\.js$/.test(sw.script || '')) out.problems.push('воркер Beta не зарегистрирован: ' + sw.script); if (!sw.cached.some(u => /beta\.html$/.test(u))) out.problems.push('страница не в кэше');
+  const sprite = '/assets/a1/mandarin-v1.mp3';
+  const onlineSize = await p.evaluate(async u => {
+    const r = await fetch(u);
+    return r.ok ? (await r.arrayBuffer()).byteLength : 0;
+  }, sprite);
+  await p.waitForFunction(async u => !!await (await caches.open('hz5-static')).match(new URL(u,location.href)), sprite, {timeout:5000});
+  await ctx.setOffline(true);
+  const offlineSize = await p.evaluate(async u => (await (await fetch(u)).arrayBuffer()).byteLength, sprite);
+  await ctx.setOffline(false);
+  if (onlineSize<1000 || onlineSize!==offlineSize) out.problems.push('нет сохранённой офлайн-озвучки А1');
+  out.a1AudioCached = onlineSize===offlineSize && onlineSize>0;
   out.label = await p.evaluate(() => { st.tab = 'stats'; route(); return (document.getElementById('ver25') || {}).textContent; }); if (!/Beta/.test(out.label || '')) out.problems.push('подпись версии: ' + out.label);
   // откат: самая новая страница siteNN.html ставит свой воркер поверх (имя берём из репозитория, а не из константы: аудит 1.3)
   const RB = fs.readdirSync(cur.ROOT).filter(f => /^site\d+\.html$/.test(f)).sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4))).pop(); const RBN = RB.replace('.html', '');

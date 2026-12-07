@@ -103,7 +103,7 @@ const key = 'exam-a1.v2';
       await root.getByLabel('Работа над ошибками').check();
       await root.getByText('Имя · Связка 是',{exact:true}).waitFor();
       await root.getByLabel('Устно').check(); await act('start');
-      await root.getByText(/Записи нет/).waitFor();
+      await root.getByText(/Сайт не выставляет балл за фразу/).waitFor();
       await act('check');
       assert(await root.getByRole('heading',{name:'Самопроверка'}).isVisible());
       await act('ok'); await root.getByText('Отмечено как освоенное.').waitFor(); await act('next'); await act('check'); await act('ok'); await act('next');

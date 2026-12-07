@@ -1,0 +1,103 @@
+// Offline local fixture: real Chromium decoding + tap to play bundled Mandarin.
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const fs = require('node:fs');
+const {chromium} = require('playwright');
+const {ROOT} = require('./cur');
+
+(async () => {
+  const sprite='assets/a1/mandarin-v1.mp3';
+  const audio=fs.readFileSync(path.join(ROOT,sprite));
+  const source=['src/data/a1-cards.js','src/data/a1-audio.js','src/js/120-a1-voice.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
+  const demo=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{};
+  let loads=0, fail=false;
+  const server=http.createServer((req,res)=>{
+    if (req.url==='/'+sprite) {
+      loads++;
+      if (fail) return res.writeHead(503).end();
+      return res.writeHead(200,{'Content-Type':'audio/mpeg'}).end(audio);
+    }
+    if (req.url!=='/') return res.writeHead(404).end();
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(
+      '<button id="play">Play</button><button id="slow">Slow</button><script>'+source+
+      `window.results=[];
+      for(const [id,slow] of [['play',false],['slow',true]]) {
+        document.getElementById(id).onclick=()=>{
+          window.pending=a1Audio.play('妈',{slow}).then(
+            r=>window.results.push(r.source),e=>window.results.push(e.name+': '+e.message)
+          );
+        };
+      }</script>`
+    );
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+server.address().port;
+  const browser=await chromium.launch({...demo,args:['--disable-background-networking','--proxy-server=http://127.0.0.1:1']});
+  try {
+    const context=await browser.newContext({serviceWorkers:'block'});
+    await context.route(/^https?:\/\//,r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+    const page=await context.newPage(), errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);
+    const audit=await page.evaluate(async(sprite)=>{
+      const assert=(condition,reason)=>{if(!condition) throw Error(reason);};
+      const ctx=new AudioContext();
+      const pack=await (await fetch(sprite)).arrayBuffer();
+      try{
+        for(const card of a1Cards) for(const asset of [card.question,card.answer]) assert(a1Audio.hasClip(asset),'Missing '+asset);
+        for(const ma of ['妈','麻','马','骂','mā','má','mǎ','mà']) assert(a1Audio.hasClip(ma),'Missing '+ma);
+        const entries=Object.entries(a1AudioIndex), lengths=[];
+        let end=0, checkedVerdicts=0;
+        for (const [text,[a,n,b,s]] of entries) {
+          assert(a===end&&b===a+n&&n>500&&s>500&&b+s<=pack.byteLength,'Bad MP3 index '+text);
+          end=b+s;
+          const regular=await ctx.decodeAudioData(pack.slice(a,a+n));
+          const slow=await ctx.decodeAudioData(pack.slice(b,b+s));
+          for (const sample of [regular,slow]) {
+            const floats=sample.getChannelData(0);
+            assert(floats.some(v=>Math.abs(v)>.07),'Silent audio '+text);
+          }
+          assert(slow.duration>regular.duration*1.18,'Slow audio not distinct '+text);
+          lengths.push([regular.duration,slow.duration]);
+          if (text.length===1 && '妈麻马骂'.includes(text)) {
+            const expected='妈麻马骂'.indexOf(text)+1;
+            for (const [speed,clip] of [['normal',regular],['slow',slow]]) {
+              const {verdict,contour}=a1Voice.analyze(clip.getChannelData(0),clip.sampleRate,expected);
+              assert(verdict.status==='match'&&verdict.observed===expected,'Coach and reference disagree: '+text+' @ '+speed+' → '+JSON.stringify(verdict));
+              assert(contour.length>=10,'No drawn contour for '+text+' @ '+speed);
+              checkedVerdicts++;
+            }
+          }
+        }
+        assert(end===pack.byteLength,'Unindexed audio');
+        return {clips:entries.length,decoded:lengths.length*2,checkedVerdicts};
+      } finally {await ctx.close();}
+    },sprite);
+    assert.ok(audit.clips>=64);
+    assert.equal(audit.decoded,audit.clips*2);
+    assert.equal(audit.checkedVerdicts,8);
+    const baseline=loads;
+    await page.locator('#play').click();await page.waitForFunction(()=>results.length===1);
+    await page.locator('#slow').click();await page.waitForFunction(()=>results.length===2);
+    assert.deepEqual(await page.evaluate(()=>results),['recording','recording']);
+    assert.equal(loads,baseline+1,'The sprite should be requested once by the player');
+    await page.locator('#play').click();
+    await page.evaluate(()=>a1Audio.stop());
+    await page.waitForFunction(()=>results.length===3);
+    assert.match(await page.evaluate(()=>results[2]),/^AbortError/);
+    assert.deepEqual(errors,[]);
+    await context.close();
+
+    // A failure must be visible when there is no compatible on-device Mandarin voice.
+    fail=true;
+    const fresh=await browser.newContext({serviceWorkers:'block'});
+    await fresh.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[]}}));
+    const p=await fresh.newPage();
+    await p.goto(base);await p.locator('#play').click();
+    await p.waitForFunction(()=>results.length===1);
+    assert.match(await p.evaluate(()=>results[0]),/Не удалось загрузить озвучку/);
+    await fresh.close();
+    console.log('A1 audio:',JSON.stringify(audit),'reference play, slow play, stop and 503 fallback passed');
+  } finally {await browser.close();server.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

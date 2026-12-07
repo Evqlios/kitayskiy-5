@@ -1,0 +1,80 @@
+// Browser UI, mocked microphone and local server only. The engine has independent PCM/capture tests.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const http=require('node:http');
+const {chromium,devices}=require('playwright');
+const {ROOT}=require('./cur');
+
+(async()=>{
+  const srv=http.createServer((req,res)=>{
+    const url=new URL(req.url,'http://localhost');
+    if(url.pathname==='/assets/a1/mandarin-v1.mp3') {
+      res.setHeader('Content-Type','audio/mpeg');
+      return fs.createReadStream(path.join(ROOT,'assets/a1/mandarin-v1.mp3')).pipe(res);
+    }
+    if(url.pathname!=='/beta.html') return res.writeHead(404).end();
+    res.setHeader('Content-Type','text/html; charset=utf-8');
+    fs.createReadStream(path.join(ROOT,'beta.html')).pipe(res);
+  });
+  await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
+  const base='http://127.0.0.1:'+srv.address().port;
+  const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
+  try {
+    for(const deny of [false,true]) {
+      const c=await b.newContext({...devices['Pixel 5'],permissions:['microphone'],serviceWorkers:'block'});
+      await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+      await c.addInitScript(deny=>{
+        localStorage.setItem('hz5ask',String(Date.now()));
+        if(deny) navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('fixture denied','NotAllowedError'));
+      },deny);
+      const p=await c.newPage(); p.setDefaultTimeout(5500);
+      const errs=[];p.on('pageerror',e=>errs.push(e.message));
+      await p.goto(base+'/beta.html');
+      await p.locator('.a1-entry').tap();
+      const root=p.locator('#oral-a1');
+      const act=name=>root.locator('[data-a1="'+name+'"]').first().tap();
+      await act('tones');
+      await root.getByRole('heading',{name:'Четыре тона'}).waitFor();
+      await root.getByLabel(/2 · má/).tap();
+      await root.getByText(/подними голос/).waitFor();
+      if (!deny && process.env.A1_VOICE_SHOTS) await p.screenshot({path:path.join(process.env.A1_VOICE_SHOTS,'mobile-tones.png')});
+      await act('record');
+      if(deny) {
+        await root.getByText(/Микрофон выключен/).waitFor();
+        await act('back'); await root.getByRole('heading',{name:'Подготовка к экзамену А1'}).waitFor();
+      } else {
+        await root.getByText(/Идёт запись/).waitFor();
+        await root.locator('audio').waitFor();
+        await root.locator('[data-verdict]').waitFor();
+        const blob=root.locator('audio');
+        assert.match(await blob.getAttribute('src'),/^blob:/);
+        await p.goBack();
+        await root.getByLabel('Устно').tap(); await act('start');
+        const audioRequest=p.waitForResponse(r=>r.url().endsWith('/assets/a1/mandarin-v1.mp3')&&r.ok());
+        await act('audio-question'); await audioRequest;
+        await root.getByRole('button',{name:'Остановить звук'}).waitFor();
+        await act('audio-question');
+        await root.getByRole('button',{name:'Послушать вопрос',exact:true}).waitFor();
+        await act('listen-only'); await root.getByText('Вопрос на слух',{exact:true}).waitFor();
+        assert.equal(await root.locator('.a1-question').count(),0);
+        await act('listen-only'); await root.locator('.a1-question').waitFor();
+        await act('record');
+        await root.getByText(/Идёт запись/).waitFor();
+        await p.waitForTimeout(400);
+        await act('record-stop');
+        await root.locator('audio').waitFor();
+        const phrase=await root.locator('audio').getAttribute('src');
+        await act('check'); await root.getByRole('heading',{name:'Самопроверка'}).waitFor();
+        assert.equal(await root.locator('audio').getAttribute('src'),phrase);
+        if (process.env.A1_VOICE_SHOTS) await p.screenshot({path:path.join(process.env.A1_VOICE_SHOTS,'mobile-oral-review.png')});
+        await act('ok'); await act('next');
+        assert.equal(await root.locator('audio').count(),0);
+        assert.equal(await p.evaluate(url=>fetch(url).then(()=>false,()=>true),phrase),true);
+      }
+      assert.deepEqual(errs,[]);
+      await c.close();
+      console.log('PASS Android viewport:',deny?'microphone denied, navigation preserved':'tone and phrase recorded, phrase retained for the example, then removed');
+    }
+  }finally{await b.close();srv.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

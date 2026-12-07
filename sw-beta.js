@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(Promise.race([net, slow]).then(res => (res && res.status < 500) ? res : fromCache().then(m => m || net)).catch(() => fromCache().then(m => m || Response.error())));
     return;
   }
-  if(STATIC.test(u.pathname)){
+  if(STATIC.test(u.pathname) || (u.origin===location.origin && /\/assets\/a1\/mandarin-v1\.mp3$/.test(u.pathname))){
     // звук приходит запросами Range (кусками): если целый файл уже в кэше, отдаём нужный кусок (206); иначе — из сети
     // site53: звук и иконки лежат в отдельном кэше hz5-static (имя не hz5-siteNN), его не чистит activate — новая версия не стирает скачанный звук
     e.respondWith(caches.open('hz5-static').then(async c => {
