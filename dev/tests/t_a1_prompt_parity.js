@@ -14,22 +14,15 @@ const key = x => x.replace(/[？。！？\s]/gu,'');
 const soundMatch = x => x.replaceAll('吗','嘛');
 let checked = 0;
 for (const voice of ['female','male']) {
-  const pack = readFileSync(join(root,'assets/a1/mandarin-v'+(voice==='male'?'7-male':'7-female')+'.mp3'));
+  const pack = readFileSync(join(root,'assets/a1/mandarin-v'+(voice==='male'?'8-male':'8-female')+'.mp3'));
   assert.equal(Object.keys(audit[voice]).length,cards.length);
   for (const card of cards) {
     const expected = key(card.question), offsets=index[voice][expected], rows=audit[voice][expected];
-    assert.equal(rows.length,2);
-    for (const [i,[heard,sha]] of rows.entries()) {
-      // The male slow Q23 was transcribed with hé spelled 何 by Whisper Small;
-      // 盒, 和 and 何 have the same standard Mandarin pronunciation here.
-      const normalized = voice==='male' && card.id==='23' && i===1 && heard==='你有文具何吗'
-        ? '你有文具盒吗' : heard;
-      assert.equal(soundMatch(normalized),soundMatch(expected),voice+' Q'+card.id+' speed '+i);
-      const [start,bytes]=offsets.slice(2*i,2*i+2);
-      assert.equal(createHash('sha256').update(pack.subarray(start,start+bytes)).digest('hex'),sha,voice+' Q'+card.id+' speed '+i);
-      checked++;
-    }
+    const [heard,sha]=rows, [start,bytes]=offsets;
+    assert.equal(soundMatch(heard),soundMatch(expected),voice+' Q'+card.id);
+    assert.equal(createHash('sha256').update(pack.subarray(start,start+bytes)).digest('hex'),sha,voice+' Q'+card.id);
+    checked++;
   }
 }
-assert.equal(checked,120);
-console.log('PASS exact question-to-audited-audio binding for all '+checked+' normal/slow exam prompts');
+assert.equal(checked,60);
+console.log('PASS exact question-to-audited-audio binding for all '+checked+' exam question recordings');

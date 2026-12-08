@@ -133,3 +133,27 @@ are an evidence check for wording, not a human listening test or tone score.
 For male slow question 23, 盒 was written as the same-sounding hé
 (和 by Sherpa, 何 by Whisper Small, 合 by Whisper Base); the binding test
 allows only this narrow orthographic equivalent for that clip.
+## v8 — speed from one source recording per clip
+
+Female Xiaoxiao and male Yunyang remain the same native Mandarin voices as
+the main course and v7. Each v8 pack contains 101 byte-for-byte v7 normal
+clips (including the four calibrated tone references per voice), indexed by
+[offset, byte length]. The 202 independently generated Edge -40% variants
+are no longer used by A1. Slower/faster playback should use the same
+recording, preserve pitch and leave the original speed option available.
+Old immutable v7 files can remain available to older cached builds.
+
+An offline FFmpeg analysis found no clipped samples (normal voiced content
+peaks below 0.82 of full scale) and no general increase in high-frequency
+energy in the old slow clips. The median at question/phrase boundaries
+outside the active vocal span was roughly 5.4 dB louder at the old slow
+setting for each voice. For question 04 normal versus old slow:
+Xiaoxiao −79.51→−72.20 dBFS; Yunyang −74.56→−67.30 dBFS. This objective
+comparison is consistent with a more audible boundary artifact but is not
+a perception test, and it does not diagnose a particular listener's
+device or every rough sound during an utterance. No blanket EQ, denoising
+or recompression was applied: near-silent boundaries and little rumble on
+the normal source give no evidence for aggressive processing, and some
+of its high-frequency energy is useful Mandarin sibilance. Pitch and tones
+must be verified on real hardware before making claims about perceived
+quality. Two v8 packs total 2,372,002 bytes, versus 5,851,682 v7 bytes.

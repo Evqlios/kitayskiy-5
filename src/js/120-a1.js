@@ -19,7 +19,9 @@ function a1EntryLink() {
   let toneIndex = 0, questionVisible = false, autoQuestion = '';
   let voice = {ctx:'',phase:'idle'}, full = {ctx:'',phase:'idle'};
   const readSpeaker = () => { try {return localStorage.getItem('a1-speaker')==='male'?'male':'female';} catch {return 'female';} };
-  let speaker = readSpeaker();
+  let speaker = readSpeaker(), playbackRate=1;
+  try {playbackRate=a1Audio.speed(localStorage.getItem('a1-rate'));} catch {}
+  const displayRate=value=>Number(value).toFixed(2).replace(/0$/,'').replace(/\.0$/,'').replace('.',',')+'×';
   const micActive = () => ['arming','recording'].includes(full.phase) || ['arming','recording'].includes(voice.phase);
   let soundTicket = 0, soundButton = null;
   const state = {marks:{}, errors:{}, runs:{}};
@@ -167,7 +169,6 @@ function a1EntryLink() {
       examples.map((ex,i)=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
         '<p class="a1-meta">'+esc(ex.ru)+'</p>'+
         (i===0?'<div class="a1-actions">'+action('audio-answer','▶ Слушать этот пример','b ghost')+
-          action('audio-answer-slow','Медленнее','a1-link','aria-label="Послушать этот пример медленнее"')+
           '</div><p class="a1-sound-message" role="status"></p>':'')+'</div>').join('')+'</div></details>';
   }
   function fullPanel() {
@@ -258,7 +259,7 @@ function a1EntryLink() {
     a1Audio.stop();
     view.querySelectorAll('.a1-sound-message').forEach(el=>{el.textContent='';});
   }
-  async function listen(text, slow=false, button, auto=false) {
+  async function listen(text, button) {
     if (!text || !button || micActive()) return;
     if (soundButton?.button===button) return stopSound();
     view.querySelectorAll('#oral-a1 audio').forEach(el=>el.pause());
@@ -270,7 +271,7 @@ function a1EntryLink() {
     const paint = str=>{if(message?.classList.contains('a1-sound-message')) message.textContent=str;};
     paint('Включаю звук…');
     try {
-      await a1Audio.play(text,{slow,auto,voice:button.dataset.a1==='audio-tone'?'reference':speaker,onPlaying:()=>{if(ticket===soundTicket)paint('');}});
+      await a1Audio.play(text,{rate:playbackRate,voice:button.dataset.a1==='audio-tone'?'reference':speaker,onPlaying:()=>{if(ticket===soundTicket)paint('');}});
       if (ticket===soundTicket) paint('');
     } catch (error) {
       if (ticket===soundTicket) paint(error?.name==='NotAllowedError' ? 'Браузер не включил звук сам. Нажми «Слушать вопрос».' : error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
@@ -419,8 +420,9 @@ function a1EntryLink() {
       (!oral?'<span>'+esc(c.topic)+'</span>':'')+'</div>'+
       '<progress aria-label="Пройдено вопросов" value="'+r.pos+'" max="'+r.ids.length+'"></progress>'+
       '<div class="a1-stimulus a1-focus-question">'+(oral?'<h2 class="a1-listening-title">1. Вопрос на слух</h2>':'')+
-      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать вопрос','b ghost','aria-label="Послушать вопрос"')+
-      action('audio-question-slow','Медленнее','a1-link','aria-label="Послушать вопрос медленнее"')+'</div><p class="a1-sound-message" role="status"></p>'+
+      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать вопрос','b ghost','aria-label="Послушать вопрос"')+'</div><p class="a1-sound-message" role="status"></p>'+
+      '<div class="a1-rate"><label for="a1-rate">Темп</label><input id="a1-rate" type="range" min="0.75" max="1.15" step="0.05" value="'+playbackRate+'" aria-valuetext="'+displayRate(playbackRate)+'">'+
+      '<output for="a1-rate">'+displayRate(playbackRate)+'</output></div>'+
       (oral?'<details class="a1-question-reveal" '+(questionVisible?'open':'')+'><summary>Показать текст вопроса</summary><div>'+prompt+'</div></details>':prompt)+speakerPicker+'</div>'+
       body+'</article>';
   }
@@ -450,9 +452,9 @@ function a1EntryLink() {
       (isTone?tonesScreen():isList?questionList():r?lesson(r,oral):setup())+
       '<div id="a1-save-notice" '+(volatile?'':'hidden')+'><p class="a1-note a1-warning" role="status">Браузер не сохранил прогресс на устройстве. Не закрывай эту вкладку до конца занятия.</p></div></section>';
     const root = view.firstElementChild;
-    if (micActive() || full.phase==='checking') root.querySelectorAll('[data-a1^=audio-], [data-a1^=speaker-]').forEach(btn=>{btn.disabled=true;});
+    if (micActive() || full.phase==='checking') root.querySelectorAll('[data-a1^=audio-], [data-a1^=speaker-], #a1-rate').forEach(btn=>{btn.disabled=true;});
     if (focus) { root.querySelector('h1').focus({preventScroll:true}); window.scrollTo(0,0); }
-    if (autoplay) listen(c.question,false,root.querySelector('[data-a1=audio-question]'),true);
+    if (autoplay) listen(c.question,root.querySelector('[data-a1=audio-question]'));
     const t = r && a1Tasks[Number(r.ids[r.pos])-1];
     function updateDraft(value) {
       r.draft = value;
@@ -461,7 +463,17 @@ function a1EntryLink() {
       root.querySelector('#a1-save-notice').hidden = !volatile;
     }
     root.addEventListener('play',e=>{if(e.target.tagName==='AUDIO') stopSound();},true);
-    root.oninput = e => { if (e.target.id==='a1-input') updateDraft(e.target.value); };
+    root.oninput = e => {
+      if (e.target.id==='a1-input') updateDraft(e.target.value);
+      if (e.target.id==='a1-rate') {
+        playbackRate=a1Audio.speed(e.target.valueAsNumber);
+        const shown=displayRate(playbackRate);
+        e.target.setAttribute('aria-valuetext',shown);
+        root.querySelector('output[for=a1-rate]').value=shown;
+        a1Audio.setRate(playbackRate);
+        try{localStorage.setItem('a1-rate',String(playbackRate));}catch{}
+      }
+    };
     root.onchange = e => {
       const el = e.target;
       if (el.name==='answer') updateDraft(el.value);
@@ -491,13 +503,13 @@ function a1EntryLink() {
         speaker=act.slice(8); stopSound();
         try {localStorage.setItem('a1-speaker',speaker);} catch {}
         root.querySelectorAll('[data-a1^=speaker-]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
-        if (oral && c) listen(c.question,false,root.querySelector('[data-a1=audio-question]'));
+        if (oral && c) listen(c.question,root.querySelector('[data-a1=audio-question]'));
         return;
       }
       if (act==='questions') return navigate(home+'/questions');
-      if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,false,b);
-      if (act==='audio-question' || act==='audio-question-slow') return listen(c?.question,act.endsWith('slow'),b);
-      if (act==='audio-answer' || act==='audio-answer-slow') return listen(c?.answer,act.endsWith('slow'),b);
+      if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,b);
+      if (act==='audio-question') return listen(c?.question,b);
+      if (act==='audio-answer') return listen(c?.answer,b);
       if (act==='record-answer'&&oral&&c) return recordAnswer(c,r);
       if (act==='full-stop') {
         if(full.phase==='recording'&&full.capture) return full.capture.stop();

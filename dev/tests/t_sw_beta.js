@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'); const 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const audioRequests = new Map();
 const srv = http.createServer((q, r) => {
-  if (/^\/assets\/a1\/mandarin-v7-(?:female|male)\.mp3$/.test(q.url)) audioRequests.set(q.url,(audioRequests.get(q.url)||0)+1);
+  if (/^\/assets\/a1\/mandarin-v8-(?:female|male)\.mp3$/.test(q.url)) audioRequests.set(q.url,(audioRequests.get(q.url)||0)+1);
   let f = path.join(cur.ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
   if (!f.startsWith(cur.ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 (async () => {
@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   await p.goto('http://localhost:8766/beta.html'); await p.evaluate(() => localStorage.setItem('hz5how', '1')); await p.reload(); await p.waitForTimeout(2500);
   const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const a = r && (r.active || r.waiting || r.installing); const ks = await caches.keys(); const c = ks.includes('hz5-beta') ? (await (await caches.open('hz5-beta')).keys()).map(x => x.url) : []; return { script: a && a.scriptURL, caches: ks, cached: c }; });
   out.sw = sw; if (!/sw-beta\.js$/.test(sw.script || '')) out.problems.push('воркер Beta не зарегистрирован: ' + sw.script); if (!sw.cached.some(u => /beta\.html$/.test(u))) out.problems.push('страница не в кэше');
-  const sprites = ['/assets/a1/mandarin-v7-female.mp3','/assets/a1/mandarin-v7-male.mp3'];
+  const sprites = ['/assets/a1/mandarin-v8-female.mp3','/assets/a1/mandarin-v8-male.mp3'];
   // Never open the exam, never fetch audio from the page before this check.
   await p.waitForFunction(async urls => {
     const cache = await caches.open('hz5-static');

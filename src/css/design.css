@@ -455,3 +455,7 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-exam-examples .a1-reading {margin:.16rem 0}
 .a1-exam-nav {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem}
 .a1-exam-secondary {border-top:1px solid var(--exam-line);padding-top:.35rem}
+
+.a1-rate {display:grid;grid-template-columns:auto minmax(80px,1fr) 3.6rem;align-items:center;gap:.65rem;margin:.12rem 0 .4rem;max-width:23rem;color:var(--exam-muted)}
+.a1-rate input {width:100%;min-width:0;min-height:44px;margin:0;accent-color:var(--exam-action)}
+.a1-rate output {font-weight:700;font-variant-numeric:tabular-nums;text-align:end;color:var(--exam-ink)}
