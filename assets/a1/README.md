@@ -97,3 +97,39 @@ A transcript with no credible match to the question's answer or a specific
 recognized correction is no longer shown as if it were heard; the learner
 can retry or continue without a mark. The Mandarin-only model does not
 reliably identify which language the learner is speaking.
+
+## Edition v7 — matching the main course voices
+
+The exam had been using Qwen3 Serena and Dylan, not the voices of the rest of
+the course. The course's voice manifest and generator are documented in
+`dev/HANDOFF.md` and `dev/tools/voice_gen.py`. V7 uses those same two Mandarin
+Edge Neural voices and course speed settings: female zh-CN-XiaoxiaoNeural
+(course packs fn/fs), male zh-CN-YunyangNeural (yn/ys); +0% normal and -40% slow.
+The provider generated each full source phrase as one 24 kHz mono MP3 clip.
+No concatenation of syllables, resampling, pitch shifting or re-encoding was
+used. Both voices have recordings of the same exact prompt, with the question
+mark included as it is printed in the 30-question manifest. All example and
+feedback audio was also regenerated. The four separate isolated syllables
+妈 麻 马 骂 in the optional pitch drill, which the exam flow does not play,
+retain the previous calibrated contours byte-for-byte.
+
+For regeneration, construct the text list from the ordered keys in
+`src/data/a1-audio.js`. Take exact question text from
+`src/data/a1-cards.js`, and use period punctuation for other phrases; leave the
+four isolated pitch references untouched. Run `edge_tts.Communicate` with the
+selected voice, rate and WordBoundary events, storing the complete returned
+MP3 stream. Concatenate normal and slow variants in indexed order; every
+index entry stores exactly the two independent MP3 byte ranges. Use new
+immutable filenames for new bytes, update the two paths, then regenerate and
+verify the question audio audit before the build. Neither browser playback nor
+the tests call Edge TTS.
+
+`dev/tests/a1-prompt-audio-audit.json` binds the independent offline transcript
+and SHA-256 of each of the 120 question MP3 slices to its source question.
+Tests decode all 404 indexed slices, including the separate tone reference
+clips, and verify native browser playback of the selected pack. Recognizers
+can disagree about homophones/segmentation; local Sherpa plus Whisper Small
+are an evidence check for wording, not a human listening test or tone score.
+For male slow question 23, 盒 was written as the same-sounding hé
+(和 by Sherpa, 何 by Whisper Small, 合 by Whisper Base); the binding test
+allows only this narrow orthographic equivalent for that clip.

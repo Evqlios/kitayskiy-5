@@ -10,7 +10,7 @@ const ROOTS = [SCOPE, SCOPE + 'index.html'];          // то, на что ве�
 const PACKRE = /\/pack2_(?:[nms]|[fxyjbe][nms])\.mp3$/;   // имя звукового пакета (может лежать и на другом хосте)
 const STATIC = /\/(pack2_(?:[nms]|[fxyjbe][nms])\.mp3|icon-\d+\.png|manifest\.webmanifest)$/;
 const STATIC_CACHE = 'hz5-static';
-const EXAM_AUDIO = new Set(['assets/a1/mandarin-v5-female.mp3','assets/a1/mandarin-v6-male.mp3'].map(p=>new URL(p,SCOPE).href));
+const EXAM_AUDIO = new Set(['assets/a1/mandarin-v7-female.mp3','assets/a1/mandarin-v7-male.mp3'].map(p=>new URL(p,SCOPE).href));
 const examTransfers = new Map();
 async function cachedExamAudio(url) {
   let cache;
@@ -64,7 +64,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(Promise.race([net, slow]).then(res => (res && res.status < 500) ? res : fromCache().then(m => m || net)).catch(() => fromCache().then(m => m || Response.error())));
     return;
   }
-  if(STATIC.test(u.pathname) || (u.origin===location.origin && /\/assets\/a1\/(?:mandarin-v[12]\.mp3|mandarin-v3-(?:female|male)\.mp3|mandarin-v4-male\.mp3|mandarin-v5-(?:female|male)\.mp3|mandarin-v6-male\.mp3|asr\/(?:worker-v1\.js|sherpa-onnx-(?:asr|wasm-nodejs)\.js|tokens\.txt))$/.test(u.pathname))){
+  if(STATIC.test(u.pathname) || (u.origin===location.origin && /\/assets\/a1\/(?:mandarin-v[12]\.mp3|mandarin-v3-(?:female|male)\.mp3|mandarin-v4-male\.mp3|mandarin-v5-(?:female|male)\.mp3|mandarin-v6-male\.mp3|mandarin-v7-(?:female|male)\.mp3|asr\/(?:worker-v1\.js|sherpa-onnx-(?:asr|wasm-nodejs)\.js|tokens\.txt))$/.test(u.pathname))){
     // звук приходит запросами Range (кусками): если целый файл уже в кэше, отдаём нужный кусок (206); иначе — из сети
     // site53: звук и иконки лежат в отдельном кэше hz5-static (имя не hz5-siteNN), его не чистит activate — новая версия не стирает скачанный звук
     if (EXAM_AUDIO.has(here) && !r.headers.has('range')) {

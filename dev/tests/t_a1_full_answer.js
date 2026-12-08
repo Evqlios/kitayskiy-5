@@ -101,7 +101,12 @@ if(fixtures) (async()=>{
     assert(replay.seconds>0 && replay.seconds<=12.1,'recording duration: '+replay.seconds);
     if(transcript==='我叫安娜') assert.equal(await result.getAttribute('data-state'),'clear');
     if(process.env.A1_ASR_STATE) assert.equal(await result.getAttribute('data-state'),process.env.A1_ASR_STATE);
-    if(process.env.A1_ASR_STATE==='retry') assert.match(await result.innerText(),/Что сделать:.*конкретное имя/);
+    if(process.env.A1_ASR_STATE==='retry') {
+      const expected=process.env.A1_ASR_REPAIR || 'конкретное имя';
+      const feedback=await result.innerText();
+      assert.match(feedback,/Что сделать:/);
+      assert(feedback.includes(expected), 'Expected repair: '+expected);
+    }
     if(process.env.A1_SHOTS){
       await result.scrollIntoViewIfNeeded();
       await page.screenshot({path:path.join(process.env.A1_SHOTS,process.env.A1_ASR_STATE==='retry'?'answer-repair.png':'whole-answer.png')});

@@ -1,32 +1,86 @@
 // A1 formative feedback on locally recognised text. This does not infer a learner's
 // pronunciation or the truth of personal facts. Uncovered free-form replies stay ungraded.
 const a1ExamFeedback = (() => {
-  const name = '[\\p{Script=Han}\\p{Script=Latin}\\p{Script=Cyrillic}·・ -]{1,18}';
   const friend = '(?:我(?:的)?(?:好)?朋友|(?:好)?朋友|[他她])';
   const self = '(?:我)?';
   const today = '(?:(?:今天)?我?|我今天)';
-  const number = '[零〇一二两三四五六七八九十百千万\\d]+';
+  const one = '[一二三四五六七八九]';
+  const digit = '[一二两三四五六七八九]';
+  const tens = `(?:${one}?十${one}?)`;
+  const hundreds = `(?:${digit}百(?:${one}十${one}?|零${one})?)`;
+  const thousands = `(?:${digit}千(?:${one}百(?:${one}十${one}?|零${one})?|零(?:${one}十${one}?|${one}))?)`;
+  // ASR may normalize spoken numbers to Arabic digits. Han numeral sequences
+  // must instead use valid place values; 一二三 isn't a notebook count.
+  const number = `(?:[0-9]{1,4}|[零〇]|${digit}|${tens}|${hundreds}|${thousands})`;
+  const rawNumber = '[零〇一二两三四五六七八九十百千万0-9]+';
+  const numberOK = new RegExp(`^${number}$`,'u');
   const language = '(?:[\\p{Script=Han}]{1,12}语|[中英]文)';
-  const namePattern = (subject) => new RegExp(`^(?:${subject})(?:的?名字)?叫${name}$`, 'u');
   const yesNo = (pattern) => new RegExp(`^${pattern}$`, 'u');
   const membership = (subject, title) => yesNo(`(?:${subject})?(?:也)?不?是(?:${title})?`);
   const studying = (subject, lang) => yesNo(`(?:${subject})?(?:也)?(?:不|没)?(?:在)?学(?:习)?(?:${lang})?`);
   const possession = (subject, item) => yesNo(`(?:${subject})?(?:也)?(?:(?:没)?有(?:${item})?|没(?:${item})?)`);
-  const counted = (item, measure) => yesNo(`(?:我)?(?:(?:一[个本册]也)?没有(?:${item})?|(?:有)?(?:大概|大约)?${number}(?:多)?${measure}(?:半|多)?(?:${item})?(?:左右)?)`);
-  const teacherIdentity = (role) => yesNo(`(?:我(?:的)?${role}(?:是|叫)${name}|${name}是我(?:的)?${role})`);
+  const counted = (item, measure) => yesNo(`(?:我)?(?:(?:一${measure}也)?没有(?:${item})?|(?:有)?(?:大概|大约)?${number}(?:多)?${measure}(?:半|多)?(?:${item})?(?:左右)?)`);
+  const surname = '(?:欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜谢邹喻潘葛范彭鲁韦昌马苗方任袁柳唐罗薛雷贺倪汤滕殷郝安常于傅齐康伍余孟顾黄萧尹姚邵汪毛戴宋熊舒杜阮梁贾路江童颜郭梅林钟徐邱高夏蔡田胡凌万卢莫房解丁洪包左石崔程龚陆荣翁温庄叶苏刘龙邓廖谭董赖白侯武段乔曾冉俞黎欧付甘邢聂肖易])';
+  const surnameOnly = new RegExp(`^${surname}$`,'u');
+  const titledName = new RegExp(`^${surname}[\\p{Script=Han}]{0,2}老师$`,'u');
+  const familiarFullName = new RegExp(`^${surname}[\\p{Script=Han}]{1,2}$`,'u');
+  const familiarName = /^(?:小[\p{Script=Han}]|安娜|大卫|伊利亚|阿丽娜|玛丽|彼得|约翰)$/u;
+  const hanName = /^[\p{Script=Han}]{2,9}(?:[·・][\p{Script=Han}]{1,8})?$/u;
+  const namedOther = /^(?:\p{Lu}[\p{Script=Latin}\p{Script=Cyrillic}\p{M}]{1,15})(?:[-·・]\p{Lu}[\p{Script=Latin}\p{Script=Cyrillic}\p{M}]{1,15})?$/u;
+  const kin = /^(?:我(?:的)?)?(?:爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|父亲|母亲|同学|朋友|好朋友)$/u;
+  const commonWords = /^(?:我|你|他|她|是|不是|对|不对|不知道|没错|好的|嗯|啊|没有|有|不|没|谢谢|老师|英语老师|汉语老师|中文老师|英文老师|名字|今天|学生|大学生|中学生|错了|错|了|什么|谁|什么名字|我不知道|我不记得|不认识|不清楚|就说么说他就去)$/u;
+  const notNaming = /(?:叫|姓|是谁|什么|名字|为什么|不知道|不记得|不认识|不是|没有|[我你他她](?:的|去|来|说|听|看|叫|做|学|吃|喝)|去看|去听|去吃|可能|应该|(?:们|的|了|吗|呢)$)/u;
+  function candidate(x, broad=false) {
+    if (!x || commonWords.test(x) || notNaming.test(x)) return false;
+    return titledName.test(x) || familiarName.test(x) || familiarFullName.test(x)
+      || (broad && (hanName.test(x) || namedOther.test(x)));
+  }
+  const zhTeacher = '(?:汉语|中文)老师';
+  const enTeacher = '(?:英语|英文)老师';
+  const teacherSubject = role => `(?:我(?:的)?)?(?:${role}|老师)|[他她]`;
+  function namingFit(subject, {teacher=false, canonical=''}={}) {
+    const frame = new RegExp(`^((?:${subject})(?:的?(?:名字|姓名))?)?(叫做?|姓|是)(.+)$`,'u');
+    return {test(text){
+      const m = frame.exec(text);
+      if (m) {
+        if (m[2]==='姓') return surnameOnly.test(m[3]);
+        if (m[2]==='是' && !teacher && !/(?:名字|姓名)$/.test(m[1]||'')) return false;
+        return candidate(m[3],!!m[1]);
+      }
+      // No unrestricted bare-Hanzi match: Mandarin-only CTC can invent
+      // plausible characters from other languages. A title or known example
+      // is stronger contextual evidence, never proof of language or tone.
+      return (teacher || !titledName.test(text)) && (candidate(text) || (text===canonical && candidate(text,true)));
+    }};
+  }
+  function identityFit(role, {teacher=false, student=false, canonical=''}={}) {
+    const before = new RegExp(`^(?:我(?:的)?)?(?:${role})(?:就是|是|叫)(.+)$`,'u');
+    const after = new RegExp(`^(.+?)(?:就是|是)(?:我(?:的)?)?(?:${role})$`,'u');
+    return {test(text){
+      if (canonical && text===canonical) return true;
+      if ((teacher || !titledName.test(text)) && candidate(text)) return true;
+      if (student && (text==='我'||kin.test(text)||text==='没有人是大学生')) return true;
+      const b = before.exec(text);
+      if(b) return candidate(b[1],true);
+      const a = after.exec(text);
+      if(a) return /^[他她]$/u.test(a[1]) || (student && (a[1]==='我'||kin.test(a[1]))) || candidate(a[1],true);
+      const inferred = /^(?:就是|是)(.+)$/u.exec(text);
+      return !!(inferred && candidate(inferred[1]));
+    }};
+  }
   const sport = subject => yesNo(`(?:${subject})?(?:会|喜欢|常常|经常)?(?:打(?:篮球|排球|乒乓球|网球|羽毛球|棒球|垒球|高尔夫球)|踢足球|不(?:打|踢)(?:球|足球|篮球|排球)?|不喜欢(?:打球|踢球|踢足球)|什么球(?:都|也)不打)`);
   const row = (fits, focus, explanation, zh, py, ru) => ({fits,focus,explanation,alternate:{zh,py,ru}});
   const questions = {
-    '01':row(namePattern('我'), 'как тебя зовут', 'Начни с 我 (wǒ, «я»). 叫 (jiào) вводит имя: «меня зовут…». Замени только имя, а не всю конструкцию.', '我的名字叫小林。','Wǒ de míngzi jiào Xiǎolín.','Меня зовут Сяолинь.'),
-    '02':row(namePattern(friend), 'как зовут твоего друга', 'Спрашивают про друга, а не про тебя. В вопросе 你的朋友 («твой друг»), а в ответе 我的朋友 («мой друг»). После 叫 назови имя.', '我的朋友叫小林。','Wǒ de péngyou jiào Xiǎolín.','Моего друга зовут Сяолинь.'),
-    '03':row(namePattern('(?:我(?:的)?)?(?:汉语|中文)老师|[他她]|(?:我(?:的)?)?老师'), 'как зовут преподавателя китайского', '汉语老师 (Hànyǔ lǎoshī) — преподаватель китайского. После 叫 назови его имя. Если известна только фамилия, можно назвать учителя по фамилии.', '我的中文老师姓陈。','Wǒ de Zhōngwén lǎoshī xìng Chén.','Фамилия моего преподавателя китайского — Чэнь.'),
-    '04':row(namePattern('(?:我(?:的)?)?(?:英语|英文)老师|[他她]|(?:我(?:的)?)?老师'), 'как зовут преподавателя английского', '英语老师 (Yīngyǔ lǎoshī) — преподаватель английского. Начни с того, о ком говоришь, потом 叫 и имя.', '我的英语老师叫安娜。','Wǒ de Yīngyǔ lǎoshī jiào Ānnà.','Моего преподавателя английского зовут Анна.'),
-    '05':row(teacherIdentity('(?:汉语|中文)老师'), 'кто твой преподаватель китайского', '谁 (shéi) — «кто». Вместо 谁 назови человека. 是 (shì) соединяет имя и роль: «Чжан — мой преподаватель».', '张老师是我的汉语老师。','Zhāng lǎoshī shì wǒ de Hànyǔ lǎoshī.','Преподаватель Чжан преподаёт мне китайский.'),
-    '06':row(yesNo(`(?:${name}是我(?:的)?(?:好)?朋友|我(?:的)?(?:好)?朋友(?:是|叫)${name})`), 'кто твой хороший друг', 'Хороший друг — 好朋友 (hǎo péngyou). Можно назвать имя, а затем сказать, что это твой хороший друг; можно начать с «мой хороший друг».', '我的好朋友是安娜。','Wǒ de hǎo péngyou shì Ānnà.','Мой хороший друг — Анна.'),
-    '07':row(teacherIdentity('(?:英语|英文)老师'), 'кто твой преподаватель английского', 'Назови человека и его роль. 英语 (Yīngyǔ) — английский. С 我 (wǒ) в ответе это «мой преподаватель», а не «твой».', '王老师是我的英语老师。','Wáng lǎoshī shì wǒ de Yīngyǔ lǎoshī.','Преподаватель Ван преподаёт мне английский.'),
+    '01':row(namingFit('我',{canonical:'安娜'}), 'как тебя зовут', 'Начни с 我 (wǒ, «я»). 叫 (jiào) вводит имя: «меня зовут…». Замени только имя, а не всю конструкцию.', '我的名字叫小林。','Wǒ de míngzi jiào Xiǎolín.','Меня зовут Сяолинь.'),
+    '02':row(namingFit(friend,{canonical:'大卫'}), 'как зовут твоего друга', 'Спрашивают про друга, а не про тебя. В вопросе 你的朋友 («твой друг»), а в ответе 我的朋友 («мой друг»). После 叫 назови имя.', '我的朋友叫小林。','Wǒ de péngyou jiào Xiǎolín.','Моего друга зовут Сяолинь.'),
+    '03':row(namingFit(teacherSubject(zhTeacher),{teacher:true,canonical:'李明'}), 'как зовут преподавателя китайского', '汉语老师 (Hànyǔ lǎoshī) — преподаватель китайского. После 叫 назови его имя. Если известна только фамилия, можно назвать учителя по фамилии.', '我的中文老师姓陈。','Wǒ de Zhōngwén lǎoshī xìng Chén.','Фамилия моего преподавателя китайского — Чэнь.'),
+    '04':row(namingFit(teacherSubject(enTeacher),{teacher:true,canonical:'王兰'}), 'как зовут преподавателя английского', '英语老师 (Yīngyǔ lǎoshī) — преподаватель английского. Начни с того, о ком говоришь, потом 叫 и имя.', '我的英语老师叫安娜。','Wǒ de Yīngyǔ lǎoshī jiào Ānnà.','Моего преподавателя английского зовут Анна.'),
+    '05':row(identityFit(zhTeacher,{teacher:true,canonical:'陈老师'}), 'кто твой преподаватель китайского', '谁 (shéi) — «кто». Вместо 谁 назови человека. 是 (shì) соединяет имя и роль: «Чжан — мой преподаватель».', '张老师是我的汉语老师。','Zhāng lǎoshī shì wǒ de Hànyǔ lǎoshī.','Преподаватель Чжан преподаёт мне китайский.'),
+    '06':row(identityFit('(?:好)?朋友',{canonical:'小林'}), 'кто твой хороший друг', 'Хороший друг — 好朋友 (hǎo péngyou). Можно назвать имя, а затем сказать, что это твой хороший друг; можно начать с «мой хороший друг».', '我的好朋友是安娜。','Wǒ de hǎo péngyou shì Ānnà.','Мой хороший друг — Анна.'),
+    '07':row(identityFit(enTeacher,{teacher:true,canonical:'张老师'}), 'кто твой преподаватель английского', 'Назови человека и его роль. 英语 (Yīngyǔ) — английский. С 我 (wǒ) в ответе это «мой преподаватель», а не «твой».', '王老师是我的英语老师。','Wáng lǎoshī shì wǒ de Yīngyǔ lǎoshī.','Преподаватель Ван преподаёт мне английский.'),
     '08':row(membership('我','中学生'), 'учишься ли ты в средней школе', '中学生 (zhōngxuéshēng) — школьник средней ступени. 是 — «да», 不是 — «нет». 吗 превращает реплику в вопрос, в ответе оно не нужно.', '我不是中学生。','Wǒ bú shì zhōngxuéshēng.','Я не учусь в средней школе.'),
     '09':row(membership('我','大学生'), 'учишься ли ты в вузе', '大学生 (dàxuéshēng) — студент вуза. Скажи 是 или 不是 в зависимости от своей ситуации. Перед shì частица 不 звучит bú.', '我是大学生。','Wǒ shì dàxuéshēng.','Я студент вуза.'),
-    '10':row(yesNo(`(?:${name}是大学生|大学生是${name}|没有人是大学生)`), 'кто учится в вузе', 'Ответь «кто», а не только «да». Назови человека, затем его статус через 是 (shì). Например, «мой брат — студент».', '我哥哥是大学生。','Wǒ gēge shì dàxuéshēng.','Мой старший брат учится в вузе.'),
+    '10':row(identityFit('大学生',{student:true}), 'кто учится в вузе', 'Ответь «кто», а не только «да». Назови человека, затем его статус через 是 (shì). Например, «мой брат — студент».', '我哥哥是大学生。','Wǒ gēge shì dàxuéshēng.','Мой старший брат учится в вузе.'),
     '11':row(membership(friend,'中学生'), 'учится ли твой друг в средней школе', 'Речь о друге. Можно начать с 我的朋友 («мой друг») или 他/她 (tā, «он/она»); для «не школьник» используй 不是中学生.', '他不是中学生。','Tā bú shì zhōngxuéshēng.','Он не учится в средней школе.'),
     '12':row(membership(friend,'大学生'), 'учится ли твой друг в вузе', 'Держи в голове разницу: 中学生 — школьник средней ступени, 大学生 — студент вуза. Для «нет» добавь 不 перед 是.', '她不是大学生。','Tā bú shì dàxuéshēng.','Она не учится в вузе.'),
     '13':row(studying('我','汉语|中文|普通话'), 'учишь ли ты китайский', '学 (xué) — «учить». После него можно сказать 汉语 (Hànyǔ) или 中文 (Zhōngwén). Для отрицания поставь 不 перед 学, а не после.', '我不学中文。','Wǒ bù xué Zhōngwén.','Я не учу китайский.'),
@@ -54,7 +108,10 @@ const a1ExamFeedback = (() => {
   const friendTopics = new Set(['02','11','12','15','16','17','20','21']);
   const possessionTopics = new Set(['18','21','23','25','26','27','29']);
   const naming = new Set(['01','02','03','04']);
-  const knownCounts = {'18':'(?:好)?朋友','26':'笔记本|本子','27':'文具盒|铅笔盒'};
+  const knownCounts = {'18':['(?:好)?朋友','(?:个|位)'],'26':['笔记本|本子','[本个册]'],'27':['文具盒|铅笔盒','个']};
+  const bareCount = Object.fromEntries(Object.keys(knownCounts).map(id=>[id,yesNo(`(?:我)?(?:有)?${number}`)]));
+  const invalidQuantity = id => new RegExp(`^(?:我)?(?:有)?(?:大概|大约)?(${rawNumber})(?:${knownCounts[id][1]})(?:${knownCounts[id][0]})?$`,'u');
+  const missingMeasure = id => new RegExp(`^(?:我)?(?:有)?(?:大概|大约)?${number}(?:${knownCounts[id][0]})$`,'u');
   const evidence = (id,text, fits, question) => {
     if (/吗$/.test(text) && (fits.test(text.slice(0,-1)) || text===question)) return 'Если ты действительно закончил ответ на 吗 (ma), получился встречный вопрос. Скажи ту же мысль без 吗.';
     if (possessionTopics.has(id) && /不有/.test(text) && fits.test(text.replace('不有','没有'))) return 'Для отсутствия предмета замени 不有 на 没有 (méiyǒu).';
@@ -65,7 +122,11 @@ const a1ExamFeedback = (() => {
       return 'Для футбола говори 踢足球 (tī zúqiú). Для баскетбола, волейбола и других игр, где играешь руками или ракеткой, обычно используют 打 (dǎ).';
     if (id==='30' && /^(?:今天我|我今天|今天|我)?是(?:很|非常|不|太)?(?:高兴|开心)$/.test(text))
       return 'В нейтральном ответе про настроение убери 是 (shì): 我很高兴 (Wǒ hěn gāoxìng).';
-    if (Object.hasOwn(knownCounts,id) && new RegExp(`${number}(?:${knownCounts[id]})$`,'u').test(text)) {
+    if (Object.hasOwn(knownCounts,id)) {
+      const m = invalidQuantity(id).exec(text);
+      if (m && !numberOK.test(m[1])) return 'В расшифровке получился ряд цифр, а не одно число. Назови одно количество: например, 三 «три» или 二十三 «двадцать три».';
+    }
+    if (Object.hasOwn(knownCounts,id) && missingMeasure(id).test(text)) {
       const counter = id==='26'?'本 (běn)':'个 (ge)';
       return 'Сайт услышал число сразу перед предметом. Добавь после числа счётное слово '+counter+'.';
     }
@@ -78,10 +139,11 @@ const a1ExamFeedback = (() => {
   function evaluate(card, transcript) {
     const heard = String(transcript ?? '').trim().slice(0,180);
     const text = heard.normalize('NFKC').replace(/[\s。！!，,、.?？]/gu,'').replace(/^(?:嗯+|呃+)+/u,'');
-    if (!/\p{Script=Han}/u.test(text) || /^[嗯啊呃哦唔]+$/u.test(text)) return {
+    const id = card?.id;
+    const digitCount = Object.hasOwn(bareCount,id) && /^[0-9]{1,4}$/u.test(text);
+    if ((!digitCount && !/\p{Script=Han}/u.test(text)) || /^[嗯啊呃哦唔]+$/u.test(text)) return {
       kind:'unclear', heard:'', title:'Слова не разобрались', detail:'Повтори коротко, обычным голосом, ближе к микрофону. Сайт не оценил этот ответ.', repair:'', examples:[],
     };
-    const id = card?.id;
     const q = Object.hasOwn(questions,id) ? questions[id] : null;
     if (!q) return {kind:'review', heard:'', title:'Ответ не оценён', detail:'Для этого вопроса нет правила проверки.', repair:'', examples:[]};
     const bareYesNo = /^(?:对(?:的)?|是的|没错|不是的)$/u;
@@ -100,12 +162,9 @@ const a1ExamFeedback = (() => {
     }
     const undecided = /(?:什么|谁|几个|哪(?:个|种|位|些)|是不是|有没有|学不学|吃不吃|听不听)/u.test(answer)
       && !/什么(?:球|语(?:言)?)(?:都|也)不[打学]/u.test(answer);
-    const namedAlternative =
-      (id==='01' && /^(?:我(?:的)?(?:姓名|名字)是|我姓)[\p{Script=Han}\p{Script=Latin}\p{Script=Cyrillic}·]{1,18}$/u.test(answer)) ||
-      (id==='03' && /^(?:(?:我(?:的)?)?(?:汉语|中文)老师|[他她])姓[\p{Script=Han}]{1,3}$/u.test(answer)) ||
-      (id==='04' && /^(?:(?:我(?:的)?)?(?:英语|英文)老师|[他她])姓[\p{Script=Han}]{1,3}$/u.test(answer));
     if (!repair && !undecided && !(['05','06','07','10'].includes(id)&&answer.includes('不是')) &&
-        (q.fits.test(answer) || namedAlternative || (closed.has(id) && bareYesNo.test(answer)))) {
+        (q.fits.test(answer) || (Object.hasOwn(bareCount,id) && bareCount[id].test(answer)) ||
+         (closed.has(id) && bareYesNo.test(answer)))) {
       return {kind:'clear', heard, title:'По расшифровке ответ подходит',
         detail:'Вопрос был о том, '+q.focus+'. '+q.explanation, repair:'', examples};
     }
