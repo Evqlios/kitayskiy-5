@@ -311,3 +311,17 @@ input[type=range]{accent-color:var(--lp-coral2);min-height:44px}
 /* общий рейтинг: поле ника и кнопки — те же компоненты */
 .c11 input[type=text],.lb11 input,#nick,input[placeholder="Твой ник"]{min-height:48px;border-radius:24px!important;border:1.5px solid var(--lp-edge)!important;background:var(--lp-surface)!important;color:var(--lp-ink)!important;padding:0 18px!important}
 .rhead b{font:400 20px/1.25 var(--lp-f-head);letter-spacing:.03em;color:var(--lp-head)}
+
+/* ---------- 10. Первый заход и вход через Google ---------- */
+.welcome{background:linear-gradient(180deg,var(--lp-bg1),var(--lp-bg2))!important;color:var(--lp-ink);padding-top:calc(24px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+.welcome>.lp-garland{position:absolute;top:0;left:16px}
+.lp-wpanda{position:relative;width:200px;height:150px;margin:0 auto 4px}
+.lp-wpanda .lp-cloud{position:absolute;left:0;bottom:-6px}.lp-wpanda .lp-panda{position:relative;display:block;margin:0 auto}
+.wh107 h1{font:400 32px/1.1 var(--lp-f-head)!important;color:var(--lp-head)!important;letter-spacing:.01em}
+.wh107 p{color:var(--lp-mut)!important}
+.wl107 li{background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;border-radius:22px!important;box-shadow:var(--lp-sh)}
+.wl107 li>span{background:var(--lp-surface2)!important;color:var(--lp-head)!important}
+.wl107 b{color:var(--lp-ink)}
+.big107{min-height:56px;border-radius:28px!important}
+.wlink107{min-height:44px;color:var(--lp-head)!important;text-underline-offset:3px}
+.wpy107 b{color:var(--lp-ink)}

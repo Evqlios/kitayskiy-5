@@ -124,3 +124,29 @@ function resultLP(S){
     return r;
   };
 }
+
+/* ---------- Первый заход: панда вместо печати «汉», подписи вкладок ---------- */
+// Окно строит 058 (hzAuthReady) и перестраивает на шаге 2; оформляем после каждой перестройки (MutationObserver).
+// Тексты и обработчики (Начать, вход Google, выбор голоса) прежние; меняется только «в «Профиле»» → «в «Статистике»»: так называется вкладка.
+function welcomeLP(w){
+  if(!w || w.dataset.lpStep === w.firstElementChild?.outerHTML.length + '') return;
+  const seal = w.querySelector('.wh107 .seal');
+  if(seal) seal.outerHTML = '<div class="lp-wpanda">' + lpCloud(200) + lpPanda('hold', 132) + '</div>';
+  if(!w.querySelector('.lp-garland')) w.insertAdjacentHTML('afterbegin', lpGarland());
+  const p = w.querySelector('.wh107 p');
+  if(p && p.textContent.includes('в «Профиле»')) p.textContent = p.textContent.replace('в «Профиле»', 'на вкладке «Статистика»');
+  w.dataset.lpStep = w.firstElementChild?.outerHTML.length + '';
+}
+{
+  const auth_lp = window.hzAuthReady;
+  if(typeof auth_lp === 'function') window.hzAuthReady = function(){
+    const r = auth_lp.apply(this, arguments);
+    const w = document.getElementById('welcome');
+    if(w && !w.dataset.lpObs){
+      w.dataset.lpObs = '1';
+      try{ welcomeLP(w); }catch(e){ console.error('welcomeLP', e); }
+      new MutationObserver(() => { try{ welcomeLP(w); }catch(e){} }).observe(w, { childList: true });
+    }
+    return r;
+  };
+}
