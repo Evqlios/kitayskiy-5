@@ -114,3 +114,13 @@ function resultLP(S){
   };
 }
 
+/* ---------- «Учить»: заголовок совпадает с названием вкладки ---------- */
+// В меню вкладка называется «Учить» (этап 2); раньше экран назывался «Практика» — одно имя на кнопке и на экране (аудит §3).
+{
+  const viewHub107_lp = viewHub107;
+  viewHub107 = function(){
+    const r = viewHub107_lp.apply(this, arguments);
+    try{ const h = view.querySelector('h1.ptitle'); if(h && h.textContent === 'Практика') h.textContent = 'Учить'; view.classList.add('lp-study'); }catch(e){}
+    return r;
+  };
+}

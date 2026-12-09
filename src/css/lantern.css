@@ -240,3 +240,35 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .lp-rc{background:var(--lp-surface2);border-radius:16px;padding:6px 12px;display:grid;justify-items:center;line-height:1.25}
 .lp-rc b{font-size:22px;font-weight:500;color:var(--lp-ink)}.lp-rc small{font-size:12.5px;font-weight:600;color:var(--lp-goldtext)}
 
+/* ---------- 7. «Учить» и банк слов (словарь, правила) ---------- */
+.ptitle{font:400 34px/1.1 var(--lp-f-head)!important;color:var(--lp-head)!important;letter-spacing:.01em;margin:8px 0 6px!important}
+.hubsub107{font-size:14px;line-height:1.45;margin:0 0 14px}
+.hubg114{font:400 13px/1.3 var(--lp-f-head)!important;letter-spacing:.16em!important;color:var(--lp-head)!important;margin:22px 4px 10px!important}
+/* плитки → список-карточка: строка 72 px, значок 44 px в мягком круге (kit.png: «список с иконками») */
+.hub107{display:grid!important;grid-template-columns:1fr!important;gap:0!important;background:var(--lp-surface);border:1px solid var(--lp-line);border-radius:var(--lp-r-card);box-shadow:var(--lp-sh);overflow:hidden;margin-top:0!important}
+.ht107{display:grid!important;grid-template-columns:44px 1fr auto;grid-template-areas:"i t r" "i s s";column-gap:14px;row-gap:2px;align-items:center;min-height:72px;padding:12px 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left;color:var(--lp-ink)!important;transition:background-color var(--lp-d1) var(--lp-ease)}
+.ht107+.ht107{border-top:1px solid var(--lp-line)!important}
+.ht107:hover{background:var(--lp-surface2)!important}
+.ht107:active{background:var(--lp-surface2)!important;opacity:1!important}
+.ht107 .hi107{grid-area:i;width:44px;height:44px;border-radius:50%!important;background:var(--lp-surface2)!important;color:var(--lp-head)!important}
+.ht107 b{grid-area:t;font-size:16px!important;font-weight:600!important;color:var(--lp-ink)}
+.ht107 small{grid-area:s;font-size:13px!important;color:var(--lp-mut)!important;line-height:1.35}
+.ht107 .rb114{grid-area:r;position:static!important;font:700 11px/1 var(--lp-f-ui)!important;letter-spacing:.04em;padding:5px 9px!important;border-radius:10px!important;background:var(--lp-coral2)!important;color:var(--lp-oncoral)!important}
+.ht107.rec114{box-shadow:inset 3px 0 0 var(--lp-coral2)!important}
+.dues107{display:grid;gap:10px;margin:4px 0 6px}
+.due107{min-height:64px;color:var(--lp-ink)!important}
+.due107 .ic{color:var(--lp-head)}
+/* банк слов: поиск, фильтр уроков (44×44), строки слов */
+.dsw114{margin-bottom:10px}
+.dfix114{background:var(--lp-bg1)!important;box-shadow:0 8px 12px -10px rgba(60,20,10,.25)}
+.dsearch input{min-height:48px;border-radius:24px!important;border:1.5px solid var(--lp-edge)!important;background:var(--lp-surface)!important;color:var(--lp-ink)!important;padding:0 18px!important}
+.dchips114 button{min-width:44px!important;height:44px!important;border-radius:22px!important;background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;color:var(--lp-ink)!important;font-weight:600!important}
+.dchips114 button.on{background-color:var(--lp-coral2)!important;background-image:linear-gradient(180deg,var(--lp-coral1),var(--lp-coral2))!important;border-color:transparent!important;color:var(--lp-oncoral)!important;font-weight:700!important}
+.dchips114 .dcl114{font:400 12px var(--lp-f-head);letter-spacing:.12em;text-transform:uppercase;color:var(--lp-head)}
+.dr{min-height:64px;border-bottom:1px solid var(--lp-line)!important;gap:12px}
+.dr .play.sm{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--lp-surface2)!important;color:var(--lp-head)!important;border:0!important;flex:none}
+.dr .hzs{font-size:24px;color:var(--lp-ink)}.dr .py{color:var(--lp-goldtext);font-style:normal;font-weight:600}.dr .ru{color:var(--lp-mut)}
+.seg button{min-width:44px!important;padding-left:10px!important;padding-right:10px!important}
+.drow114{display:flex;flex-wrap:wrap;gap:8px}
+.box>h3,.card>h3{font:400 22px/1.2 var(--lp-f-head)!important;letter-spacing:.02em;color:var(--lp-head)!important;margin:0 0 4px}
+
