@@ -1,0 +1,54 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#A9D3C9;font:16px/1.5 system-ui,Onest,sans-serif;color:#2B1B18}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 48px}
+h1{font:400 30px/1.2 Forum,serif;margin-bottom:8px;color:#2B1B18}.intro{max-width:760px;margin-bottom:24px}
+.variant{background:#FFF8F3;border-radius:28px;padding:28px;margin:0 0 32px;box-shadow:0 10px 30px rgba(40,90,80,.18);border:6px solid #FFFFFF55}
+.variant h2{font:400 26px Forum,serif;margin-bottom:12px;color:#9E2A22}
+.phones{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:8px 0 8px}
+.pal{display:grid;gap:12px}.palrow{display:grid;gap:8px;padding:12px 14px;border:1px solid #F0D2C6;border-radius:14px;font-size:13px;background:#fff}.sws{display:flex;flex-wrap:wrap;gap:6px 14px}.swc{display:inline-flex;align-items:center;gap:6px}.swc i{width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.3);display:inline-block}.swc code{font-size:11px;color:#5A4038}.crep{line-height:1.7;color:#2B1B18}
+.kit{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;padding:20px;border-radius:20px;background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+/* ======== телефон ======== */
+.phone{--sh:0 8px 20px -10px rgba(160,70,50,.45);width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;font-family:Onest,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));box-shadow:0 0 0 1px rgba(0,0,0,.15),0 20px 44px -14px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.phone.dark{--sh:0 8px 20px -10px rgba(0,0,0,.7);background:radial-gradient(420px 300px at 18% 0%,rgba(255,110,70,.16),transparent 70%),linear-gradient(180deg,var(--bg1),var(--bg2))}
+:where(.phone button){font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:inherit}.ic{flex:none}.zh{font-family:"Noto Sans SC","Noto Sans CJK SC","PingFang SC",sans-serif}
+.t0{color:var(--t0)}.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}
+.wm{position:absolute;font:700 300px/1 "Noto Sans SC",sans-serif;color:var(--head);opacity:.055;right:-36px;top:250px;pointer-events:none}
+.lan{position:absolute;top:-6px;z-index:1;transform-origin:top center;filter:drop-shadow(0 6px 10px rgba(120,30,20,.25))}.l1{left:18px}.l2{left:86px}.l3{left:92px}.coins{position:absolute;left:150px;top:-8px;z-index:1}.coins.c2{left:auto;right:150px}
+.dark .lan{filter:drop-shadow(0 0 16px rgba(255,120,70,.45))}
+.cloud{display:block}
+.seal{display:inline-grid;place-items:center;background:var(--coral2);color:var(--oncoral);border-radius:9px}
+.eyebrow{font:400 13px Forum,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--head)}
+.cta{height:52px;padding:0 30px;border-radius:26px;background:linear-gradient(180deg,var(--coral1),var(--coral2));color:var(--oncoral);font-weight:700;font-size:16px;box-shadow:0 10px 22px -8px rgba(255,112,92,.8),inset 0 1px 0 rgba(255,255,255,.55);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center!important}
+.cta.wide{width:calc(100% - 32px);margin:auto 16px 18px}
+.ghost{height:44px;margin:-6px 16px 14px;font-weight:600;color:var(--head);text-align:center!important;text-decoration:underline;text-underline-offset:4px}
+.ring{position:relative;display:inline-grid;place-items:center;flex:none}.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.rt{fill:none;stroke:var(--line);stroke-width:7}.dark .rt{stroke:var(--surface2)}.rv{fill:none;stroke:var(--coral2);stroke-width:7;stroke-linecap:round}.ring b{font:700 14px Onest}
+/* --- Путь --- */
+.topchips{position:relative;z-index:2;display:flex;justify-content:flex-end;gap:8px;padding:14px 16px 0}
+.chip{height:44px;padding:0 14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.chip .zh{font-size:18px;font-weight:500;color:var(--head)}.chip.round{width:44px;padding:0;justify-content:center}.chip .ic{color:var(--head)}
+.path .hero{position:relative;z-index:2;display:grid;grid-template-columns:1fr 178px;padding:30px 12px 0 20px}.path .hero h1{font:400 40px/1.04 Forum,serif;color:var(--head);margin:6px 0 8px}.path .hero p{font-size:14px;color:var(--mut);margin-bottom:16px;line-height:1.4}
+.mascot{position:relative;align-self:end;margin-right:-6px;height:190px}.mascot .cloud{position:absolute;left:-18px;bottom:-4px;width:220px}.mascot .panda{position:relative}
+.stats{position:relative;z-index:2;display:flex;gap:10px;padding:16px 16px 0}.stat{flex:1;background:var(--surface);border-radius:22px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:var(--sh);border:1px solid var(--line)}.stat b{display:block;font-size:15px;line-height:1.2}.stat small{font-size:12.5px;color:var(--mut)}.sico{width:52px;height:52px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--head);flex:none}.sico.big{width:64px;height:64px;background:var(--surface2)}
+.sec{font:400 24px Forum,serif;letter-spacing:.03em;color:var(--head);padding:20px 20px 8px;position:relative;z-index:2}
+.lessons{position:relative;z-index:2;display:grid;gap:10px;padding:0 16px}.lesson{display:grid;grid-template-columns:52px 1fr 24px;gap:12px;align-items:center;background:var(--surface);border-radius:24px;padding:10px 14px;box-shadow:var(--sh);border:1px solid var(--line)}.lesson small{font-size:12.5px;color:var(--mut);display:block}.lesson b{display:block;font-size:16px;line-height:1.25;font-weight:600}.lesson .zh{font-size:13px;color:var(--mut)}.lesson .chev{color:var(--mut)}
+.lesson.cur{border:2px solid var(--edge)}.now{font:700 11px Onest;letter-spacing:.1em;text-transform:uppercase;color:var(--head);font-style:normal;display:block}
+.nav{position:absolute;z-index:3;left:16px;right:16px;bottom:16px;height:68px;border-radius:34px;background:var(--navbg);border:1px solid var(--line);box-shadow:0 16px 30px -12px rgba(150,60,40,.5);display:flex;gap:4px;padding:6px}.dark .nav{box-shadow:0 16px 30px -12px rgba(0,0,0,.8)}
+.nt{flex:1;border-radius:28px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--mut);font-size:12px;font-weight:600}.nt.on{background:linear-gradient(180deg,var(--coral1),var(--coral2));color:var(--oncoral);font-weight:700}
+/* --- Задание --- */
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px 0}.circ{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);display:grid!important;place-items:center;flex:none}
+.pbar{flex:1;height:12px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);position:relative}.pbar i{position:absolute;left:0;top:0;bottom:0;width:33%;border-radius:6px;background:linear-gradient(90deg,var(--coral1),var(--coral2))}.pbar em{position:absolute;left:calc(33% - 9px);top:-4px;width:18px;height:18px;border-radius:50%;background:#EFA24E;border:3px solid var(--surface);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.cnt{font-weight:700;font-size:15px;min-width:36px;text-align:right}.cnt small{color:var(--mut);font-weight:500;font-size:13px}
+.card{background:var(--surface);border-radius:28px;box-shadow:var(--sh);border:1px solid var(--line);position:relative;z-index:2}
+.q{margin:18px 16px 0;padding:18px 20px 16px;display:grid;gap:6px}.lbl{font:400 14px Forum,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--head)}.qrow{display:flex;gap:16px;align-items:center}
+.spk{width:60px;height:60px;border-radius:50%;background:linear-gradient(180deg,var(--coral1),var(--coral2));color:var(--oncoral);display:grid!important;place-items:center;flex:none;box-shadow:0 10px 18px -8px rgba(255,112,92,.85),inset 0 1px 0 rgba(255,255,255,.55)}
+.hzbig{font-size:76px;line-height:1.05;font-weight:500;color:var(--ink)}.pybig{font-size:24px;font-weight:600;display:flex;gap:6px}.ru{font-size:18px;font-weight:500}
+.opts{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px 0}
+.opt{min-height:100px;border-radius:24px;background:var(--surface);border:1.5px solid var(--edge);box-shadow:var(--sh);display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:10px 8px;text-align:center!important}
+.ohz{font-size:36px;line-height:1.15;font-weight:500;white-space:nowrap}.opy{font-size:14px;font-weight:600;display:flex;gap:5px}.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;margin-top:2px}
+.opt.ok{background:var(--okbg);border:2px solid var(--ok)}.opt.ok .tag{color:var(--ok)}.opt.bad{background:var(--badbg);border:2px solid var(--bad)}.opt.bad .tag{color:var(--bad)}
+.fb{margin:14px 16px 0;padding:12px 16px;display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:start}.fbav{margin-top:2px}.fbt{font:400 22px Forum,serif;color:var(--bad);letter-spacing:.02em;display:block;margin-bottom:2px}.fb p{font-size:14.5px;line-height:1.4}.fb .zh{font-weight:700}
+.ex{display:grid;margin-top:6px;padding:7px 10px;border-radius:12px;background:var(--surface2)}.ex .zh{font-size:19px;font-weight:500}.exp{font-size:13.5px;font-weight:600;display:flex;gap:6px;flex-wrap:wrap}.exr{font-size:12.5px;color:var(--mut)}
+/* --- Итог --- */
+.result .top{justify-content:flex-end}.rhero{position:relative;z-index:2;text-align:center;display:grid;justify-items:center;padding-top:6px}.mascot.big{height:218px;width:240px;margin:0}.mascot.big .cloud{left:0;bottom:-6px;width:240px}
+.rhero h1{font:400 40px/1.05 Forum,serif;color:var(--head);margin:4px 0 4px}.rhero p{color:var(--mut);font-size:15px}
+.trio{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 16px 0}.tile{background:var(--surface);border-radius:24px;border:1px solid var(--line);box-shadow:var(--sh);display:grid;justify-items:center;align-content:center;gap:2px;padding:12px 6px;min-height:118px}.tile b{font-size:20px;font-weight:700}.tile small{font-size:12.5px;color:var(--mut)}.coinbig{height:64px;display:grid;place-items:center}
+.rev{margin:14px 16px 0;padding:14px 16px;display:grid;gap:8px}.rev>b{font:400 20px Forum,serif;letter-spacing:.03em;color:var(--head)}.rchips{display:flex;gap:8px;flex-wrap:wrap}.rc{background:var(--surface2);border-radius:16px;padding:6px 12px;display:grid;justify-items:center;line-height:1.25}.rc b{font-size:22px;font-weight:500}.rc small{font-size:12.5px;font-weight:600;display:flex;gap:4px}
