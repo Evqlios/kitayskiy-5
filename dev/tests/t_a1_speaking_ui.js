@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const {chromium,devices}=require('playwright');
-const {ROOT}=require('./cur');
+const {ROOT,NAME}=require('./cur');
 
 (async()=>{
   const srv=http.createServer((req,res)=>{
@@ -13,9 +13,9 @@ const {ROOT}=require('./cur');
       res.setHeader('Content-Type','audio/mpeg');
       return fs.createReadStream(path.join(ROOT,url.pathname.slice(1))).pipe(res);
     }
-    if(url.pathname!=='/beta.html') return res.writeHead(404).end();
+    if(url.pathname!=='/'+NAME) return res.writeHead(404).end();
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    fs.createReadStream(path.join(ROOT,'beta.html')).pipe(res);
+    fs.createReadStream(path.join(ROOT,NAME)).pipe(res);
   });
   await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
   const base='http://127.0.0.1:'+srv.address().port;
@@ -48,7 +48,7 @@ const {ROOT}=require('./cur');
       },deny);
       const p=await c.newPage(); p.setDefaultTimeout(5500);
       const errs=[];p.on('pageerror',e=>errs.push(e.message));
-      await p.goto(base+'/beta.html');
+      await p.goto(base+'/'+NAME);
       if (deny) await p.evaluate(()=> {
         const play=HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play=function(){

@@ -9,8 +9,10 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   const run = async (answer) => {
     await p.evaluate(() => {
       const s = SENTS.find(x => x.id === 's107');
-      const t = sentTask(s, poolUpTo(5)); window.__t = t;
-      view.innerHTML = '<div id="bx"></div>'; renderBuild27(t, document.getElementById('bx'));
+      const t = sentTask(s, poolUpTo(5));
+      startSession(5,'sent',true);
+      SS.q = [t];
+      renderTask();
     });
     for (const tok of answer) {
       await p.evaluate(tok => { const b = [...document.querySelectorAll('#bank .tok')].find(x => x.querySelector('.h').textContent === tok); b.click(); }, tok);
@@ -25,5 +27,5 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
     console.log(c.join(''), ok ? 'ВЕРНО' : 'НЕВЕРНО', '(ожидали', exp ? 'ВЕРНО' : 'НЕВЕРНО)');
     if (ok !== exp) out.problems.push(c.join('') + ' → ' + ok);
   }
-  console.log(JSON.stringify(out), 'errs', errs); await b.close(); if (out.problems.length || errs.filter(e => !/answered/.test(e)).length) process.exit(1);
+  console.log(JSON.stringify(out), 'errs', errs); await b.close(); if (out.problems.length || errs.length) process.exit(1);
 })();

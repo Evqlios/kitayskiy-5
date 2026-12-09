@@ -334,7 +334,8 @@ function a1EntryLink() {
     navigate(home+'/'+k);
   }
   function navigate(hash) {
-    history.pushState({a1:true},'',hash);
+    const depth = inExam() && Number.isInteger(history.state?.a1Depth) ? history.state.a1Depth : 0;
+    history.pushState({a1:true,a1Depth:depth+1},'',hash);
     if (location.protocol==='file:' || volatile) persist();
     show(true);
   }
@@ -570,12 +571,35 @@ function a1EntryLink() {
     else { autoQuestion=''; switchVoice(''); switchFull(''); stopSound(); }
     return result;
   };
+  let leavingForNav = false;
   document.addEventListener('click', e => {
     const entry = e.target.closest('.a1-entry, .a1-entry-questions');
     if (entry && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
       e.preventDefault(); navigate(entry.hash);
     }
-    else if (inExam() && e.target.closest('#nav button, .profbtn')) { switchVoice(''); switchFull(''); stopSound(); history.replaceState(null,'',location.pathname+location.search); }
+    else if (inExam()) {
+      const target = e.target.closest('#nav button, .profbtn, .lp-bank');
+      if (!target) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (leavingForNav) return;
+      leavingForNav = true;
+      const selector = target.matches('.lp-bank') ? '.lp-bank' : target.matches('.profbtn') ? '.profbtn' :
+        '#nav button[data-tab="'+CSS.escape(target.dataset.tab || '')+'"]';
+      const finish = () => {
+        // For a direct link, the original entry belongs to this document, not necessarily to this site.
+        if (inExam()) history.replaceState(null,'',location.pathname+location.search);
+        autoQuestion=''; switchVoice(''); switchFull(''); stopSound();
+        route();
+        leavingForNav = false;
+        document.querySelector(selector)?.click();
+      };
+      const depth = history.state?.a1Depth;
+      if (Number.isInteger(depth) && depth>0 && depth<history.length) {
+        // Remove the whole exam trail before changing sections, not just its topmost hash.
+        window.addEventListener('popstate', () => setTimeout(finish,0), {once:true});
+        history.go(-depth);
+      } else finish();
+    }
   },true);
   window.addEventListener('hashchange', () => {
     if (inExam()) show(true);

@@ -21,6 +21,19 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   if (tags.r !== 'Верно' || tags.w !== 'Твой ответ') bad('ярлыки вариантов: ' + JSON.stringify(tags));
   if (tags.old !== 'none' && tags.old !== 'normal') bad('старый значок после варианта виден: ' + tags.old);
 
+  // Шапка на 360 px: выбор темпа виден, форма жалобы не перекрыта, фокус внутри.
+  await p.evaluate(() => document.getElementById('snx')?.click());
+  await p.locator('.lp-morebtn').click();
+  const rate = p.locator('.lp-menu #rate22');
+  const rateBox = await rate.boundingBox();
+  if (!rateBox || rateBox.height < 44) bad('темп звука скрыт или меньше 44 px');
+  else { const value = await rate.locator('option').last().getAttribute('value'); await rate.selectOption(value); if (await rate.inputValue() !== value) bad('темп не меняется'); }
+  await p.locator('.lp-menu .top13').click();
+  if (await p.locator('.lp-menu').isVisible()) bad('меню перекрывает форму');
+  const cat = p.locator('.rep13top [data-rp="type"]').first();
+  await cat.click({timeout:2000});
+  await p.locator('.rep13top [data-rp="cancel"]').click();
+
   // 2. диалог выхода: Escape = «Остаться», фокус возвращается на «✕»
   await p.evaluate(() => document.getElementById('snx')?.click());
   await p.waitForTimeout(200); await p.click('#sx2'); await p.waitForTimeout(250);

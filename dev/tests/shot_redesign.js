@@ -1,6 +1,6 @@
 // Снимки ключевых экранов и состояний для сравнения «до/после» редизайна.
 // Запуск: node shot_redesign.js <абс.путь к html> <папка вывода> [префикс]
-// Размеры: 360×800 и 390×844, обе темы. Сеть закрыта (offline-browser.cjs подключается через NODE_OPTIONS или здесь).
+// Размеры: 320×570, 360×800 и 390×844, обе темы. Сеть закрыта (offline-browser.cjs подключается через NODE_OPTIONS или здесь).
 // Заодно для каждого снимка: горизонтальная прокрутка, элементы управления меньше 44 px, ошибки страницы.
 require('./offline-browser.cjs');
 const { chromium } = require('playwright');
@@ -31,8 +31,8 @@ const SCREENS = {
 };
 (async () => {
   const b = await chromium.launch(); const rep = {};
-  for (const scheme of ['light', 'dark']) for (const [vw, vh] of [[360, 800], [390, 844]]) {
-    const ctx = await b.newContext({ viewport: { width: vw, height: vh }, colorScheme: scheme, deviceScaleFactor: 1 });
+  for (const scheme of ['light', 'dark']) for (const [vw, vh] of [[320, 570], [360, 800], [390, 844]]) {
+    const ctx = await b.newContext({ viewport: { width: vw, height: vh }, colorScheme: scheme, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
     await p.goto('file://' + FILE); await p.waitForTimeout(900);
     for (const [name, fn] of Object.entries(SCREENS)) {
@@ -41,7 +41,8 @@ const SCREENS = {
       if (name !== 'answered') await p.evaluate(() => window.scrollTo(0, 0));   // после ответа страница сама прокручивает разбор (097) — оставляем как у ученика
       const f = `${OUT}/${PRE}_${name}_${scheme}_${vw}.png`; await p.screenshot({ path: f });
       rep[`${name} ${scheme} ${vw}`] = { ok, ...(await p.evaluate(() => ({
-        hscroll: document.documentElement.scrollWidth > innerWidth + 1,
+        hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        viewport: [innerWidth, document.documentElement.clientWidth],
         small: [...document.querySelectorAll('button,a,select,input,[role=button]')].filter(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !e.closest('[aria-hidden=true]') && (r.height < 44 || r.width < 44) && !(e.matches('input[type=radio],input[type=checkbox]') && e.closest('label')); })
           .map(e => (e.id || (typeof e.className === 'string' && e.className.split(' ')[0]) || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 8),
       }))) };

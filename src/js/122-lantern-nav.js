@@ -46,7 +46,7 @@ $('#nav').setAttribute('aria-label', 'Разделы');
 })();
 
 /* ---------- «Назад» на внутренних страницах ---------- */
-let LPH = false, LPIGN = 0;     // LPH: наша запись истории сейчас стоит; LPIGN: время нашего history.back(), его popstate пропускаем
+let LPH = history.state?.lp === 1, LPIGN = 0;     // LPH: наша запись истории сейчас стоит; LPIGN: время нашего history.back(), его popstate пропускаем
 const depthLP = () => st.tab === 'path' ? 0 : (st.tab === 'study' && !['hub', 'dict', 'theory'].includes(st.ls)) ? 2 : (st.tab === 'study' && st.ls === 'theory' && TH13ST.open) ? 2 : 1;
 function syncHistLP(tries){
   tries = tries || 0;
@@ -64,7 +64,8 @@ addEventListener('popstate', ev => {
   if(LPIGN && Date.now() - LPIGN < 4000){ LPIGN = 0; return; }          // это наш собственный history.back()
   LPIGN = 0;
   // сняли чужую запись (упражнение, А1): вернулись на нашу. Смотрим ev.state, а не history.state — обработчик 092 мог уже поставить свою запись
-  if(!LPH || (ev.state && ev.state.lp)) return;
+  if(ev.state?.lp === 1){ LPH = true; return; }
+  if(!LPH) return;
   LPH = false;
   if(SS || inA1LP()) return;
   if(typeof SH !== 'undefined' && SH.length){ closeSheet(); try{ history.pushState({ lp: 1 }, ''); LPH = true; }catch(e){} return; }   // открыта шторка — «Назад» закрывает её
@@ -75,5 +76,3 @@ addEventListener('popstate', ev => {
   else { st.tab = 'path'; st.ls = 'hub'; }
   save(); route();
 });
-// после перезагрузки верхняя запись может остаться «нашей» — делаем её обычной (как в 092)
-try{ if(history.state && history.state.lp) history.replaceState(null, ''); }catch(e){}

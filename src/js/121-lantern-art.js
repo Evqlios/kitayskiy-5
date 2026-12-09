@@ -75,6 +75,3 @@ function lpRing(pc, label, size){
   const C = 2 * Math.PI * 26, p = Math.max(0, Math.min(1, pc || 0));
   return '<span class="lp-ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="rt" cx="32" cy="32" r="26"/><circle class="rv" cx="32" cy="32" r="26" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - p)).toFixed(1) + '"/></svg><b class="lp-num">' + label + '</b></span>';
 }
-// Пиньинь по тонам: каждый слог в свой цвет (t1–t4, t0 — нейтральный). Смысл несёт диакритика, цвет — подсказка.
-const LPTONE = { 'ā':1,'ē':1,'ī':1,'ō':1,'ū':1,'ǖ':1,'á':2,'é':2,'í':2,'ó':2,'ú':2,'ǘ':2,'ǎ':3,'ě':3,'ǐ':3,'ǒ':3,'ǔ':3,'ǚ':3,'à':4,'è':4,'ì':4,'ò':4,'ù':4,'ǜ':4 };
-function lpToneOf(s){ for(const c of s.toLowerCase()) if(LPTONE[c]) return LPTONE[c]; return 0; }

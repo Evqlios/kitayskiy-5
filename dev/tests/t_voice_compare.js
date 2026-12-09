@@ -1,3 +1,4 @@
+const { NAME } = require('./cur.js');
 // Запись голоса и сравнение интонации (запрос владельца 28.11): 1) трекер высоты на синтетических сигналах, 2) оценка формы кривой, 3) сквозной сценарий с подставным микрофоном Chromium
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'); const ROOT = path.resolve(__dirname, '..', '..');
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if(!fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
@@ -9,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(String(e)));
-  await p.goto(`http://localhost:${port}/beta.html`); await p.waitForTimeout(900); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove());
+  await p.goto(`http://localhost:${port}/${NAME}`); await p.waitForTimeout(900); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove());
   const u = await p.evaluate(() => {
     const sr = 44100, N = sr * 1;
     const sweep = (f0, f1) => { const x = new Float32Array(N); let ph = 0; for(let i = 0; i < N; i++){ const f = f0 + (f1 - f0) * i / N; ph += 2 * Math.PI * f / sr; x[i] = 0.5 * Math.sin(ph) + 0.2 * Math.sin(2 * ph); } return x; };

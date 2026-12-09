@@ -1,7 +1,7 @@
 // Verify microphone metrics offline, then run the real worker if local fixtures are supplied.
 const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
 const http=require('node:http'),path=require('node:path');
-const {ROOT}=require('./cur');
+const {ROOT,NAME}=require('./cur');
 const checker=vm.runInNewContext(fs.readFileSync(path.join(ROOT,'src/js/120-a1-answer.js'),'utf8')+'\na1SpokenAnswer');
 assert.equal(checker.signalCheck(new Float32Array(24000),24000),'quiet');
 assert.equal(checker.signalCheck(new Float32Array(2000),24000),'short');
@@ -24,7 +24,7 @@ if(fixtures) (async()=>{
   }
   const srv=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost'), n=url.pathname;
-    const target=n==='/voice-test.wav'?clips[0]:n==='/beta.html'?path.join(ROOT,'beta.html'):
+    const target=n==='/voice-test.wav'?clips[0]:n==='/'+NAME?path.join(ROOT,NAME):
       (/^\/assets\/a1\/asr\/[\w.-]+$/.test(n)?path.join(ROOT,n.slice(1)):null);
     if(!target||!fs.existsSync(target))return res.writeHead(404).end();
     res.setHeader('Content-Type',n.endsWith('.js')?'text/javascript':n.endsWith('.html')?'text/html; charset=utf-8':n.endsWith('.wav')?'audio/wav':'text/plain');
@@ -53,7 +53,7 @@ if(fixtures) (async()=>{
     const page=await ctx.newPage();page.setDefaultTimeout(18000);
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(['error','warning'].includes(m.type())&&process.env.A1_DEBUG)console.log('Browser:',m.text());});
-    await page.goto(base+'/beta.html');
+    await page.goto(base+'/'+NAME);
     const list=page.getByRole('link',{name:'Все 30 вопросов экзамена'});
     for(const tab of ['Путь','Учить']){
       await page.locator('#nav').getByText(tab,{exact:true}).click();

@@ -137,13 +137,14 @@ viewPath = function(){ const r = viewPath13src.apply(this, arguments); try{ deco
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('.top13'); if(!t) return;
   e.stopPropagation();
-  const hd = t.closest('.sh'), old = view.querySelector('.rep13top'); if(old){ old.remove(); return; }
+  const hd = t.closest('.sh'), old = view.querySelector('.rep13top'); if(old){ old.remove(); t.dispatchEvent(new Event('report-form-toggled')); return; }
   const q = (typeof SS !== 'undefined' && SS && SS.q && SS.q[0]) || {}, id = String(q.gid || q.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(!id){ toast('Не удалось определить задание'); return; }
   hd.insertAdjacentHTML('afterend', '<div class="rep13 rep13top" data-rep13="' + id + '"></div>');
   const host = view.querySelector('.rep13top');
   host.innerHTML = '<div class="rf13"><div class="rl13">Что не так?</div><div class="rt13">' + REP13.map(([k, n]) => '<button data-rp="type" data-k="' + k + '">' + n + '</button>').join('') + '</div>' +
     '<textarea maxlength="200" rows="2" placeholder="Что именно, по желанию (до 200 знаков)"></textarea><div class="ra13"><button class="b pri" data-rp="send" disabled>Отправить</button><button class="b" data-rp="cancel">Отмена</button></div></div>';
+  t.dispatchEvent(new Event('report-form-toggled'));
 }, true);
 // плитки «Текст и фразы», «Скажи вслух», «Напиши знаки": data-act13="вид:урок"
 const DLG13 = { L: 1 };

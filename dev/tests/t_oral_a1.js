@@ -10,7 +10,7 @@ const key = 'exam-a1.v2';
 (async () => {
   const server = http.createServer((req,res) => {
     const name = new URL(req.url,'http://localhost').pathname.slice(1);
-    if (!['index.html','beta.html','next.html'].includes(name)) { res.writeHead(404).end(); return; }
+    if (!['index.html',cur.NAME,'next.html'].includes(name)) { res.writeHead(404).end(); return; }
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
     fs.createReadStream(path.join(cur.ROOT,name)).pipe(res);
   });

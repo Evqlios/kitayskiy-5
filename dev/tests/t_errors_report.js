@@ -1,3 +1,4 @@
+const { NAME } = require('./cur.js');
 // Отчёты об ошибках автору (next.html): при включённой настройке ошибка из журнала уходит через window.hzError (здесь подмена), повторы
 // склеиваются в один отчёт со счётчиком; при выключенной настройке и на beta.html не уходит ничего.
 const { chromium } = require('playwright'); const path = require('path');
@@ -15,6 +16,6 @@ const { chromium } = require('playwright'); const path = require('path');
   if (r.got.length !== 2) bad.push('next+вкл: ушло ' + r.got.length + ' отчётов вместо 2');
   else { const rep = r.got.find(x => x[1].m === 'повтор'); if (!rep || rep[1].n !== 3) bad.push('повторы не склеились: ' + JSON.stringify(rep)); const o = rep[1]; if (o.p !== 'next' || !o.b || !/^[A-Za-z0-9_-]{1,40}$/.test(rep[0]) || typeof o.d !== 'number') bad.push('поля отчёта: ' + JSON.stringify(rep)); if (Object.keys(o).sort().join() !== 'b,d,m,n,p,w') bad.push('лишние поля: ' + Object.keys(o)); }
   r = await run('next.html', false); if (r.got.length) bad.push('next+выкл: ушло ' + r.got.length);
-  r = await run('beta.html', true); if (r.got.length !== 2) bad.push('beta+вкл: ушло ' + r.got.length + ' вместо 2');
+  r = await run(NAME, true); if (r.got.length !== 2) bad.push('beta+вкл: ушло ' + r.got.length + ' вместо 2');
   console.log(JSON.stringify({ problems: bad })); await br.close(); if (bad.length) process.exit(1);
 })();

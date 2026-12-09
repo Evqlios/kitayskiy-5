@@ -3,7 +3,6 @@
    Только представление: данные, зачёты, FSRS, очки и обработчики кнопок прежние. Существующие кнопки не пересоздаются,
    а переносятся в новую разметку вместе со своими обработчиками. Источник макета: path.png, task.png, result.png (eeb2523).
    ===================================================================== */
-const reducedLP = () => { try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
 
 /* ---------- Занятие: шапка «✕ · полоса · счётчик · 拼 · ⋯» ---------- */
 // Скорость звука и «Сообщить об ошибке» уходят в меню «⋯»: функции те же, шапка не тесная на 360 px (аудит §1).
@@ -20,7 +19,11 @@ function sessHeadLP(){
   sh.appendChild(wrap);
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.onclick = e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if(open){ const f = menu.querySelector('select,button'); if(f) f.focus(); } };
-  menu.addEventListener('click', e => { if(e.target.closest('.top13')) close(); });
+  // The existing report handler captures click before it reaches the menu.
+  rep?.addEventListener('report-form-toggled', () => {
+    close();
+    (view.querySelector('.rep13top [data-rp="type"]') || btn).focus();
+  });
   wrap.addEventListener('keydown', e => { if(e.key === 'Escape'){ close(); btn.focus(); } });
 }
 // одно касание вне меню «⋯» закрывает его (один общий обработчик, а не по одному на каждое задание)

@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const FILE = process.argv[2];
 const AUDIT = () => {
-  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
   const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
   const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
   const lum = c => .2126 * lin(c.r) + .7152 * lin(c.g) + .0722 * lin(c.b);
@@ -40,11 +40,12 @@ const SCREENS = {
   const b = await chromium.launch(); const all = {};
   for (const scheme of ['dark', 'light']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme }); const p = await ctx.newPage();
+    await ctx.addInitScript(() => {try {localStorage.setItem('hz5ask', String(Date.now()));} catch {}});
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + FILE); await p.waitForTimeout(600);
     await p.evaluate(() => localStorage.setItem('hz5how', '1')); await p.reload(); await p.waitForTimeout(900);
     for (const [name, fn] of Object.entries(SCREENS)) {
-      await p.evaluate(() => { document.getElementById('welcome')?.remove(); });
+      await p.evaluate(() => { document.getElementById('welcome')?.remove(); document.querySelector('#dlg106 [data-r=stay]')?.click(); stopAll(); SS = null; });
       await p.evaluate(fn); await p.waitForTimeout(500);
       const variants = [['', null]];
       if (name.startsWith('task_')) variants.push(['+ответ', async () => { const o = await p.$('.opt'); if (o) { await o.click(); await p.waitForTimeout(300); } }]);

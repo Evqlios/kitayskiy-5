@@ -3,8 +3,9 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { ROOT } = require('./cur');
+const { ROOT, NAME } = require('./cur');
 
+const worker = 'sw-' + NAME.replace(/\.html$/,'') + '.js';
 const key = 'exam-a1.v2';
 const failures = [];
 const run = (id, extra = {}) => ({ids:[id],pos:0,draft:'',hint:0,result:null,mark:'',drill:null,...extra});
@@ -17,8 +18,8 @@ async function check(name, fn) {
   let failPage = false;
   const server = http.createServer((req,res) => {
     const name = new URL(req.url,'http://localhost').pathname.slice(1);
-    if (name==='beta.html' && failPage) return res.writeHead(503).end('offline fixture');
-    if (!['beta.html','sw-beta.js'].includes(name)) return res.writeHead(404).end();
+    if (name===NAME && failPage) return res.writeHead(503).end('offline fixture');
+    if (![NAME,worker].includes(name)) return res.writeHead(404).end();
     res.writeHead(200,{'Content-Type':name.endsWith('.js')?'text/javascript':'text/html; charset=utf-8'});
     fs.createReadStream(path.join(ROOT,name)).pipe(res);
   });
@@ -48,7 +49,7 @@ async function check(name, fn) {
       const p = await context.newPage();
       p.setDefaultTimeout(3100);
       p.on('pageerror',e=>errors.push(e.message));
-      await p.goto(base+'beta.html#oral-a1'+hash);
+      await p.goto(base+NAME+'#oral-a1'+hash);
       const root = p.locator('#oral-a1');
       const act = name=>root.locator('[data-a1="'+name+'"]').click();
       await fn(p,root,act);
@@ -114,7 +115,7 @@ async function check(name, fn) {
         const p = await context.newPage();
         p.setDefaultTimeout(4500);
         p.on('pageerror',e=>errors.push(e.message));
-        await p.goto(base+'beta.html#oral-a1');
+        await p.goto(base+NAME+'#oral-a1');
         await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
         const root = p.locator('#oral-a1'), input = root.locator('#a1-input');
         await root.getByLabel('Письменно').check();

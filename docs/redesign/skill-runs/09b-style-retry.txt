@@ -9,7 +9,7 @@ $ python3 scripts/search.py claymorphism soft playful --domain style
 - **Style Category:** Claymorphism
 - **Aliases:** Claymorphism (for patients)
 - **Status:** active
-- **Parent Style ID:** 
+- **Parent Style ID:**
 - **Preferred Mode:** auto
 - **Type:** General
 - **Keywords:** Soft 3D, chunky, playful, toy-like, bubbly, thick borders (3-4px), double shadows, rounded (16-24px)
