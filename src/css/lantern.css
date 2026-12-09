@@ -325,3 +325,17 @@ input[type=range]{accent-color:var(--lp-coral2);min-height:44px}
 .big107{min-height:56px;border-radius:28px!important}
 .wlink107{min-height:44px;color:var(--lp-head)!important;text-underline-offset:3px}
 .wpy107 b{color:var(--lp-ink)}
+
+/* ---------- 11. Диалоги, шторки, уведомления, нет сети, пусто ---------- */
+.dlg106{background:rgba(43,27,24,.45)!important;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))!important}
+.dlg106-b{background:var(--lp-surface)!important;color:var(--lp-ink);border:1px solid var(--lp-line);border-radius:var(--lp-r-big)!important;box-shadow:var(--lp-navsh)!important;text-align:center;padding:20px!important}
+.lp-dlgav{display:block;width:72px;margin:-4px auto 6px}
+.dlg106-b h3{font:400 24px/1.2 var(--lp-f-head)!important;color:var(--lp-head)}
+.dlg106-b p{color:var(--lp-mut)!important}
+.dlg106-r .b{min-height:52px;border-radius:26px!important}
+.dlg106-r .ghost{background:transparent!important;color:var(--lp-bad)!important;border:1.5px solid var(--lp-line)!important}
+.toast{background:var(--lp-ink)!important;color:var(--lp-bg1)!important;border-radius:22px!important;box-shadow:var(--lp-navsh);padding:12px 18px!important;font-weight:600}
+.lp-net{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top,0px));z-index:70;display:flex;white-space:nowrap;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:20px;background:var(--lp-badbg);color:var(--lp-bad);border:1px solid var(--lp-bad);font:600 14px/1.2 var(--lp-f-ui);box-shadow:var(--lp-sh);max-width:calc(100% - 32px)}
+.lp-net[hidden]{display:none}.lp-net .ic{width:20px;height:20px;flex:none}
+.lp-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:16px 12px 8px}
+

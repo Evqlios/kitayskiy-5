@@ -150,3 +150,58 @@ function welcomeLP(w){
     return r;
   };
 }
+
+/* ---------- Диалог подтверждения: Escape, фокус внутри, возврат фокуса, панда ---------- */
+// Ответы прежние: «Остаться» → false, «Выйти» → true. Escape = «Остаться» (безопасный выбор), как касание фона в 106.
+{
+  const confirmDlg_lp = confirmDlg;
+  confirmDlg = function(){
+    const prev = document.activeElement;
+    const pr = confirmDlg_lp.apply(this, arguments);
+    try{
+      const d = document.getElementById('dlg106'), box = d && d.querySelector('.dlg106-b');
+      if(box){
+        const h = box.querySelector('h3'), p = box.querySelector('p');
+        if(h){ h.id = 'dlg106h'; d.setAttribute('aria-labelledby', 'dlg106h'); }
+        if(p && p.textContent){ p.id = 'dlg106p'; d.setAttribute('aria-describedby', 'dlg106p'); }
+        box.insertAdjacentHTML('afterbegin', '<span class="lp-dlgav">' + lpPanda('think', 72) + '</span>');
+        d.addEventListener('keydown', e => {
+          if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); const s = d.querySelector('[data-r="stay"]'); if(s) s.click(); return; }
+          if(e.key === 'Tab'){   // фокус не уходит под затемнение
+            const f = [...d.querySelectorAll('button')]; if(!f.length) return;
+            const i = f.indexOf(document.activeElement), n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i + 1) % f.length;
+            e.preventDefault(); f[n].focus();
+          }
+        });
+      }
+    }catch(e){ console.error('dlgLP', e); }
+    pr.then(() => setTimeout(() => {   // фокус — туда, откуда открыли; если того элемента уже нет (вышли), — на заголовок экрана
+      try{
+        if(prev && prev.isConnected && prev !== document.body) prev.focus();
+        else { const h = view.querySelector('h1,h2'); if(h){ if(!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+      }catch(e){}
+    }, 0));
+    return pr;
+  };
+}
+
+/* ---------- Нет сети: короткая плашка, без обещаний о том, что работает ---------- */
+{
+  const bar = document.createElement('div'); bar.id = 'lpnet'; bar.className = 'lp-net'; bar.setAttribute('role', 'status'); bar.hidden = true;
+  bar.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg><span>Нет подключения к интернету</span>';
+  const upd = () => { bar.hidden = navigator.onLine !== false; };
+  const add = () => { if(!bar.isConnected) document.body.appendChild(bar); upd(); };
+  if(document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  addEventListener('online', upd); addEventListener('offline', upd);
+}
+
+/* ---------- Пустой поиск в банке слов: задумчивая панда над прежней подсказкой ---------- */
+{
+  const emptyLP = () => {
+    const r = document.getElementById('dres'); if(!r || r.querySelector('.lp-empty')) return;
+    if(r.querySelector('.dr')) return;
+    const p = [...r.querySelectorAll('p')].find(x => /Ничего не найдено/.test(x.textContent)); if(!p) return;
+    p.insertAdjacentHTML('beforebegin', '<div class="lp-empty" aria-hidden="true">' + lpPanda('think', 96) + '</div>');   // текст-подсказка прежний (p.small)
+  };
+  new MutationObserver(() => { try{ emptyLP(); }catch(e){} }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+}
