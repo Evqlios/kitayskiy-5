@@ -1,0 +1,60 @@
+/* =====================================================================
+   «Фонари и панда» (раунд 3, утверждён). Подключается ПОСЛЕДНИМ из стилей и перекрывает дизайн-слой «Телеграм».
+   Значения — из docs/design-options/src/gen3.py (ветка claude/optimistic-shannon-kmcxca, eeb2523); проверка контраста —
+   dev/tools/lantern_contrast.py. Правила и таблицы — DESIGN.md в корне.
+   Раздел 1: токены. Раздел 2+: компоненты (добавляются по экранам).
+   ===================================================================== */
+
+/* ---------- 1. Токены: светлая тема (по умолчанию) ---------- */
+:root{
+  --lp-bg1:#FFF4ED;--lp-bg2:#FDE5DA;--lp-surface:#FFFBF8;--lp-surface2:#FCEBE3;--lp-ink:#2B1B18;--lp-mut:#7A5148;--lp-head:#9E2A22;--lp-line:#F0D2C6;
+  --lp-coral1:#FFB0A3;--lp-coral2:#FF8A7C;--lp-oncoral:#4A100C;--lp-okbg:#D8F0E8;--lp-ok:#0E6B5A;--lp-badbg:#FBDCDC;--lp-bad:#9B1C22;--lp-goldtext:#8A5600;
+  --lp-cloud:#F7CDBD;--lp-cloud2:#EFB9A8;--lp-navbg:#FFFFFF;--lp-coinhole:#FFF4ED;--lp-edge:#AE7868;
+  --lp-t1:#0E707C;--lp-t2:#925600;--lp-t3:#7A3FA0;--lp-t4:#B0306A;--lp-t0:#7A5148;
+  --lp-sh:0 8px 20px -10px rgba(160,70,50,.45);--lp-glow:0 10px 22px -8px rgba(255,112,92,.8),inset 0 1px 0 rgba(255,255,255,.55);
+  --lp-navsh:0 16px 30px -12px rgba(150,60,40,.5);--lp-scrim:rgba(43,27,24,.45);
+  --lp-d1:120ms;--lp-d2:200ms;--lp-d3:320ms;--lp-ease:cubic-bezier(.2,.8,.2,1);--lp-ease-in:cubic-bezier(.4,0,1,1);
+  --lp-r-ctl:14px;--lp-r-card:24px;--lp-r-big:28px;
+  --lp-navh:68px;--lp-navgap:12px;
+  --lp-f-head:Forum,"Times New Roman",serif;--lp-f-ui:Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* старые имена сайта → новые токены (весь прежний код написан через них) */
+  --bg:var(--lp-bg1);--bg2:var(--lp-surface2);--card:var(--lp-surface);--ink:var(--lp-ink);--mut:var(--lp-mut);--line:var(--lp-line);--edge:var(--lp-edge);
+  --acc:var(--lp-head);--acc-h:#7F1F19;--acc-soft:var(--lp-surface2);--on-acc:#FFFFFF;
+  --good:var(--lp-ok);--good-soft:var(--lp-okbg);--warn:var(--lp-goldtext);--warn-soft:#FBEBCF;--bad:var(--lp-bad);
+  --chip:var(--lp-surface2);--gridc:var(--lp-line);--grn:var(--lp-ok);--grn-soft:var(--lp-okbg);--gold:#EFA24E;--blu:var(--lp-head);
+  --rad:var(--lp-r-card);--r-ctl:var(--lp-r-ctl);--f-head:var(--lp-f-head);
+}
+/* ---------- тёмная: по системе (если не выбрана светлая) и вручную ---------- */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --lp-bg1:#1C1318;--lp-bg2:#2B1B21;--lp-surface:#2F2027;--lp-surface2:#3B2931;--lp-ink:#FFF0E8;--lp-mut:#D6B4AA;--lp-head:#FFA697;--lp-line:#44323C;
+  --lp-okbg:#173B34;--lp-ok:#7BE3CB;--lp-badbg:#47242B;--lp-bad:#FFA3AA;--lp-goldtext:#F6C96E;
+  --lp-cloud:#3B2730;--lp-cloud2:#4B323D;--lp-navbg:#2F2027;--lp-coinhole:#2B1B21;--lp-edge:#8E6C66;
+  --lp-t1:#6FD3E4;--lp-t2:#F0C25A;--lp-t3:#C9A4F2;--lp-t4:#FF93C4;--lp-t0:#D6B4AA;
+  --lp-sh:0 8px 20px -10px rgba(0,0,0,.7);--lp-navsh:0 16px 30px -12px rgba(0,0,0,.8);--lp-scrim:rgba(0,0,0,.6);
+  --acc-h:#FFC2B8;--on-acc:#4A100C;--warn-soft:#3A2E17}}
+:root[data-theme=dark]{
+  --lp-bg1:#1C1318;--lp-bg2:#2B1B21;--lp-surface:#2F2027;--lp-surface2:#3B2931;--lp-ink:#FFF0E8;--lp-mut:#D6B4AA;--lp-head:#FFA697;--lp-line:#44323C;
+  --lp-okbg:#173B34;--lp-ok:#7BE3CB;--lp-badbg:#47242B;--lp-bad:#FFA3AA;--lp-goldtext:#F6C96E;
+  --lp-cloud:#3B2730;--lp-cloud2:#4B323D;--lp-navbg:#2F2027;--lp-coinhole:#2B1B21;--lp-edge:#8E6C66;
+  --lp-t1:#6FD3E4;--lp-t2:#F0C25A;--lp-t3:#C9A4F2;--lp-t4:#FF93C4;--lp-t0:#D6B4AA;
+  --lp-sh:0 8px 20px -10px rgba(0,0,0,.7);--lp-navsh:0 16px 30px -12px rgba(0,0,0,.8);--lp-scrim:rgba(0,0,0,.6);
+  --acc-h:#FFC2B8;--on-acc:#4A100C;--warn-soft:#3A2E17}
+
+/* ---------- база: фон-градиент, шрифты, фокус ---------- */
+html{background-color:var(--lp-bg1)}
+body{background-image:linear-gradient(180deg,var(--lp-bg1),var(--lp-bg2));background-attachment:fixed;min-height:100dvh;font-family:var(--lp-f-ui);color:var(--lp-ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{background-image:radial-gradient(420px 300px at 18% 0%,rgba(255,110,70,.16),transparent 70%),linear-gradient(180deg,var(--lp-bg1),var(--lp-bg2))}}
+:root[data-theme=dark] body{background-image:radial-gradient(420px 300px at 18% 0%,rgba(255,110,70,.16),transparent 70%),linear-gradient(180deg,var(--lp-bg1),var(--lp-bg2))}
+html,body{background-color:var(--lp-bg1)}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,.ptitle,.end-h107,.lp-h{font-family:var(--lp-f-head);font-weight:400;letter-spacing:.01em}
+.ptitle{font-size:32px;line-height:1.15;color:var(--lp-head)}
+:focus-visible{outline:3px solid var(--lp-head)!important;outline-offset:3px!important}
+.lp-num,.cnt,.rl107,.t11 b,.hst107 b{font-variant-numeric:tabular-nums}
+.t1{color:var(--lp-t1)}.t2{color:var(--lp-t2)}.t3{color:var(--lp-t3)}.t4{color:var(--lp-t4)}.t0{color:var(--lp-t0)}
+
+/* ---------- reduced motion: всё новое движение выключено ---------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+  .cf107{display:none!important}
+}

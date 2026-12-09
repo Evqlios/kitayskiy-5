@@ -3,6 +3,8 @@ html/00-head.html
 css/styles.css
 css/app.css
 css/design.css
+css/fonts.css
+css/lantern.css
 html/10-body.html
 js/theme-init.js
 html/11-between.html
