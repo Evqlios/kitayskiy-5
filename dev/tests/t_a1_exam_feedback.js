@@ -99,3 +99,28 @@ for (const text of ['我有一二三本笔记本','我有一百百本笔记本']
 }
 assert.equal(forCard('04','你的英语老师叫什么名字？').title,'В записи слышится сам вопрос');
 console.log('PASS:',shortAnswers.length,'new natural responses,',nonAnswers.length,'unaccepted/noisy responses, echo and invalid numeral repair');
+
+// The transcript can be exact and still not match an overly strict rule.
+const naturalVariants = [
+  ['08','我现在不是中学生'], ['09','我现在是大学生'],
+  ['09','是，我是大学生'], ['09','是。我现在是大学生。'], ['09','是我是大学生'],
+  ['11','他现在不是中学生'], ['12','我的朋友现在是大学生'],
+  ['13','我正在学中文'], ['13','我现在正在学汉语'],
+  ['15','他正在学英文'], ['17','他正在学俄语'],
+  ['28','不是，今天不是我的生日'], ['28','不是今天不是我的生日'], ['28','是，今天是我的生日'],
+  ['18','没有'], ['26','没有'], ['27','没有'],
+];
+for (const [id,text] of naturalVariants) assert.equal(forCard(id,text).kind,'clear',id+': '+text);
+const stillUnaccepted = [
+  ['03','是，我是大学生'], ['09','我现在是中学生'],
+  ['09','是，我不是大学生'], ['09','不是，我是大学生'],
+  ['09','是，你是大学生吗'], ['13','我正在学俄语'],
+  ['15','我正在学英文'], ['17','他正在学什么语'],
+  ['18','有'], ['26','我有一二三本笔记本'], ['27','有'],
+  ['28','不是，今天是我的生日'], ['28','不是，今天是我的生日吗'],
+];
+for (const [id,text] of stillUnaccepted) assert.notEqual(forCard(id,text).kind,'clear',id+': '+text);
+assert.equal(forCard('09','письки жопа').title,'Слова не разобрались');
+assert.equal(forCard('09','我现在是中学生').title,'Ответ не оценён');
+assert.equal(forCard('09','是，你是大学生吗').title,'В записи слышится сам вопрос');
+console.log('PASS:',naturalVariants.length,'natural variants,',stillUnaccepted.length,'guarded controls and distinct feedback states');

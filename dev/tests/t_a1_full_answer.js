@@ -14,6 +14,14 @@ if(fixtures) (async()=>{
   const modelDir=fs.readdirSync(fixtures).find(n=>n.startsWith('sherpa-onnx-streaming-zipformer-'));
   const model=path.join(fixtures,modelDir,'model.int8.onnx'), wasm=path.join(fixtures,'package/sherpa-onnx-wasm-nodejs.wasm');
   const clips=(process.env.A1_ASR_CLIP?[process.env.A1_ASR_CLIP]:[path.join(fixtures,modelDir,'test_wavs/0.wav')]);
+  // The codec path uses a real prerecorded fake microphone. The fixture must
+  // include a lead-in so recording/UI setup doesn't clip the first syllable.
+  const codec=process.env.A1_ASR_REAL_CODEC==='1';
+  const captureMs=codec ? Number(process.env.A1_ASR_CAPTURE_MS||3500) : 600;
+  if(codec){
+    assert(process.env.A1_ASR_CLIP && fs.existsSync(clips[0]),'Provide a padded PCM WAV for the fake microphone');
+    assert(captureMs>=1000 && captureMs<=10000,'Invalid fixture capture duration');
+  }
   const srv=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost'), n=url.pathname;
     const target=n==='/voice-test.wav'?clips[0]:n==='/beta.html'?path.join(ROOT,'beta.html'):
@@ -24,8 +32,11 @@ if(fixtures) (async()=>{
   });
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));
   const base='http://127.0.0.1:'+srv.address().port;
-  const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+  let b;
   try {
+    const args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'];
+    if(codec)args.push('--use-file-for-fake-audio-capture='+path.resolve(clips[0])+'%noloop');
+    b=await chromium.launch({args});
     const ctx=await b.newContext({...devices['Pixel 5'],serviceWorkers:'block',permissions:['microphone']});
     const loads={wasm:0,model:0}, types={wasm:'application/wasm',model:'application/octet-stream'};
     await ctx.addInitScript(()=>localStorage.setItem('hz5ask',String(Date.now())));
@@ -63,7 +74,7 @@ if(fixtures) (async()=>{
     if (process.env.A1_ASR_STATE!=='unclear') assert.match(transcript,/\p{Script=Han}/u);
     if(process.env.A1_ASR_EXPECT) assert.match(transcript,new RegExp(process.env.A1_ASR_EXPECT,'u'));
     console.log('PASS actual Mandarin worker transcription:',transcript);
-    await page.evaluate(()=>{
+    if(!codec) await page.evaluate(()=>{
       const original=AudioContext.prototype.decodeAudioData;
       AudioContext.prototype.decodeAudioData=async function(blob,...args){
         if(new Uint8Array(blob.slice(0,4)).join(',')==='26,69,223,163') {
@@ -82,7 +93,7 @@ if(fixtures) (async()=>{
     for(let n=1;n<question;n++) await exam.locator('[data-a1=oral-next]').click();
     await exam.locator('[data-a1=record-answer]').click();
     await exam.getByText('Идёт запись',{exact:false}).waitFor();
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(captureMs);
     await exam.locator('[data-a1=full-stop]').click();
     const result=exam.locator('#a1-speech-feedback');
     await result.waitFor();
@@ -122,16 +133,18 @@ if(fixtures) (async()=>{
     await exam.locator('[data-a1=oral-next]').click();
     assert.equal(await result.count(),0);
     assert.equal(await exam.locator('.a1-example:visible').count(),0);
-    await page.evaluate(()=>window.asrTestQuiet=true);
-    await exam.locator('[data-a1=record-answer]').click();
-    await exam.getByText('Идёт запись',{exact:false}).waitFor();
-    await page.waitForTimeout(450);
-    await exam.locator('[data-a1=full-stop]').click();
-    await result.getByText('Запись слишком тихая',{exact:true}).waitFor();
-    assert.equal(await result.locator('[lang=zh]').count(),0);
-    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks[key],id(question+1)),undefined,'unclear audio is not automatically failed');
+    if(!codec){
+      await page.evaluate(()=>window.asrTestQuiet=true);
+      await exam.locator('[data-a1=record-answer]').click();
+      await exam.getByText('Идёт запись',{exact:false}).waitFor();
+      await page.waitForTimeout(450);
+      await exam.locator('[data-a1=full-stop]').click();
+      await result.getByText('Запись слишком тихая',{exact:true}).waitFor();
+      assert.equal(await result.locator('[lang=zh]').count(),0);
+      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem('exam-a1.v2')).marks[key],id(question+1)),undefined,'unclear audio is not automatically failed');
+    }
     assert.deepEqual(loads,{wasm:1,model:1});
     assert.deepEqual(errors,[]);
-    console.log('PASS mobile entry from Path and Practice; full recording→worker→hint, no audio uploads, next clears transcript');
-  } finally{await b.close();srv.close();}
+    console.log('PASS mobile entry from Path and Practice; '+(codec?'real fake-mic capture→codec→decode':'decoder fixture')+'→worker→hint; no audio uploads; next clears transcript');
+  } finally{try{await b?.close();}finally{srv.close();}}
 })().catch(e=>{console.error(e);process.exitCode=1;});

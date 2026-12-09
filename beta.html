@@ -6370,7 +6370,7 @@ function route25(){
 const VERSION25 = 'Beta';      // имя версии на экране «Статистика»; файл страницы beta.html, воркер sw-beta.js (откат: site93.html)
 const FEAT30 = true;   // новое ночи 29–30.11 (подсказка гостю, стартовый тест, отчёты об ошибках, цель дня): включено на всех страницах после проверки владельцем
 const NEXT = VERSION25 === 'Next';   // тестовая страница next.html: новое включается здесь, в beta.html остаётся выключенным до слова владельца
-const BUILD25 = '08.12.2026 · сборка 43';
+const BUILD25 = '09.12.2026 · сборка 44';
 function route29(){
   const r = route25.apply(this, arguments);
   try{
@@ -8517,8 +8517,8 @@ const a1ExamFeedback = (() => {
   const numberOK = new RegExp(`^${number}$`,'u');
   const language = '(?:[\\p{Script=Han}]{1,12}语|[中英]文)';
   const yesNo = (pattern) => new RegExp(`^${pattern}$`, 'u');
-  const membership = (subject, title) => yesNo(`(?:${subject})?(?:也)?不?是(?:${title})?`);
-  const studying = (subject, lang) => yesNo(`(?:${subject})?(?:也)?(?:不|没)?(?:在)?学(?:习)?(?:${lang})?`);
+  const membership = (subject, title) => yesNo(`(?:${subject})?(?:现在)?(?:也)?不?是(?:${title})?`);
+  const studying = (subject, lang) => yesNo(`(?:${subject})?(?:现在)?(?:也)?(?:(?:不|没)?在?|正在)学(?:习)?(?:${lang})?`);
   const possession = (subject, item) => yesNo(`(?:${subject})?(?:也)?(?:(?:没)?有(?:${item})?|没(?:${item})?)`);
   const counted = (item, measure) => yesNo(`(?:我)?(?:(?:一${measure}也)?没有(?:${item})?|(?:有)?(?:大概|大约)?${number}(?:多)?${measure}(?:半|多)?(?:${item})?(?:左右)?)`);
   const surname = '(?:欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜谢邹喻潘葛范彭鲁韦昌马苗方任袁柳唐罗薛雷贺倪汤滕殷郝安常于傅齐康伍余孟顾黄萧尹姚邵汪毛戴宋熊舒杜阮梁贾路江童颜郭梅林钟徐邱高夏蔡田胡凌万卢莫房解丁洪包左石崔程龚陆荣翁温庄叶苏刘龙邓廖谭董赖白侯武段乔曾冉俞黎欧付甘邢聂肖易])';
@@ -8588,7 +8588,7 @@ const a1ExamFeedback = (() => {
     '14':row(studying('我','西班牙语|西语'), 'учишь ли ты испанский', 'Не путай предмет разговора: 西班牙语 (Xībānyáyǔ) — испанский. 学 — «учу», 不学 — «не учу».', '我学西班牙语。','Wǒ xué Xībānyáyǔ.','Я учу испанский.'),
     '15':row(studying(friend,'英语|英文'), 'учит ли твой хороший друг английский', 'Назови друга или скажи 他/她, затем 学英语 «учит английский» либо 不学英语 «не учит английский».', '他学英语。','Tā xué Yīngyǔ.','Он учит английский.'),
     '16':row(studying(friend,'西班牙语|西语'), 'учит ли твой хороший друг испанский', 'Отвечай за друга, не за себя: 他/她 (tā) + 学 или 不学 + 西班牙语 (Xībānyáyǔ).', '她学西班牙语。','Tā xué Xībānyáyǔ.','Она учит испанский.'),
-    '17':row(yesNo(`(?:${friend})?(?:也)?(?:在)?(?:学(?:习)?(?:${language})(?:和(?:${language}))?|什么语言?(?:都|也)不学|不学外语)`), 'какой язык учит твой хороший друг', '什么语 (shénme yǔ) — «какой язык». Замени это на конкретный язык, например 俄语 (Éyǔ, «русский»), после 学 (xué).', '他学俄语。','Tā xué Éyǔ.','Он учит русский.'),
+    '17':row(yesNo(`(?:${friend})?(?:现在)?(?:也)?(?:正?在)?(?:学(?:习)?(?:${language})(?:和(?:${language}))?|什么语言?(?:都|也)不学|不学外语)`), 'какой язык учит твой хороший друг', '什么语 (shénme yǔ) — «какой язык». Замени это на конкретный язык, например 俄语 (Éyǔ, «русский»), после 学 (xué).', '他学俄语。','Tā xué Éyǔ.','Он учит русский.'),
     '18':row(counted('(?:好)?朋友','(?:个|位)'), 'сколько у тебя хороших друзей', '几个 (jǐ ge) спрашивает число. Скажи число + 个 (ge) + 朋友 (péngyou). Для «два» перед 个 обычно говорят 两 (liǎng).', '我有三个好朋友。','Wǒ yǒu sān ge hǎo péngyou.','У меня три хороших друга.'),
     '19':row(sport(self), 'в какую игру с мячом ты играешь', 'С баскетболом и волейболом употребляй 打 (dǎ), с футболом — 踢 (tī). Если не играешь ни во что, естественный вариант — 我不打球 («я не играю в мяч»).', '我打篮球。','Wǒ dǎ lánqiú.','Я играю в баскетбол.'),
     '20':row(sport(friend), 'в какую игру с мячом играет твой друг', 'Назови игру друга. 打网球 (dǎ wǎngqiú) — «играть в теннис». С футболом нужен глагол 踢 (tī).', '我的朋友打网球。','Wǒ de péngyou dǎ wǎngqiú.','Мой друг играет в теннис.'),
@@ -8605,6 +8605,7 @@ const a1ExamFeedback = (() => {
   };
 
   const closed = new Set(['08','09','11','12','13','14','15','16','21','22','23','24','25','28','29','30']);
+  const copulaTopics = new Set(['08','09','11','12','28']);
   const own = new Set(['01','08','09','13','14','18','19','22','23','24','25','26','27','29','30']);
   const friendTopics = new Set(['02','11','12','15','16','17','20','21']);
   const possessionTopics = new Set(['18','21','23','25','26','27','29']);
@@ -8649,13 +8650,23 @@ const a1ExamFeedback = (() => {
     if (!q) return {kind:'review', heard:'', title:'Ответ не оценён', detail:'Для этого вопроса нет правила проверки.', repair:'', examples:[]};
     const bareYesNo = /^(?:对(?:的)?|是的|没错|不是的)$/u;
     const lead = /^(?:是的|对的|没错|对)[，,、。！!\s]+/u;
-    const answer = heard.normalize('NFKC').replace(/^[嗯呃\s，,]+/u,'').replace(lead,'').replace(/[\s。！!，,、.?？]/gu,'');
+    const compact = value => value.replace(/[\s。！!，,、.?？]/gu,'');
+    const utterance = heard.normalize('NFKC').replace(/^[嗯呃\s，,]+/u,'').replace(lead,'');
+    let answer = compact(utterance);
+    // Require a boundary (punctuation or an explicit clause opener) and a
+    // matching copula. ASR does not necessarily add punctuation.
+    // Never turn a contradictory or unrelated follow-up into an accepted reply.
+    const repeated = copulaTopics.has(id) && /^(是|不是)(?:[，,、。！!\s]+|(?=[我他她]|今天|现在))(.+)$/u.exec(utterance);
+    const tail = repeated ? compact(repeated[2]) : '';
+    if (tail && (tail.includes('不是') === (repeated[1]==='不是')) && q.fits.test(tail))
+      answer = tail;
     const examples = [{zh:card.answer,py:card.reading,ru:card.meaning},q.alternate];
     const prompt = String(card.question || '').normalize('NFKC').replace(/[\s。！!，,、.?？]/gu,'');
-    if (answer===prompt) return {kind:'review',heard:'',title:'В записи слышится сам вопрос',
+    if (answer===prompt || (tail && tail===prompt)) return {kind:'review',heard:'',title:'В записи слышится сам вопрос',
       detail:'Дождись конца озвучки и запиши только свой ответ. Попытка не оценена.',repair:'',examples};
     const repair = evidence(id,answer,q.fits,prompt);
-    if (!closed.has(id) && /^(?:是(?:的)?|不是|不|对(?:的)?|有|没有)$/u.test(answer)) {
+    const shortZero = Object.hasOwn(knownCounts,id) && answer==='没有' && q.fits.test(answer);
+    if (!closed.has(id) && !shortZero && /^(?:是(?:的)?|不是|不|对(?:的)?|有|没有)$/u.test(answer)) {
       return {kind:'review', heard:'', title:'Не удалось разобрать полный ответ',
         detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
         repair:'Если ты произнёс полный ответ, но сайт услышал только это короткое слово, повтори запись. Попытка не отмечена как ошибка.',
@@ -8669,8 +8680,8 @@ const a1ExamFeedback = (() => {
       return {kind:'clear', heard, title:'По расшифровке ответ подходит',
         detail:'Вопрос был о том, '+q.focus+'. '+q.explanation, repair:'', examples};
     }
-    if (!repair) return {kind:'review', heard:'', title:'Не удалось разобрать ответ',
-      detail:'Сайт не смог уверенно сопоставить запись с этим вопросом. Это не ошибка в твоём ответе. Попробуй ещё раз или открой пример.',
+    if (!repair) return {kind:'review', heard:'', title:'Ответ не оценён',
+      detail:'Расшифровка не подошла под правило проверки. Это не значит, что ответ неверный. Можно прослушать свою запись или открыть пример.',
       repair:'',examples};
     return {kind:'retry', heard, title:'По расшифровке есть что поправить',
       detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
