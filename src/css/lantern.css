@@ -339,3 +339,24 @@ input[type=range]{accent-color:var(--lp-coral2);min-height:44px}
 .lp-net[hidden]{display:none}.lp-net .ic{width:20px;height:20px;flex:none}
 .lp-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:16px 12px 8px}
 
+
+/* ---------- 12. Спокойные анимации (этап 4) ---------- */
+/* Только transform/opacity и stroke-dashoffset; 1–2 движения на экран; при reduce — выключатель §1 (1 мс, один раз) и
+   отдельно гасим бесконечное покачивание. Длительности — токены --lp-d*; вход медленнее выхода (exit-faster-than-enter). */
+@keyframes lpSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes lpUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes lpHop{0%{transform:translateY(8px) scale(.96);opacity:0}55%{transform:translateY(-6px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpRing{from{stroke-dashoffset:163.4}}
+@keyframes lpPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.lp-garland .lp-lan{animation:lpSway 5s ease-in-out infinite alternate}
+.lp-garland .l2{animation-duration:6s;animation-delay:-2s}
+#stask .fb.lp-fb{animation:lpUp var(--lp-d3) var(--lp-ease) both}
+#stask .opt .lp-tag{animation:lpPop var(--lp-d2) var(--lp-ease) both}
+.lp-rmascot .lp-panda{animation:lpHop 600ms var(--lp-ease) 120ms both}
+.lp-ring .rv{animation:lpRing 700ms var(--lp-ease) 200ms both}
+.lp-trio .lp-tile{animation:lpUp var(--lp-d3) var(--lp-ease) both}
+.lp-trio .lp-tile:nth-child(2){animation-delay:80ms}.lp-trio .lp-tile:nth-child(3){animation-delay:160ms}
+.dlg106-b{animation:lpUp var(--lp-d2) var(--lp-ease) both}
+@media(prefers-reduced-motion:reduce){
+  .lp-garland .lp-lan,#stask .fb.lp-fb,#stask .opt .lp-tag,.lp-rmascot .lp-panda,.lp-ring .rv,.lp-trio .lp-tile,.dlg106-b{animation:none!important}
+}
