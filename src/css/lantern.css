@@ -288,3 +288,26 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #wlk{min-height:44px;border-radius:14px;border:1.5px solid var(--lp-edge)!important;background:var(--lp-surface)!important;color:var(--lp-ink)!important;padding:0 10px}
 .bar{background:var(--lp-surface2)!important;border-radius:6px}.bar i{border-radius:6px}
 
+/* ---------- 9. Статистика, рейтинг, настройки ---------- */
+.me107{background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;border-radius:var(--lp-r-card)!important;box-shadow:var(--lp-sh);padding:16px!important}
+.mav107{background-color:var(--lp-coral2)!important;background-image:linear-gradient(180deg,var(--lp-coral1),var(--lp-coral2))!important;color:var(--lp-oncoral)!important;font:400 30px/1 var(--lp-f-head)!important;box-shadow:var(--lp-glow)}
+.mi107 b{font:400 22px/1.2 var(--lp-f-head);color:var(--lp-head)}
+.tiles11{gap:10px!important}
+.t11{background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;border-radius:22px!important;box-shadow:var(--lp-sh);padding:12px 6px!important}
+.t11 b{font:400 30px/1.1 var(--lp-f-head)!important;color:var(--lp-head)!important}
+.t11 span{font-size:12.5px;color:var(--lp-mut)}
+.h11,.ach107 summary,.dt11 summary{font:400 20px/1.25 var(--lp-f-head)!important;letter-spacing:.03em;color:var(--lp-head)!important}
+.ach107 summary small,.dt11 summary small{font:600 12.5px var(--lp-f-ui);letter-spacing:0;color:var(--lp-mut)}
+details>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.slt11{font-weight:600;color:var(--lp-ink)}.slh11{color:var(--lp-mut)}
+.vlist66 button{min-height:48px!important;border-radius:16px!important;background:var(--lp-surface2)!important;color:var(--lp-ink)!important;border:1.5px solid transparent!important;box-shadow:none!important}
+.vlist66 button.on{background:var(--lp-surface)!important;border-color:var(--lp-coral2)!important;color:var(--lp-head)!important}
+.themeseg button{min-width:44px!important;padding-left:10px!important;padding-right:10px!important}
+.tg11{min-height:48px}
+.tg11 input:checked{background:var(--lp-ok)!important}
+input[type=range]{accent-color:var(--lp-coral2);min-height:44px}
+.ai107{background:var(--lp-surface2)!important;border-radius:18px!important;border:0!important}
+.ai107>span{color:var(--lp-head)}
+/* общий рейтинг: поле ника и кнопки — те же компоненты */
+.c11 input[type=text],.lb11 input,#nick,input[placeholder="Твой ник"]{min-height:48px;border-radius:24px!important;border:1.5px solid var(--lp-edge)!important;background:var(--lp-surface)!important;color:var(--lp-ink)!important;padding:0 18px!important}
+.rhead b{font:400 20px/1.25 var(--lp-f-head);letter-spacing:.03em;color:var(--lp-head)}
