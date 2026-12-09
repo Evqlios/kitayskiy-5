@@ -14,13 +14,17 @@
   --lp-sh:0 8px 20px -10px rgba(160,70,50,.45);--lp-glow:0 10px 22px -8px rgba(255,112,92,.8),inset 0 1px 0 rgba(255,255,255,.55);
   --lp-navsh:0 16px 30px -12px rgba(150,60,40,.5);--lp-scrim:rgba(43,27,24,.45);
   --lp-d1:120ms;--lp-d2:200ms;--lp-d3:320ms;--lp-ease:cubic-bezier(.2,.8,.2,1);--lp-ease-in:cubic-bezier(.4,0,1,1);
+  --lp-acch:#7F1F19;--lp-onacc:#FFFFFF;--lp-warnsoft:#FBEBCF;
   --lp-r-ctl:14px;--lp-r-card:24px;--lp-r-big:28px;
   --lp-navh:68px;--lp-navgap:12px;
   --lp-f-head:Forum,"Times New Roman",serif;--lp-f-ui:Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  /* старые имена сайта → новые токены (весь прежний код написан через них) */
+}
+/* старые имена сайта → новые токены (весь прежний код написан через них). Селектор специфичнее, чем тёмные блоки
+   styles.css/design.css (:root:not([data-theme=light])), чтобы соответствие действовало в обеих темах; значения различаются через --lp-*. */
+:root:not([data-lp-a]):not([data-lp-b]){
   --bg:var(--lp-bg1);--bg2:var(--lp-surface2);--card:var(--lp-surface);--ink:var(--lp-ink);--mut:var(--lp-mut);--line:var(--lp-line);--edge:var(--lp-edge);
-  --acc:var(--lp-head);--acc-h:#7F1F19;--acc-soft:var(--lp-surface2);--on-acc:#FFFFFF;
-  --good:var(--lp-ok);--good-soft:var(--lp-okbg);--warn:var(--lp-goldtext);--warn-soft:#FBEBCF;--bad:var(--lp-bad);
+  --acc:var(--lp-head);--acc-h:var(--lp-acch);--acc-soft:var(--lp-surface2);--on-acc:var(--lp-onacc);
+  --good:var(--lp-ok);--good-soft:var(--lp-okbg);--warn:var(--lp-goldtext);--warn-soft:var(--lp-warnsoft);--bad:var(--lp-bad);
   --chip:var(--lp-surface2);--gridc:var(--lp-line);--grn:var(--lp-ok);--grn-soft:var(--lp-okbg);--gold:#EFA24E;--blu:var(--lp-head);
   --rad:var(--lp-r-card);--r-ctl:var(--lp-r-ctl);--f-head:var(--lp-f-head);
 }
@@ -31,14 +35,14 @@
   --lp-cloud:#3B2730;--lp-cloud2:#4B323D;--lp-navbg:#2F2027;--lp-coinhole:#2B1B21;--lp-edge:#8E6C66;
   --lp-t1:#6FD3E4;--lp-t2:#F0C25A;--lp-t3:#C9A4F2;--lp-t4:#FF93C4;--lp-t0:#D6B4AA;
   --lp-sh:0 8px 20px -10px rgba(0,0,0,.7);--lp-navsh:0 16px 30px -12px rgba(0,0,0,.8);--lp-scrim:rgba(0,0,0,.6);
-  --acc-h:#FFC2B8;--on-acc:#4A100C;--warn-soft:#3A2E17}}
+  --lp-acch:#FFC2B8;--lp-onacc:#4A100C;--lp-warnsoft:#3A2E17}}
 :root[data-theme=dark]{
   --lp-bg1:#1C1318;--lp-bg2:#2B1B21;--lp-surface:#2F2027;--lp-surface2:#3B2931;--lp-ink:#FFF0E8;--lp-mut:#D6B4AA;--lp-head:#FFA697;--lp-line:#44323C;
   --lp-okbg:#173B34;--lp-ok:#7BE3CB;--lp-badbg:#47242B;--lp-bad:#FFA3AA;--lp-goldtext:#F6C96E;
   --lp-cloud:#3B2730;--lp-cloud2:#4B323D;--lp-navbg:#2F2027;--lp-coinhole:#2B1B21;--lp-edge:#8E6C66;
   --lp-t1:#6FD3E4;--lp-t2:#F0C25A;--lp-t3:#C9A4F2;--lp-t4:#FF93C4;--lp-t0:#D6B4AA;
   --lp-sh:0 8px 20px -10px rgba(0,0,0,.7);--lp-navsh:0 16px 30px -12px rgba(0,0,0,.8);--lp-scrim:rgba(0,0,0,.6);
-  --acc-h:#FFC2B8;--on-acc:#4A100C;--warn-soft:#3A2E17}
+  --lp-acch:#FFC2B8;--lp-onacc:#4A100C;--lp-warnsoft:#3A2E17}
 
 /* ---------- база: фон-градиент, шрифты, фокус ---------- */
 html{background-color:var(--lp-bg1)}
@@ -58,3 +62,30 @@ h1,h2,h3,.ptitle,.end-h107,.lp-h{font-family:var(--lp-f-head);font-weight:400;le
   *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
   .cf107{display:none!important}
 }
+
+/* ---------- 2. Каркас: шапка-чипы и плавающая панель (этап 2) ---------- */
+header{background:transparent!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 4px!important;position:relative;z-index:6}
+header .top{justify-content:flex-end;gap:8px;flex-wrap:nowrap}
+header .logo,header .ttl,.profbtn{display:none!important}
+#chip{margin-right:auto}
+#chip .hdr-chip,header .top #acct,header .top .pybtn,header .top .lp-bank,#rateSel{height:44px!important;min-height:44px!important;border-radius:22px!important;background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;box-shadow:var(--lp-sh);color:var(--lp-ink)!important;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:0 14px}
+#chip .hdr-chip .ic,#acct .ic,.lp-bank .ic{color:var(--lp-head);width:20px;height:20px}
+.pybtn b{font-family:"Noto Sans SC","Noto Sans CJK SC","PingFang SC",sans-serif;font-size:18px;font-weight:500;color:var(--lp-head)}
+.lp-bank{width:44px;padding:0!important;justify-content:center;cursor:pointer}
+.lp-bank.on{background:var(--lp-surface2)!important;border-color:var(--lp-edge)!important}
+#acct .l{display:none}#acct .s{display:inline}
+
+nav#nav{position:fixed!important;left:max(16px,calc(50% - 320px));right:max(16px,calc(50% - 320px));bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;height:var(--lp-navh);border-radius:34px;background:var(--lp-navbg)!important;border:1px solid var(--lp-line)!important;box-shadow:var(--lp-navsh);display:grid!important;grid-template-columns:1fr 1fr 1.3fr 2fr!important;gap:4px;align-items:stretch;padding:6px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:8}
+nav#nav .tab{all:unset;box-sizing:border-box;min-height:44px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--lp-mut);font:600 12px/1.2 var(--lp-f-ui);cursor:pointer;justify-self:stretch;-webkit-tap-highlight-color:transparent;transition:background-color var(--lp-d2) var(--lp-ease),color var(--lp-d2) var(--lp-ease)}
+nav#nav .tab[data-tab=stats]{justify-self:center;width:min(100%,110px)}
+nav#nav .tab .ic{width:22px;height:22px}
+nav#nav .tab.on{background:var(--lp-surface2);color:var(--lp-head);font-weight:700}
+nav#nav .tab.on .nt{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+nav#nav .tab.lp-go{background-color:var(--lp-coral2);background-image:linear-gradient(180deg,var(--lp-coral1),var(--lp-coral2));color:var(--lp-oncoral);font-weight:700;box-shadow:var(--lp-glow)}
+nav#nav .tab.lp-go .lp-gob{display:grid;place-items:center}
+nav#nav .tab:focus-visible{outline-offset:2px!important}
+nav#nav .tab:active{transform:scale(.96)}
+main{padding-bottom:calc(var(--lp-navh) + 40px + env(safe-area-inset-bottom,0px))!important}
+.nxbadge{bottom:calc(var(--lp-navh) + 24px + env(safe-area-inset-bottom,0px))!important}
+.fsrs-row{bottom:calc(var(--lp-navh) + 24px + env(safe-area-inset-bottom,0px))!important}
+nav#nav .tab::before,nav#nav .tab::after{content:none!important;display:none!important}

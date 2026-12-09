@@ -56,7 +56,7 @@ const key = 'exam-a1.v2';
       await act('back');
       await page.goBack();
       await entry.waitFor();
-      await page.locator('#nav').getByText('Практика').click();
+      await page.locator('#nav').getByText('Учить',{exact:true}).click();
       await entry.focus(); await page.keyboard.press('Enter');
       await root.getByLabel('Работа над ошибками').check();
       await root.getByText(/Пока нечего повторять/).waitFor();

@@ -13,12 +13,12 @@ const { chromium, devices } = require('playwright'); const cur = require('./cur.
     await p.reload(); await p.waitForTimeout(1000); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove());
     const k = tab + '/' + ls;
     if (errs.length) bad.push(k + ' ошибки при загрузке: ' + errs.slice(0, 2).join(' | '));
-    if (!(await p.$('.profbtn'))) bad.push(k + ': нет кнопки профиля');
+    if (!(await p.$('.lp-bank'))) bad.push(k + ': нет кнопки «Слова и правила» в шапке');
     const seen = [];
-    for (const t of ['Справочник', 'Практика', 'Путь']) { await p.tap('#nav >> text=' + t); await p.waitForTimeout(350); seen.push(await p.evaluate(() => st.tab + '/' + st.ls)); }
+    for (const t of ['Учить', 'Статистика', 'Путь']) { await p.tap('#nav >> text=' + t); await p.waitForTimeout(350); seen.push(await p.evaluate(() => st.tab + '/' + st.ls)); }
     if (new Set(seen).size < 3) bad.push(k + ': кнопки панели ведут в одно место: ' + seen.join(','));
-    await p.tap('.profbtn').catch(() => bad.push(k + ': кнопка профиля не нажимается')); await p.waitForTimeout(300);
-    if ((await p.evaluate(() => st.tab)) !== 'stats') bad.push(k + ': профиль не открылся');
+    await p.tap('.lp-bank').catch(() => bad.push(k + ': кнопка «Слова и правила» не нажимается')); await p.waitForTimeout(300);
+    if ((await p.evaluate(() => st.tab + '/' + st.ls)) !== 'study/dict') bad.push(k + ': «Слова» не открылись');
     if (errs.length > 0 && !bad.some(x => x.startsWith(k))) bad.push(k + ': ' + errs[0]);
     await ctx.close();
   }

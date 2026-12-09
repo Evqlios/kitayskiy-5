@@ -55,7 +55,7 @@ if(fixtures) (async()=>{
     page.on('console',m=>{if(['error','warning'].includes(m.type())&&process.env.A1_DEBUG)console.log('Browser:',m.text());});
     await page.goto(base+'/beta.html');
     const list=page.getByRole('link',{name:'Все 30 вопросов экзамена'});
-    for(const tab of ['Путь','Практика']){
+    for(const tab of ['Путь','Учить']){
       await page.locator('#nav').getByText(tab,{exact:true}).click();
       assert(await list.evaluate(el=>el.getBoundingClientRect().bottom<innerHeight-64),'exam list must be visible without scrolling on '+tab);
       if(process.env.A1_SHOTS) await page.screenshot({path:path.join(process.env.A1_SHOTS,'entry-'+tab+'.png')});
