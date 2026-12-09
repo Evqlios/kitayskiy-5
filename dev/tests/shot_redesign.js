@@ -38,7 +38,7 @@ const SCREENS = {
     for (const [name, fn] of Object.entries(SCREENS)) {
       let ok = true;
       if (fn) { await p.evaluate(clean); ok = await p.evaluate(fn).catch(e => 'ERR ' + e.message); await p.waitForTimeout(name === 'a1' ? 700 : 450); await p.evaluate(clean); }
-      await p.evaluate(() => window.scrollTo(0, 0));
+      if (name !== 'answered') await p.evaluate(() => window.scrollTo(0, 0));   // после ответа страница сама прокручивает разбор (097) — оставляем как у ученика
       const f = `${OUT}/${PRE}_${name}_${scheme}_${vw}.png`; await p.screenshot({ path: f });
       rep[`${name} ${scheme} ${vw}`] = { ok, ...(await p.evaluate(() => ({
         hscroll: document.documentElement.scrollWidth > innerWidth + 1,

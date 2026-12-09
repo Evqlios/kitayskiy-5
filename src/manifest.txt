@@ -148,5 +148,6 @@ js/120-a1-asr.js
 js/120-a1.js
 js/121-lantern-art.js
 js/122-lantern-nav.js
+js/123-lantern-screens.js
 js/199-pervyy-pokaz.js
 html/99-tail.html
