@@ -1,0 +1,40 @@
+$ python3 scripts/search.py loading skeleton empty state --domain ux
+
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** loading skeleton empty state
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Feedback
+- **Issue:** Empty States
+- **Platform:** All
+- **Description:** Guide users when no content exists
+- **Do:** Show helpful message and action
+- **Don't:** Blank empty screens
+- **Code Example Good:** No items yet. Create one!
+- **Code Example Bad:** Empty white space
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Feedback
+- **Issue:** Loading Indicators
+- **Platform:** All
+- **Description:** Loading feedback should match the expected wait and avoid flashing for near-instant work
+- **Do:** Follow platform and component guidance; preserve layout focus and accessible busy status
+- **Don't:** Apply one timing threshold to every operation or leave long waits unexplained
+- **Code Example Good:** Stable skeleton or progress with aria-busy
+- **Code Example Bad:** Flickering spinner or frozen UI
+- **Severity:** High
+
+### Result 3
+- **Category:** Layout
+- **Issue:** Content Jumping
+- **Platform:** Web
+- **Description:** Images badges validation text and skeleton replacements can shift nearby content when they update
+- **Do:** Reserve appropriate space or keep async states in a stable content-driven container
+- **Don't:** Insert compact text or media without a layout strategy
+- **Code Example Good:** aspect-ratio for media; stable count slot for badges
+- **Code Example Bad:** Badge insertion pushes toolbar actions
+- **Severity:** High
+
+exit=0

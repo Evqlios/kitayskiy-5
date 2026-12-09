@@ -1,0 +1,43 @@
+$ python3 scripts/search.py friendly display serif cyrillic --domain typography
+
+## UI Pro Max Search Results
+**Domain:** typography | **Query:** friendly display serif cyrillic
+**Source:** typography.csv | **Found:** 3 results
+
+### Result 1
+- **Font Pairing Name:** Kids/Education
+- **Category:** Display + Sans
+- **Heading Font:** Baloo 2
+- **Body Font:** Comic Neue
+- **Mood/Style Keywords:** kids, education, playful, friendly, colorful, learning
+- **Best For:** Children's apps, educational games, kid-friendly content
+- **Google Fonts URL:** https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Comic+Neue:wght@300;400;700&display=swap
+- **CSS Import:** @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Comic+Neue:wght@300;400;700&display=swap');
+- **Tailwind Config:** fontFamily: { display: ['Baloo 2', 'sans-serif'], sans: ['Comic Neue', 'sans-serif'] }
+- **Notes:** Fun, playful fonts for children. Comic Neue is readable comic style.
+
+### Result 2
+- **Font Pairing Name:** Playful Creative
+- **Category:** Display + Sans
+- **Heading Font:** Fredoka
+- **Body Font:** Nunito
+- **Mood/Style Keywords:** playful, friendly, fun, creative, warm, approachable
+- **Best For:** Children's apps, educational, gaming, creative tools, entertainment
+- **Google Fonts URL:** https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700&display=swap
+- **CSS Import:** @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700&display=swap');
+- **Tailwind Config:** fontFamily: { heading: ['Fredoka', 'sans-serif'], body: ['Nunito', 'sans-serif'] }
+- **Notes:** Rounded, friendly fonts perfect for playful UIs.
+
+### Result 3
+- **Font Pairing Name:** Soft Rounded
+- **Category:** Sans + Sans
+- **Heading Font:** Varela Round
+- **Body Font:** Nunito Sans
+- **Mood/Style Keywords:** soft, rounded, friendly, approachable, warm, gentle
+- **Best For:** Children's products, pet apps, friendly brands, wellness, soft UI
+- **Google Fonts URL:** https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Varela+Round&display=swap
+- **CSS Import:** @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Varela+Round&display=swap');
+- **Tailwind Config:** fontFamily: { heading: ['Varela Round', 'sans-serif'], body: ['Nunito Sans', 'sans-serif'] }
+- **Notes:** Both rounded and friendly. Perfect for soft UI designs.
+
+exit=0

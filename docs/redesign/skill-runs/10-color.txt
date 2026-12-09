@@ -1,0 +1,67 @@
+$ python3 scripts/search.py education kids learning warm --domain color
+
+## UI Pro Max Search Results
+**Domain:** color | **Query:** education kids learning warm
+**Source:** colors.csv | **Found:** 3 results
+
+### Result 1
+- **Product Type:** Kids Learning (ABC & Math)
+- **Primary:** #2563EB
+- **On Primary:** #FFFFFF
+- **Secondary:** #F59E0B
+- **On Secondary:** #0F172A
+- **Accent:** #EC4899
+- **On Accent:** #000000
+- **Background:** #EFF6FF
+- **Foreground:** #0F172A
+- **Card:** #FFFFFF
+- **Card Foreground:** #0F172A
+- **Muted:** #F1F5FD
+- **Muted Foreground:** #475569
+- **Border:** #E4ECFC
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #2563EB
+- **Notes:** Learning blue + play yellow + fun pink
+
+### Result 2
+- **Product Type:** LMS (Learning Management System)
+- **Primary:** #0D9488
+- **On Primary:** #000000
+- **Secondary:** #2DD4BF
+- **On Secondary:** #0F172A
+- **Accent:** #D97706
+- **On Accent:** #000000
+- **Background:** #F0FDFA
+- **Foreground:** #134E4A
+- **Card:** #FFFFFF
+- **Card Foreground:** #134E4A
+- **Muted:** #E8F1F4
+- **Muted Foreground:** #475569
+- **Border:** #5EEAD4
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #0D9488
+- **Notes:** Education teal + course amber + grade green
+
+### Result 3
+- **Product Type:** Music Instrument Learning
+- **Primary:** #DC2626
+- **On Primary:** #FFFFFF
+- **Secondary:** #9A3412
+- **On Secondary:** #FFFFFF
+- **Accent:** #D97706
+- **On Accent:** #000000
+- **Background:** #FFFBEB
+- **Foreground:** #0F172A
+- **Card:** #FFFFFF
+- **Card Foreground:** #0F172A
+- **Muted:** #FCF1F1
+- **Muted Foreground:** #475569
+- **Border:** #FAE4E4
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #DC2626
+- **Notes:** Musical red + warm amber
+
+exit=0
