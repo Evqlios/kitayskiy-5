@@ -205,3 +205,17 @@ function welcomeLP(w){
   };
   new MutationObserver(() => { try{ emptyLP(); }catch(e){} }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
 }
+
+/* ---------- Кнопка «拼»: видимая надпись входит в доступное имя (WCAG 2.5.3, axe label-content-name-mismatch) ---------- */
+// Было на main тоже: имя «Пиньинь: показать или скрыть», а видно «拼 вкл». Имя повторяет видимую надпись («拼 вкл/выкл»)
+// и поясняет действие; обновляется, когда 102 меняет «вкл/выкл». Обработчик и aria-pressed прежние.
+function pyNameLP(root){
+  (root || document).querySelectorAll('.pybtn').forEach(b => {
+    const s = b.querySelector('.pyst'), st = s ? s.textContent.trim() : '';
+    const name = '拼' + (st ? ' ' + st : '') + ' — пиньинь: показать или скрыть';
+    if(b.getAttribute('aria-label') !== name) b.setAttribute('aria-label', name);
+  });
+}
+try{ pyNameLP(); }catch(e){}
+new MutationObserver(() => { try{ pyNameLP(document.querySelector('header')); pyNameLP(document.getElementById('view')); }catch(e){} })
+  .observe(document.body || document.documentElement, { childList: true, subtree: true });
