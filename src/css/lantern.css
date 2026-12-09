@@ -272,3 +272,19 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .drow114{display:flex;flex-wrap:wrap;gap:8px}
 .box>h3,.card>h3{font:400 22px/1.2 var(--lp-f-head)!important;letter-spacing:.02em;color:var(--lp-head)!important;margin:0 0 4px}
 
+/* ---------- 8. Иероглиф, порядок черт, письмо по памяти ---------- */
+/* метки карточек — та же «бровь» Forum, что в задании (единый ярлык раздела) */
+.lbl{font:400 15px/1.3 var(--lp-f-head)!important;letter-spacing:.04em!important;color:var(--lp-head)!important}   /* без uppercase: регистр текста не меняется (innerText, чтение вслух) */
+.hubbtn{width:44px!important;height:44px!important;border-radius:50%!important;border:1px solid var(--lp-line)!important;background:var(--lp-surface)!important;color:var(--lp-ink)!important;box-shadow:var(--lp-sh)}
+.hubbtn:active{transform:scale(.95)!important}
+.step button{min-height:56px;border-radius:16px!important;border:1.5px solid var(--lp-line)!important;background:var(--lp-surface)!important;color:var(--lp-mut)!important;transition:background-color var(--lp-d2) var(--lp-ease),border-color var(--lp-d2) var(--lp-ease)}
+.step button.on{border-color:var(--lp-coral2)!important;background:var(--lp-surface2)!important;color:var(--lp-head)!important}
+.banner{border-radius:16px!important;background:var(--lp-surface2)!important;color:var(--lp-ink)!important;border:0!important}
+.pad{border-radius:var(--lp-r-card)!important;border:2px solid var(--lp-edge)!important;box-shadow:var(--lp-sh)}
+.pad:not([class*=paper]){background-color:var(--lp-surface)!important}   /* режим «лист бумаги» (.paperl/.paperd) сохраняет свой цвет */
+.wlhero .wlbig b{font:400 56px/1 var(--lp-f-head);color:var(--lp-head)}
+.wlc{min-width:44px;min-height:32px;border-radius:16px;background:var(--lp-surface2);border:1px solid var(--lp-line);color:var(--lp-ink)}
+.wlpp .b,#wlundo,#wlclr,#wlskip{min-height:48px}
+#wlk{min-height:44px;border-radius:14px;border:1.5px solid var(--lp-edge)!important;background:var(--lp-surface)!important;color:var(--lp-ink)!important;padding:0 10px}
+.bar{background:var(--lp-surface2)!important;border-radius:6px}.bar i{border-radius:6px}
+
