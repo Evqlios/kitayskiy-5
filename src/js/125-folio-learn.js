@@ -93,17 +93,40 @@
       icon('volume') + '</button></li>';
   };
   viewDict = function(){
-    view.innerHTML = '<section class="fl47 fl47-ref">' + head('Справочник', '') + switcher('dict') +
+    view.innerHTML = '<section class="fl47 fl47-ref">' + head('Справочник', 'Ищи по переводу, пиньиню или иероглифу.') + switcher('dict') +
       '<div class="fl47-find"><div class="fl47-search">' + icon('search') +
       '<input id="dq" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="你好, nǐhǎo или привет"' +
       ' aria-label="Поиск: иероглиф, пиньинь или перевод" value="' + esc(DS105.q) + '">' +
       '<button id="fl47-clear" type="button" aria-label="Очистить поиск">' + icon('x') + '</button></div>' +
-      '<div class="fl47-filters">' + filter('dlsn','Урок',lessonOptions,DS105.L) +
+      '<details class="atlas-filters"><summary>' + icon('filter') + ' Фильтры <span aria-hidden="true">⌄</span></summary><div class="fl47-filters">' + filter('dlsn','Урок',lessonOptions,DS105.L) +
       filter('dkind','Тип',kinds,DS105.kind) + filter('dstt','Статус',progress,DS105.stt) +
-      '</div></div><p id="fl47-count" class="fl47-count" role="status"></p><div id="dres"></div></section>';
+      '</div></details><div class="atlas-chips" aria-label="Активные фильтры"></div></div><p id="fl47-count" class="fl47-count" role="status"></p><div id="dres"></div></section>';
     const root = view.querySelector('.fl47-ref'), input = root.querySelector('#dq');
     const clear = root.querySelector('#fl47-clear'), status = root.querySelector('#fl47-count'), out = root.querySelector('#dres');
+    const chips = root.querySelector('.atlas-chips');
+    const facet = [['dlsn','L','cur',lessonOptions],['dkind','kind','word',kinds],['dstt','stt','all',progress]];
     const render = () => {
+      chips.replaceChildren();
+      for(const [id,key,base,options] of facet){
+        const value = DS105[key];
+        if(value === base) continue;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        const label = options.find(([v])=>v===value)?.[1];
+        if(!label) continue;
+        chip.dataset.atlasFacet = id;
+        chip.textContent = label + ' ×';
+        chip.setAttribute('aria-label', 'Убрать фильтр: ' + label);
+        chip.onclick = () => {
+          DS105[key] = base;
+          root.querySelector('#' + id).value = base;
+          DS105.lim = 50;
+          render();
+          (chips.querySelector('button') || root.querySelector('.atlas-filters summary')).focus();
+        };
+        chips.append(chip);
+      }
+      chips.hidden = !chips.children.length;
       const rows = dictRows105(), lesson = dsLesson114(), part = rows.slice(0, DS105.lim);
       clear.hidden = !DS105.q;
       status.textContent = (lesson === 'all' ? 'Все уроки' : 'Урок ' + lesson) + ' · Найдено: ' + rows.length;

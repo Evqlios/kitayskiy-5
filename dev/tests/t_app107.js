@@ -18,9 +18,9 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   await p.click('.uh107[data-les="3"]'); await p.waitForTimeout(300); if ((await p.evaluate(() => st.open)) !== 3) bad('урок 3 не раскрылся');
   // практика: меню
   await p.click('#nav >> text=Учить'); await p.waitForTimeout(400);   // «Практика» переименована в «Учить» (редизайн «Фонари и панда»)
-  if ((await p.$$('.ht107')).length !== 8) bad('в меню практики не 8 плиток');
-  await p.click('.ht107[data-hub="quiz"]'); await p.waitForTimeout(400); if ((await p.evaluate(() => st.ls)) !== 'quiz') bad('плитка «Тест» не открыла тест');
-  await p.click('#sub .hubbtn'); await p.waitForTimeout(300); if ((await p.evaluate(() => st.ls)) !== 'hub') bad('«‹ Меню» не вернуло в меню');
+  if ((await p.$$('[data-hub]')).length !== 8) bad('в меню практики не 8 действий');
+  await p.click('[data-hub="quiz"]'); await p.waitForTimeout(400); if ((await p.evaluate(() => st.ls)) !== 'quiz') bad('плитка «Тест» не открыла тест');
+  await p.click('#sub [data-sub="hub"]'); await p.waitForTimeout(300); if ((await p.evaluate(() => st.ls)) !== 'hub') bad('«‹ Меню» не вернуло в меню');
   // профиль и награды
   await p.click('#nav >> text=Статистика');   // профиль = «Статистика» в панели await p.waitForTimeout(500);
   const pr = await p.evaluate(() => ({ me: !!document.querySelector('.me107'), ach: document.querySelectorAll('.ai107').length, set: !!document.getElementById('setPm') && !!document.getElementById('setRR') }));

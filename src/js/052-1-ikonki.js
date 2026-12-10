@@ -17,6 +17,7 @@ const IC7 = {
   'grid': '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   'mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   'ear': '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.5-3 6.5a2.5 2.5 0 0 1-5 0"/><path d="M12 9a1.5 1.5 0 0 1 1.5 1.5"/>',
+  'filter': '<path d="M4 7h16M7 12h10M10 17h4"/>',
   'search': '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>',
   'wave': '<path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
   'note': '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',

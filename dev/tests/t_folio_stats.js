@@ -106,8 +106,13 @@ async function journey(browser, baseline, mode, width) {
     }
     await picture('filled');
     if(!baseline){
+      assert.equal(await page.getByRole('button',{name:/Эта нед\./}).count(),1);
+      await page.locator('[data-atlas-week]:not([aria-pressed=true])').first().tap();
+      assert.match(await page.locator('#atlas-week-status').innerText(), /Неделя с/);
+      assert.equal(await page.locator('[data-atlas-week][aria-pressed=true]').count(),1);
       const setup = page.locator('#fs47-setup > summary');
-      await setup.tap();
+      await page.locator('#atlas-settings').tap();
+      assert.equal(await page.locator('#atlas-settings').getAttribute('aria-expanded'),'true');
       await wait(page,'#setAuto');
       for(const selector of ['#setPm','#setRuby','#setRR','#setSfx','#setEr','#setHlo','#gmSeg','#voiceSeg','#ntSeg','.themeseg','#ver25']){
         assert.ok(await page.locator(selector).isVisible(), selector);
@@ -125,7 +130,8 @@ async function journey(browser, baseline, mode, width) {
       await page.locator('.themeseg [data-theme="auto"]').tap();
       assert.equal(await page.locator('html').getAttribute('data-theme'),null);
       await setup.tap();
-      await page.locator('#fs47-league > summary').tap();
+      await page.locator('#atlas-rating').tap();
+      assert.equal(await page.locator('#atlas-rating').getAttribute('aria-expanded'),'true');
       const knowledge = page.locator('#rating [data-rt="all"]');
       await knowledge.focus();
       await knowledge.press('Enter');

@@ -9,6 +9,7 @@ css/folio-shell.css
 css/folio-stats.css
 css/folio-learn.css
 css/folio-path.css
+css/atlas-course.css
 html/10-body.html
 js/theme-init.js
 html/11-between.html

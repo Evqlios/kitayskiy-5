@@ -45,7 +45,7 @@ async function visit(browser, url, variant, width, theme, detailed){
     if(after){
       assert.equal(await p.locator('.fl47-ref h1').innerText(),'Справочник');
       assert.ok(await p.locator('.fl47-word').count());
-      assert.ok((await p.locator('#dlsn').boundingBox()).height>=44);
+      assert.ok((await p.locator('.atlas-filters summary').boundingBox()).height>=44);
       assert.ok((await p.locator('.fl47-audio').first().boundingBox()).width>=44);
     }
     await p.locator('[data-dsw=theory]').tap();
@@ -89,6 +89,7 @@ async function visit(browser, url, variant, width, theme, detailed){
     assert.equal(await p.locator('.fl47-word-title .py').first().isVisible(),true);
     await shot('query');
     const badLesson = await p.evaluate(()=> String(WORDS.find(w=>w.hz.includes('你好')).L === NL ? 1 : NL));
+    await p.locator('.atlas-filters summary').tap();
     await p.locator('#dlsn').selectOption(badLesson);
     await input.fill('你好');
     assert.match(await result.innerText(),new RegExp('^Урок '+badLesson+' · Найдено: 0$'));
@@ -98,7 +99,12 @@ async function visit(browser, url, variant, width, theme, detailed){
     assert.equal(await p.locator('#dlsn').inputValue(),'all');
     assert.equal(await p.locator('.fl47-word').count(),50);
     await p.locator('#dmore114').tap();
+    await p.locator('.atlas-filters summary').tap();
     assert.equal(await p.locator('.fl47-word').count(),100);
+    await p.locator('#dkind').selectOption('char');
+    await p.locator('[data-atlas-facet=dkind]').tap();
+    assert.equal(await p.locator('#dkind').inputValue(),'word');
+    assert.equal(await p.locator('[data-atlas-facet=dkind]').count(),0);
     await p.locator('#dkind').selectOption('char');
     assert.ok(await p.locator('button.fl47-word-text[data-open^="c"]').count()>0);
     await p.locator('#dstt').selectOption('learn');

@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - name: site1003.html совпадает с исходниками src/
+      - name: site1004.html совпадает с исходниками src/
         run: python3 build/build.py --check
       - name: Звуковые пакеты из репозитория аудио (для тестов озвучки)
         uses: actions/checkout@v4
@@ -33,8 +33,8 @@ jobs:
           for t in "$GITHUB_WORKSPACE"/dev/tests/t_*.js; do
             if timeout 420 node "$t" > out.log 2>&1; then echo "ok   $(basename "$t")"; else echo "FAIL $(basename "$t")"; tail -20 out.log; fail=1; fi
           done
-          timeout 120 node "$GITHUB_WORKSPACE/dev/tests/smoke.js" "$GITHUB_WORKSPACE/site1003.html" || fail=1
-          timeout 120 node "$GITHUB_WORKSPACE/dev/tests/check_d13.js" "$GITHUB_WORKSPACE/site1003.html" || fail=1
+          timeout 120 node "$GITHUB_WORKSPACE/dev/tests/smoke.js" "$GITHUB_WORKSPACE/site1004.html" || fail=1
+          timeout 120 node "$GITHUB_WORKSPACE/dev/tests/check_d13.js" "$GITHUB_WORKSPACE/site1004.html" || fail=1
           exit $fail
   rules:
     runs-on: ubuntu-latest
