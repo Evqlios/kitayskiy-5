@@ -1,3 +1,4 @@
+const pollPage = require('./poll_page.cjs');
 // Verify microphone metrics offline, then run the real worker if local fixtures are supplied.
 const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
 const http=require('node:http'),path=require('node:path');
@@ -106,7 +107,7 @@ if(fixtures) (async()=>{
     }
     const player=exam.locator('audio[aria-label="Прослушать свой ответ"]');
     await player.waitFor();
-    await page.waitForFunction(()=>Number.isFinite(document.querySelector('#oral-a1 audio')?.duration));
+    await pollPage(page,()=>Number.isFinite(document.querySelector('#oral-a1 audio')?.duration));
     const replay=await player.evaluate(async a=>({seconds:a.duration,type:(await fetch(a.src).then(r=>r.blob())).type}));
     assert.equal(replay.type,'audio/wav');
     assert(replay.seconds>0 && replay.seconds<=12.1,'recording duration: '+replay.seconds);

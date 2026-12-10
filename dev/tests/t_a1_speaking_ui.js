@@ -1,3 +1,4 @@
+const pollPage = require('./poll_page.cjs');
 // Browser UI, mocked microphone and local server only. The engine has independent PCM/capture tests.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -153,7 +154,7 @@ const {ROOT,NAME}=require('./cur');
           });
           for(const [i,voice] of ['female','male'].entries()) {
             await act('speaker-'+voice);
-            await p.waitForFunction(hash=>window.examClipHashes.includes(hash),questionClips[i]);
+            await pollPage(p,hash=>window.examClipHashes.includes(hash),questionClips[i]);
             assert.equal(await root.locator('.a1-question').innerText(),prompt);
             const playback=await p.evaluate(()=>({rate:window.lastA1Playback.playbackRate,pitch:window.lastA1Playback.preservesPitch,url:window.lastA1Playback.src}));
             assert.deepEqual([playback.rate,playback.pitch],[.8,true]);

@@ -371,3 +371,127 @@ input[type=range]{accent-color:var(--lp-coral2);min-height:44px}
   .lp-mascot .lp-cloud{width:148px}
   .hrow107{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------- Рабочий экран курса: «Сегодня» → задание → итог ---------- */
+/* Карточка ведёт к конкретному шагу. Декор занимает свою колонку, а не первый экран. */
+.lp-today-title{font:700 clamp(29px,7.8vw,42px)/1.12 var(--lp-f-ui);letter-spacing:-.045em;margin:12px 0 12px;color:var(--lp-ink)}
+.hero107>.lp-hero{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:12px 8px;align-items:center;min-height:0;padding:16px;border-radius:22px;background:var(--lp-surface);border:1px solid var(--lp-line);overflow:hidden}
+.lp-hero .lp-htxt{padding:0;min-width:0}
+.lp-hero .lp-eyebrow{font:700 12px/1.3 var(--lp-f-ui);letter-spacing:.08em;text-transform:uppercase}
+.lp-hero .lp-title{font:700 clamp(22px,5.9vw,32px)/1.14 var(--lp-f-ui)!important;letter-spacing:-.03em;color:var(--lp-ink);margin:5px 0 6px;overflow-wrap:anywhere}
+.lp-hero .lp-sub{font-size:13px;line-height:1.4;margin:0;color:var(--lp-mut)}
+.lp-hero .lp-mascot{width:98px;height:106px;align-self:center}
+.lp-hero .lp-mascot>.lp-garland{width:28px;height:auto;left:auto;right:-9px;top:-9px;z-index:1;opacity:.86}
+.lp-hero .lp-mascot .lp-garland .l1 svg{width:28px;height:auto}
+.lp-hero .lp-mascot .lp-garland .l2,.lp-hero .lp-mascot .lp-garland .lp-coins{display:none}
+.lp-hero .lp-mascot>.lp-cloud{width:106px;height:auto;left:-5px;bottom:0}
+.lp-hero .lp-mascot>.lp-panda{width:98px;height:auto;top:12px}
+.hero107 .lp-hero>.cta107{grid-column:1/-1;width:100%!important;justify-content:space-between;border-radius:14px!important;box-shadow:none!important;min-height:48px;justify-self:stretch}
+.hero107>.hrow107{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:7px 10px 0;margin:4px 0}
+.hero107 .hrow107>.lp-daily-goal,.hero107 .hrow107>.lp-daily-streak{display:flex!important;min-height:38px;gap:6px;align-items:center;flex-direction:row!important;flex-wrap:nowrap;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--lp-mut)}
+.lp-daily-goal small,.lp-daily-streak small{margin:0}
+.lp-daily-goal .hg107{width:auto;height:auto;position:static}
+.lp-daily-goal .hg107 .ring107{display:none}
+.lp-daily-goal .hg107 .rl107{position:static;display:inline;color:var(--lp-ink);font-size:15px}
+.hero107 .lp-daily-streak>.ic{width:18px;height:18px;padding:0;background:none}
+.hero107 .lp-daily-streak>b{font-size:15px}
+.lp-day-metrics{margin-bottom:5px;padding:0 10px;border-bottom:1px solid var(--lp-line)}
+.lp-day-metrics summary{font-size:13px;font-weight:650;color:var(--lp-head);min-height:44px;cursor:pointer}
+.lp-day-metrics summary::before{content:"+";margin-right:5px;font-weight:750}
+.lp-day-metrics[open] summary::before{content:"−"}
+.lp-day-metrics .hst107.xp{justify-content:flex-start;gap:6px;color:var(--lp-mut)}
+.lp-day-metrics .hst107.xp .ic{width:19px;height:19px;color:var(--lp-goldtext)}
+.lp-day-metrics .lvl107{box-shadow:none;margin:4px 0 12px}
+.hero107 + .a1-entry-group{box-shadow:none;margin-block:12px}
+.hero107 + .a1-entry-group .a1-entry{min-height:52px;padding-block:8px}
+.hero107 + .a1-entry-group .a1-entry-questions{min-height:44px;padding-block:8px}
+#view:has(.lp-today-title) .place117c{box-shadow:none!important;border-radius:16px!important;margin:6px 0 12px}
+#view:has(.lp-today-title) .place117c #pl117s{color:var(--lp-head)!important;background:var(--lp-surface2)!important;box-shadow:none!important;border:1px solid var(--lp-line)!important}
+body:has(#view .lp-today-title):not(:has(#oral-a1)) nav#nav .tab.lp-go{background:var(--lp-surface2);color:var(--lp-head);box-shadow:none}
+/* Одна плоскость вопроса и одна группа вариантов вместо набора плавающих карточек. */
+#stask:has(>.lp-answer-list)>.card{box-shadow:none!important;border-color:var(--lp-line)!important;border-radius:20px!important;background:var(--lp-surface)!important}
+#stask .lp-answer-heading{font-size:14px;color:var(--lp-mut);font-weight:650;margin:20px 2px 8px}
+#stask>.opts.lp-answer-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;background:var(--lp-surface);border:1px solid var(--lp-edge);border-radius:18px;box-shadow:none}
+#stask .lp-answer-list>.opt{position:relative;display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;justify-content:stretch!important;text-align:left;min-height:56px!important;padding:10px 12px!important;border-radius:0!important;border:0!important;border-top:1px solid var(--lp-line)!important;box-shadow:none!important;max-width:100%;font-size:clamp(16px,4.6vw,20px)}
+#stask .lp-answer-list>.opt:active{transform:none}
+#stask .lp-answer-list>.opt:focus-visible{outline-offset:-3px!important;z-index:1}
+#stask .lp-answer-list>.opt:first-child{border-top:0!important;border-radius:17px 17px 0 0!important}
+#stask .lp-answer-list>.opt:last-child{border-radius:0 0 17px 17px!important}
+#stask .lp-answer-list>.opt:only-child{border-radius:17px!important}
+#stask .lp-answer-list>.opt.hz{font-size:clamp(20px,6vw,27px)}
+#stask .lp-answer-list .lp-answer-index{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--lp-mut);background:var(--lp-surface2);font:700 13px/1 var(--lp-f-ui);font-variant-numeric:tabular-nums}
+#stask .lp-answer-list .lp-answer-content{min-width:0;overflow-wrap:anywhere;text-align:left;justify-self:start}
+#stask .lp-answer-list .lp-answer-content .oh{font-size:clamp(19px,5.5vw,25px)}
+#stask .lp-answer-list>.opt.right{box-shadow:inset 4px 0 var(--lp-ok)!important}
+#stask .lp-answer-list>.opt.wrong{box-shadow:inset 4px 0 var(--lp-bad)!important}
+#stask .lp-answer-list .lp-tag{max-width:68px;font-size:11px}
+#stask button#snx,#stask button#bchk{border-radius:14px!important}
+/* Итог: результат и следующие действия выше подробностей и иллюстрации. */
+.card.lp-end{background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;border-radius:22px!important;padding:18px 16px 16px!important;text-align:left}
+.lp-end>.lp-rmascot{float:right;width:88px;height:96px;margin:-4px 0 0 8px}
+.lp-end>.lp-rmascot .lp-cloud{width:88px;height:auto;bottom:0}
+.lp-end .end-h107{font:700 clamp(26px,7vw,37px)/1.13 var(--lp-f-ui)!important;letter-spacing:-.03em;color:var(--lp-ink)!important;margin:5px 0}
+.lp-end .end-l107{min-height:0;margin-bottom:4px}
+.lp-end .acc107{margin:10px 0 0;text-align:left}
+.lp-end .more107{clear:both;margin-top:10px}
+.lp-trio{display:flex;flex-wrap:wrap;gap:0;justify-content:stretch;margin:10px 0 14px;background:var(--lp-surface);border:1px solid var(--lp-line);border-radius:16px}
+.lp-trio .lp-tile{display:flex;flex:1 1 85px;justify-content:center;align-content:center;gap:3px;min-height:52px;padding:6px;background:none;border:0;border-radius:0;box-shadow:none;text-align:center;flex-wrap:wrap}
+.lp-trio .lp-tile + .lp-tile{border-inline-start:1px solid var(--lp-line)}
+.lp-trio .lp-tile>.lp-sico,.lp-trio .lp-coinbig{width:22px;height:22px;background:none}
+.lp-trio .lp-sico .ic,.lp-trio .lp-coinbig svg{width:20px;height:20px}
+.lp-trio .lp-tile>.lp-ring{width:auto!important;height:auto!important}
+.lp-trio .lp-tile>.lp-ring svg{display:none}
+.lp-trio .lp-tile>.lp-ring b{position:static}
+.lp-trio .lp-tile b{font-size:15px}
+.lp-trio .lp-tile small{width:100%;font-size:11px}
+.lp-result-next{margin:0 0 8px}
+.lp-result-next #sn{width:100%;min-height:48px;border-radius:14px!important;box-shadow:none!important}
+.lp-result-other{margin:0 0 12px}
+.lp-result-other>button{min-height:44px!important;flex:1;border-radius:14px!important}
+.lp-result-other #sm{color:var(--lp-head)!important}
+.lp-rev{box-shadow:none!important;text-align:left}
+@media(min-width:680px){
+  .hero107>.lp-hero{grid-template-columns:minmax(0,1fr) 140px;padding:18px 22px}
+  .lp-hero .lp-mascot{width:132px}
+  .lp-hero .lp-mascot>.lp-cloud{width:135px}
+  .lp-hero .lp-mascot>.lp-panda{width:115px}
+  .hero107 .lp-hero>.cta107{width:auto!important;min-width:210px}
+}
+@media(max-width:335px){
+  .hero107>.lp-hero{grid-template-columns:minmax(0,1fr) 75px;padding:12px}
+  .lp-hero .lp-mascot,.lp-hero .lp-mascot>.lp-panda,.lp-hero .lp-mascot>.lp-cloud{width:75px}
+  .lp-hero .lp-mascot{height:86px}
+  #stask .lp-answer-list>.opt{gap:7px;padding-inline:8px!important}
+}
+
+/* Light is local to the existing panda/lantern artwork. Text and controls stay on a solid surface. */
+.lp-hero .lp-mascot::before,.lp-recap .lp-rmascot::before{
+  content:"";position:absolute;inset:-2px -7px 0;pointer-events:none;
+  background:radial-gradient(ellipse 35% 43% at 62% 45%,rgba(255,138,124,.38),transparent),
+    radial-gradient(ellipse 38% 36% at 42% 60%,rgba(239,162,78,.25),transparent);
+}
+.lp-hero .lp-garland .lp-lan{animation:none}
+.sess .pbar i{transition:none}
+.sess .pbar[aria-valuenow="0"] i::after{display:none}
+@keyframes lpTaskArrival{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes lpPandaCue{0%,100%{transform:none}42%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes lpCheerOnce{0%,100%{transform:none}43%{transform:translateY(-6px) scale(1.04)}}
+@keyframes lpLanternCue{0%,100%{transform:none}40%{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .lp-hero .lp-mascot .lp-garland .lp-lan{animation:lpLanternCue 480ms var(--lp-ease) both}
+  #stask>.lp-task-arrival{animation:lpTaskArrival var(--lp-d2) var(--lp-ease) both}
+  .lp-recap .lp-rmascot .lp-panda{animation:lpPandaCue 420ms var(--lp-ease) both}
+  .lp-recap .lp-rmascot .lp-panda-cheer{animation-name:lpCheerOnce}
+}
+.lp-trio .lp-tile,.lp-end .cf107{animation:none}
+.lp-end .stars-big{display:none!important}
+.lp-recap{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0 0;padding:4px 10px 4px 3px;background:var(--lp-surface2);border-radius:14px}
+.lp-recap .lp-rmascot{position:relative;width:74px;height:74px;margin:0;flex:none}
+.lp-recap .lp-rmascot .lp-cloud{width:74px;height:auto;bottom:0}
+.lp-recap-copy{position:relative;color:var(--lp-ink);font-size:14px;line-height:1.38}
+.lp-recap-copy>b{font-size:12px;color:var(--lp-head)}
+.lp-recap-copy p{margin:2px 0 0}
+.lp-recap~.small{margin-top:9px}
+.lp-result-next{margin-top:10px}
+.lp-result-next>:is(#f20fix,#f20re,#e56re){width:100%;min-height:48px}
+.lp-result-score{font-size:14px;font-weight:550;margin-top:2px}

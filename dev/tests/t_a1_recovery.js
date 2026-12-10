@@ -1,3 +1,4 @@
+const pollPage = require('./poll_page.cjs');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -116,7 +117,7 @@ async function check(name, fn) {
         p.setDefaultTimeout(4500);
         p.on('pageerror',e=>errors.push(e.message));
         await p.goto(base+NAME+'#oral-a1');
-        await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+        await pollPage(p,()=>!!navigator.serviceWorker.controller);
         const root = p.locator('#oral-a1'), input = root.locator('#a1-input');
         await root.getByLabel('Письменно').check();
         await root.locator('[data-a1=start]').click();

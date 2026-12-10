@@ -1,3 +1,4 @@
+const pollPage = require('./poll_page.cjs');
 // Offline unit fixtures: no microphone/network permission or real APIs needed.
 'use strict';
 const assert=require('node:assert/strict');
@@ -147,7 +148,7 @@ async function browserFakeMic() {
       };
     });
     await page.click('#start');
-    await page.waitForFunction(()=>!!window.testResult,{},{timeout:5000});
+    await pollPage(page,()=>!!window.testResult,{},{timeout:5000});
     const r=await page.evaluate(()=>window.testResult);
     assert.equal(r.playable,true,JSON.stringify(r));
     assert(r.bytes>0&&r.points>12,JSON.stringify(r));

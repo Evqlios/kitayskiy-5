@@ -1,3 +1,4 @@
+const pollPage = require('./poll_page.cjs');
 // Офлайн: проверяет навигацию из экзамена по настоящим кнопкам, popstate и reload.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -19,7 +20,7 @@ const { FILE, NAME } = require('./cur');
       const p = await ctx.newPage();
       const errs=[]; p.on('pageerror',e=>errs.push(e.message));
       const wait = async(tab,ls,hash='') => {
-        try { await p.waitForFunction(([a,b,h])=>st.tab===a&&st.ls===b&&location.hash===h&&!!document.querySelector('#oral-a1')===!!h,[tab,ls,hash],{timeout:2500}); }
+        try { await pollPage(p,([a,b,h])=>st.tab===a&&st.ls===b&&location.hash===h&&!!document.querySelector('#oral-a1')===!!h,[tab,ls,hash],{timeout:2500}); }
         catch (e) { throw new Error(dest+': ожидалось '+[tab,ls,hash]+', сейчас '+await p.evaluate(()=>JSON.stringify([st.tab,st.ls,location.hash,history.state]))+' ('+e.message+')'); }
       };
       const tap = s=>p.locator(s).first().tap();
@@ -36,13 +37,15 @@ const { FILE, NAME } = require('./cur');
           await tap('.a1-entry'); await wait('study','hub','#oral-a1');
         }
         await tap('[data-a1=questions]');
-        await p.waitForFunction(()=>location.hash==='#oral-a1/questions');
+        await pollPage(p,()=>location.hash==='#oral-a1/questions');
         await tap(dest==='bank'||dest==='direct'?'.lp-bank':'#nav [data-tab='+dest+']');
         if(dest==='bank'||dest==='direct') await wait('study','dict');
         if(dest==='stats') await wait('stats','hub');
         if(dest==='path') await wait('path','hub');
         if(dest!=='path') { await p.goBack(); await wait('path','hub'); }
       }
+      // The app consumes its own in-page history entry asynchronously.
+      await pollPage(p,()=>history.state?.lp!==1 && !LPIGN);
       await p.goBack();
       assert.equal(p.url(),'about:blank', dest+': осталась лишняя запись истории');
       assert.deepEqual(errs,[],dest);
