@@ -18,10 +18,10 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   await p.fill('#dq', 'карандаш'); await p.waitForTimeout(200); let t = await p.evaluate(() => document.getElementById('dres').innerText); if (!/铅笔/.test(t)) bad('поиск по-русски: ' + t.slice(0, 80));
   await p.fill('#dq', 'qianbi'); await p.waitForTimeout(200); t = await p.evaluate(() => document.getElementById('dres').innerText); if (!/铅笔/.test(t)) bad('поиск по пиньиню без тонов: ' + t.slice(0, 80));
   await p.fill('#dq', '铅'); await p.waitForTimeout(200); t = await p.evaluate(() => document.getElementById('dres').innerText); if (!/铅笔/.test(t)) bad('поиск по иероглифу');
-  await p.click('.dr'); await p.waitForTimeout(400); if (!(await p.evaluate(() => getComputedStyle(document.getElementById('sheet')).display !== 'none'))) bad('карточка слова из словаря не открылась');
+  await p.click('button.fl47-word-text'); await p.waitForTimeout(400); if (!(await p.evaluate(() => getComputedStyle(document.getElementById('sheet')).display !== 'none'))) bad('карточка слова из словаря не открылась');
   await p.evaluate(() => closeSheet && closeSheet());
   // теория отдельной вкладкой
-  await p.click('.dsw114 [data-dsw=theory]'); await p.waitForTimeout(500);
+  await p.click('.fl47-switch [data-dsw=theory]'); await p.waitForTimeout(500);
   const th = await p.evaluate(() => ({ on: [...document.querySelectorAll('#nav .on')].map(x => x.textContent.trim()), sub: document.getElementById('sub').style.display, how: !!document.getElementById('how29'), n: document.querySelectorAll('#view .th13c').length }));
   if (th.on.join() !== '' || !(await p.evaluate(() => document.querySelector('.lp-bank').classList.contains('on'))) || th.sub !== 'none' || th.how || th.n < 10) bad('теория: ' + JSON.stringify(th));
   // переключатель пиньиня

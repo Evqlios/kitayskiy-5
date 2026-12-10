@@ -1,3 +1,4 @@
+const pollPage = require('./poll_page.cjs');
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const out = {};
@@ -13,13 +14,23 @@ const { chromium } = require('playwright');
     const r = { L, avail: nodes.join(',') };
     for (const n of nodes) {
       
-      await p.evaluate(([L, n]) => { stopAll(); st.tab = 'path'; route(); startSession(L, n, true); }, [L, n]); await p.waitForTimeout(450);
+      await p.evaluate(() => { if(SS) exitSession106(); });
+      await pollPage(p,()=>!SS && !POPIGN17 && !LPIGN);
+      await p.evaluate(([L, n]) => { st.tab = 'path'; startSession(L, n, true); }, [L, n]); await p.waitForTimeout(450);
       r[n] = await p.evaluate(() => SS ? SS.q.length + (document.querySelector('#view')?.innerText.length > 30 ? '' : '!empty') : 'noSS');
     }
     out.rows.push(r);
   }
   // путь урока 12: этапы и теория
-  await p.evaluate(() => { stopAll(); st.tab = 'path'; st.open = 12; route(); }); await p.waitForTimeout(400);
-  out.path12 = await p.evaluate(() => ({ goal: document.querySelector('.goal13')?.textContent.slice(0, 160), title: document.querySelector('.les.openl .lt')?.textContent.replace(/\s+/g, ' '), th: [...document.querySelectorAll('.les.openl [data-th13]')].map(x => x.dataset.th13), acts: [...document.querySelectorAll('.les.openl [data-act13]')].map(x => x.dataset.act13) }));
+  await p.evaluate(() => { if(SS) exitSession106(); });
+  await pollPage(p,()=>!SS && !POPIGN17 && !LPIGN);
+  await p.evaluate(() => { st.tab = 'path'; st.open = 12; route(); }); await p.waitForTimeout(400);
+  out.path12 = await p.evaluate(() => {
+    const row = view.querySelector('.fp47-map .unit107.open[data-L="12"]');
+    return {title: row?.querySelector('.ut107')?.textContent.trim(),
+      stages: row?.querySelectorAll('.fp47-stage').length || 0,
+      actions: row?.querySelectorAll('[data-go],[data-act13],[data-th13]').length || 0};
+  });
   out.errs = errs; console.log(JSON.stringify(out, null, 1)); await b.close();
+  if(!out.path12.title || out.path12.stages < 1 || !out.path12.actions || errs.length || out.rows.some(row=>Object.entries(row).some(([k,v])=>k!=='avail' && k!=='L' && (v==='noSS' || String(v).includes('!empty'))))) process.exitCode=1;
 })();

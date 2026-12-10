@@ -15,6 +15,7 @@ const FILE = process.argv[2] || require('./cur.js').URL;
   out.afterF4 = await p.evaluate(() => ({ voice: st.voice, vf: st.vf, vm: st.vm, id: curVoice66() }));
   await p.evaluate(() => document.getElementById('welcome')?.remove());
   await p.evaluate(() => { stopAll(); st.tab = 'stats'; route(); }); await p.waitForTimeout(400);
+  await p.locator('#fs47-setup > summary').click();
   out.settings = await p.evaluate(() => ({ n: document.querySelectorAll('#voiceSeg button').length, on: document.querySelector('#voiceSeg .on')?.dataset.v }));
   await p.evaluate(() => document.querySelector('#voiceSeg [data-v=m3]').click());
   out.afterM3 = await p.evaluate(() => ({ voice: st.voice, vf: st.vf, vm: st.vm, id: curVoice66() }));

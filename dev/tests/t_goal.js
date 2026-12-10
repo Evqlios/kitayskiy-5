@@ -13,6 +13,7 @@ const { chromium } = require('playwright'); const path = require('path');
     if (!next && (g.lab !== '2/10')) bad.push('beta gm=10 должен действовать: ' + JSON.stringify(g));
     {
       await p.evaluate(() => { delete st.gm; st.tab = 'stats'; route(); }); await p.waitForTimeout(300);
+  await p.locator('#fs47-setup > summary').click();
       if (!(await p.$('#gmSeg'))) bad.push('нет переключателя цели в профиле');
       else { await p.click('#gmSeg [data-gm="3"]'); const l = await p.evaluate(() => ({ gm: st.gm, lab: todayParts().label })); if (l.gm !== 3 || !/\/3$/.test(l.lab)) bad.push('выбор 3 минут: ' + JSON.stringify(l)); await p.click('#gmSeg [data-gm="6"]'); if (await p.evaluate(() => st.gm !== undefined)) bad.push('6 должно сбрасывать st.gm'); }
     }

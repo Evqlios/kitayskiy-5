@@ -1,0 +1,56 @@
+/* FOLIO 47 — a reading hierarchy for Stats, scoped to this screen only. */
+.fs47{max-width:648px;margin:0 auto;padding:3px 0 12px;color:var(--lp-ink);font-family:var(--lp-f-ui)}
+.fs47 .fs47-head{position:static;display:block;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;color:inherit;margin:0 0 21px}
+.fs47 .fs47-head h1{font:750 34px/1.08 var(--lp-f-ui);letter-spacing:-.05em;color:var(--lp-ink);margin:0}
+.fs47 .fs47-head p,.fs47 .fs47-empty{font:450 14px/1.45 var(--lp-f-ui);color:var(--lp-mut);margin:6px 0 0}
+.fs47 h2{font:680 17px/1.25 var(--lp-f-ui);color:var(--lp-ink);letter-spacing:-.018em;margin:0}
+.fs47 .fs47-hero{padding:17px 18px 16px;background:var(--lp-surface);border:1px solid var(--lp-line);border-radius:16px;box-shadow:var(--lp-sh)}
+.fs47 .fs47-hero h2{font-size:14px;color:var(--lp-mut)}
+.fs47 .fs47-number{font-size:67px;line-height:1;letter-spacing:-.075em;font-weight:740;display:block;margin:8px 0 13px;font-variant-numeric:tabular-nums}
+.fs47 .fs47-number small{font-size:.54em;font-weight:600;margin-inline-start:4px;color:var(--lp-head)}
+.fs47 .fs47-meter{height:6px;background:var(--lp-surface2);border-radius:6px;overflow:hidden}
+.fs47 .fs47-meter i{height:100%;display:block;background:var(--lp-head);border-radius:inherit}
+.fs47 .fs47-totals{display:flex;gap:6px 20px;flex-wrap:wrap;justify-content:space-between;margin-top:11px;font-size:13px;color:var(--lp-mut)}
+.fs47 .fs47-totals b{color:var(--lp-ink);margin-inline-start:3px;font-variant-numeric:tabular-nums}
+.fs47 .fs47-empty{font-size:13px;margin-top:13px;padding-top:10px;border-top:1px solid var(--lp-line)}
+.fs47 .fs47-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:3px 0 0;border-bottom:1px solid var(--lp-line);font-variant-numeric:tabular-nums}
+.fs47 .fs47-readings div{display:flex;flex-direction:column-reverse;justify-content:flex-end;margin:15px 0;padding:0 7px 0 12px;min-width:0}
+.fs47 .fs47-readings div:first-child{padding-left:0}
+.fs47 .fs47-readings div+div{border-left:1px solid var(--lp-line)}
+.fs47 .fs47-readings dt{font-size:12px;line-height:1.25;color:var(--lp-mut);font-weight:550}
+.fs47 .fs47-readings dd{font-size:26px;line-height:1.08;letter-spacing:-.05em;font-weight:720;margin:0 0 3px}
+.fs47 .fs47-activity{margin:20px 0 0;padding:0 0 14px;border-bottom:1px solid var(--lp-line)}
+.fs47 figcaption span{display:block;color:var(--lp-mut);font-size:12px;margin-top:3px}
+.fs47 .fs47-chart{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.fs47 .fs47-chart li{display:grid;grid-template-rows:auto 44px auto;justify-items:center;align-items:end;min-width:0;gap:4px;font-size:11px;color:var(--lp-mut);text-align:center}
+.fs47 .fs47-chart-time{grid-row:1;font-weight:640;font-variant-numeric:tabular-nums}
+.fs47 .fs47-chart-date{grid-row:3;line-height:1.1;white-space:nowrap}
+.fs47 .fs47-chart-bar{grid-row:2;width:100%;height:100%;display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--lp-line)}
+.fs47 .fs47-chart-bar i{display:block;width:58%;max-width:38px;border-radius:4px 4px 0 0;background:var(--lp-edge)}
+.fs47 .fs47-current{color:var(--lp-ink)!important;font-weight:700}
+.fs47 .fs47-current .fs47-chart-bar i{background:var(--lp-head)}
+.fs47 .fs47-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fs47 .fs47-group{margin-top:7px}
+.fs47 .fs47-manage{margin-top:21px}
+.fs47 .fs47-manage h2{font-size:13px;color:var(--lp-mut);padding-bottom:3px}
+.fs47 .fs47-disclosure{border:0;border-bottom:1px solid var(--lp-line);background:transparent;border-radius:0;margin:0;padding:0;box-shadow:none}
+.fs47 .fs47-disclosure>summary{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-content:center;align-items:center;padding:8px 0;min-height:51px;line-height:1.25;text-align:left;list-style:none;cursor:pointer}
+.fs47 summary::-webkit-details-marker{display:none}
+.fs47 .fs47-disclosure>summary::after{content:"";width:7px;height:7px;grid-column:2;grid-row:1/3;justify-self:center;border-right:1.5px solid var(--lp-mut);border-bottom:1.5px solid var(--lp-mut);transform:rotate(45deg);margin-top:-4px}
+.fs47 .fs47-disclosure[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.fs47 .fs47-disclosure>summary span{font-size:14px;font-weight:680}
+.fs47 .fs47-disclosure>summary small{font-size:12px;color:var(--lp-mut);margin-top:2px;grid-column:1}
+.fs47 .fs47-disclosure[open]{padding-bottom:13px}
+.fs47 .fs47-disclosure>.card,.fs47 .fs47-disclosure>.me107,.fs47 .fs47-disclosure>.ach107{min-width:0;margin:8px 0 0!important;padding:8px 0 4px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.fs47 .fs47-reading-details>.card{margin-top:0!important;border-bottom:1px solid var(--lp-line);padding-bottom:10px}
+.fs47 #fs47-setup .h11:first-child,.fs47 #rating .rhead{display:none}
+.fs47 #d11b .card>b:first-child,.fs47 #dyn57 .h11{font:700 15px/1.3 var(--lp-f-ui)!important;color:var(--lp-ink)!important;letter-spacing:0}
+.fs47 .fs47-disclosure button,.fs47 .fs47-disclosure select,.fs47 .tg11,.fs47 summary{min-height:44px}
+.fs47 .fs47-disclosure button{white-space:normal;max-width:100%}
+.fs47 #ntSeg button{flex:1 1 auto!important}
+.fs47 .fs47-table{overflow:auto;max-width:100%;scrollbar-width:thin}
+.fs47 .fs47-table table{min-width:max-content}
+.fs47 #code{max-width:100%;min-height:66px}
+.fs47 #msg{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.fs47 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:380px){.fs47 .fs47-head h1{font-size:32px}.fs47 .fs47-readings div+div{padding-inline-start:8px}.fs47 .fs47-chart-date{font-size:10px}}

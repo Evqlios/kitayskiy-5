@@ -24,6 +24,7 @@ const { chromium } = require('playwright');
     st.rate = false; st.tab = 'stats'; route();
   });
   await p.waitForTimeout(600);
+  await p.locator('#fs47-league > summary').click();
   out.form = await p.evaluate(() => ({ btns: [...document.querySelectorAll('#rating button')].map(b => b.textContent.trim()), text: document.querySelector('#rating .small')?.textContent.slice(0, 80) }));
   // регистрация гостя
   await p.evaluate(() => { document.getElementById('rnick').value = 'Илья'; document.getElementById('rjoin').click(); }); await p.waitForTimeout(1200);

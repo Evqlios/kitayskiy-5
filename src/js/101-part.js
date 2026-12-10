@@ -404,6 +404,6 @@ async function ts13Flush(){
   if(location.hash === '#taskstats') setTimeout(ts13View, 800);
   window.ts13View = ts13View; window.ts13Flush = ts13Flush; window.TS13 = () => TS13;
 
-  try{ route(); }catch(e){ console.error('route101', e); }   // первый показ: часть модулей (словарь, меню практики) ниже по порядку ещё не загружена — не даём ошибке оборвать загрузку остальных
+  // Первый показ выполняется один раз в 199 после инициализации словаря и меню.
 })();
 

@@ -45,6 +45,7 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
 
   /* ---------- 4. экран «Статистика → Тоны в заданиях» и «Путь» ---------- */
   await p.evaluate(() => { st.tab = 'stats'; route(); }); await p.waitForTimeout(300);
+  await p.locator('#fs47-setup > summary').click();
   const seg = await p.evaluate(() => [...document.querySelectorAll('#ntSeg button')].map(b => b.textContent)); if(seg.length !== 3) bad('в настройках нет трёх вариантов: ' + seg);
   await p.click('#ntSeg button[data-nt="2"]'); await p.waitForTimeout(300);
   const s2 = await p.evaluate(() => ({ nt: st.nt, on: [...document.querySelectorAll('#ntSeg button.on')].map(b => b.dataset.nt) })); if(s2.nt !== 2 || s2.on.join() !== '2') bad('кнопка настройки: ' + JSON.stringify(s2));
