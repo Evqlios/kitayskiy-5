@@ -9883,12 +9883,21 @@ function a1EntryLink() {
   const rateControl = () => '<div class="a1-rate"><label for="a1-rate">Темп</label><input id="a1-rate" type="range" min="0.75" max="1.15" step="0.05" value="'+playbackRate+'" aria-valuetext="'+displayRate(playbackRate)+'">'+
     '<output for="a1-rate">'+displayRate(playbackRate)+'</output></div>';
   // Иероглифы в пояснении «как ответить» получают пиньинь рядом (только если словарь знает каждый знак).
+  // Словарь сайта делит 大学生 как 大 + 学生 (xuésheng) и пишет 我的 слитно: здесь берём чтение как в ответах экзамена.
+  const tipFix = {'大学生':'dàxuéshēng','中学生':'zhōngxuéshēng','我的':'wǒ de','你的':'nǐ de'};
+  const tipPinyin = text => {
+    const out = [];
+    for (const piece of text.split(/(大学生|中学生|我的|你的)/).filter(Boolean)) {
+      if (tipFix[piece]) { out.push(tipFix[piece]); continue; }
+      const parts = segHz(piece);
+      if (!parts.every(([h,p]) => p)) return '';
+      out.push(...parts.map(x=>x[1]));
+    }
+    return out.join(' ');
+  };
   const tipHtml = tip => esc(tip).replace(/[\u3400-\u9fff][\u3400-\u9fff，。！？、]*/g, m => {
     let py = '';
-    try {
-      const parts = segHz(m.replace(/[，。！？、]/g,''));
-      if (parts.every(([h,p]) => p)) py = parts.map(x=>x[1]).join(' ');
-    } catch { py = ''; }
+    try { py = tipPinyin(m.replace(/[，。！？、]/g,'')); } catch { py = ''; }
     return '<span lang="zh">'+m+'</span>'+(py?' <span class="a1-tip-py" lang="zh-Latn">'+esc(py)+'</span>':'');
   });
   const routeKey = () => location.hash.split('/').slice(1).join('/');
