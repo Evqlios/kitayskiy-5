@@ -51,6 +51,12 @@ const key = 'exam-a1.v2';
       assert.equal(await root.locator('.a1-question-list > li').count(),30);
       assert.equal(await root.locator('.a1-list-zh').first().innerText(),'你叫什么名字？');
       assert.equal(await root.locator('.a1-list-zh').last().innerText(),'你今天高兴吗？');
+      const answers = root.locator('.a1-qa-zh');
+      if (await answers.count()) {
+        assert.equal(await answers.count(),30);
+        assert.equal(await answers.last().innerText(),'我今天很高兴。');
+        assert.equal(await root.locator('[data-a1=audio-list]').count(),60);
+      }
       assert.equal(await read(),null,'preview must not change training progress');
       await layout('all-questions');
       await act('back');

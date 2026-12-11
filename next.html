@@ -1663,7 +1663,7 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-qa-part .a1-actions {margin-top:.3rem}
 .a1-qa-answer {padding:.6rem .7rem;background:var(--exam-panel);border:1px solid var(--exam-line);border-radius:10px}
 .a1-qa-label {margin:0;font-size:.78rem;font-weight:650;color:var(--exam-muted)}
-.a1-qa-list .a1-list-zh {font-weight:450;margin:0}
+.a1-qa-list .a1-list-zh, .a1-qa-zh {font-size:1.23rem;font-weight:450;margin:0}
 .a1-qa-how {margin:0;padding:.55rem .7rem;background:var(--exam-ghost);border-radius:10px;line-height:1.5}
 .a1-qa-how [lang=zh] {font-size:1.08rem}
 .a1-tip-py {color:var(--exam-muted);font-size:.9rem}
@@ -9932,7 +9932,7 @@ function a1EntryLink() {
         '<div class="a1-qa-part"><p class="a1-qa-label">Вопрос</p><p class="a1-list-zh" lang="zh">'+esc(c.question)+'</p>'+
           reading(c.pinyin)+'<p class="a1-meta">'+esc(c.translation)+'</p>'+
           sound(i,'q','▶ Вопрос','Послушать вопрос '+c.id)+'</div>'+
-        '<div class="a1-qa-part a1-qa-answer"><p class="a1-qa-label">Полный ответ</p><p class="a1-list-zh" lang="zh">'+esc(c.answer)+'</p>'+
+        '<div class="a1-qa-part a1-qa-answer"><p class="a1-qa-label">Полный ответ</p><p class="a1-qa-zh" lang="zh">'+esc(c.answer)+'</p>'+
           reading(c.reading)+'<p class="a1-meta">'+esc(c.meaning)+'</p>'+
           sound(i,'a','▶ Ответ','Послушать ответ на вопрос '+c.id)+'</div>'+
         '<p class="a1-qa-how"><b>Как ответить.</b> '+tipHtml(c.tip)+'</p>'+

@@ -157,7 +157,7 @@ function a1EntryLink() {
         '<div class="a1-qa-part"><p class="a1-qa-label">Вопрос</p><p class="a1-list-zh" lang="zh">'+esc(c.question)+'</p>'+
           reading(c.pinyin)+'<p class="a1-meta">'+esc(c.translation)+'</p>'+
           sound(i,'q','▶ Вопрос','Послушать вопрос '+c.id)+'</div>'+
-        '<div class="a1-qa-part a1-qa-answer"><p class="a1-qa-label">Полный ответ</p><p class="a1-list-zh" lang="zh">'+esc(c.answer)+'</p>'+
+        '<div class="a1-qa-part a1-qa-answer"><p class="a1-qa-label">Полный ответ</p><p class="a1-qa-zh" lang="zh">'+esc(c.answer)+'</p>'+
           reading(c.reading)+'<p class="a1-meta">'+esc(c.meaning)+'</p>'+
           sound(i,'a','▶ Ответ','Послушать ответ на вопрос '+c.id)+'</div>'+
         '<p class="a1-qa-how"><b>Как ответить.</b> '+tipHtml(c.tip)+'</p>'+
