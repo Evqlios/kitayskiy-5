@@ -10063,8 +10063,8 @@ function a1EntryLink() {
   }
   function resetSoundButton() {
     if (!soundButton) return;
-    const {button,label,aria} = soundButton;
-    button.textContent = label;
+    const {button,label,html,aria} = soundButton;
+    if (NEXT && html) button.innerHTML = html; else button.textContent = label;
     if (aria) button.setAttribute('aria-label',aria); else button.removeAttribute('aria-label');
     soundButton = null;
   }
@@ -10080,7 +10080,7 @@ function a1EntryLink() {
     view.querySelectorAll('#oral-a1 audio').forEach(el=>el.pause());
     stopSound();
     const ticket = soundTicket;
-    soundButton = {button,label:button.textContent,aria:button.getAttribute('aria-label')};
+    soundButton = {button,label:button.textContent,html:button.innerHTML,aria:button.getAttribute('aria-label')};
     button.textContent = '■ Стоп'; button.setAttribute('aria-label','Остановить звук');
     const message = button.closest('.a1-actions')?.nextElementSibling;
     const paint = str=>{if(message?.classList.contains('a1-sound-message')) message.textContent=str;};
