@@ -1,7 +1,7 @@
 function a1EntryLink() {
   return '<section class="a1-entry-group" aria-label="Экзамен А1">'+
     '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>Ответить устно или письменно</small></span><span class="a1-entry-arrow" aria-hidden="true">›</span></a>'+
-    '<a class="a1-entry-questions" href="#oral-a1/questions"><span>Все 30 вопросов экзамена</span><span aria-hidden="true">›</span></a></section>';
+    '<a class="a1-entry-questions" href="#oral-a1/questions"><span>'+(NEXT?'Все 30 вопросов с ответами и озвучкой':'Все 30 вопросов экзамена')+'</span><span aria-hidden="true">›</span></a></section>';
 }
 
 // The hash identifies an in-shell screen. Only exam data goes into this store.
@@ -102,6 +102,20 @@ function a1EntryLink() {
   };
   const field = (name,legend,options,selected,copy) => '<fieldset><legend>'+legend+'</legend><div class="a1-options a1-picks a1-picks-'+name+'">'+
     Object.entries(options).map(([k,v]) => radio(name,k,v,k===selected,copy[k])).join('')+'</div></fieldset>';
+  const speakerPicker = () => '<div class="a1-speaker" aria-label="Голос озвучки" role="group"><span aria-hidden="true">Голос</span>'+
+    action('speaker-female','Женский','a1-speaker-choice','aria-pressed="'+(speaker==='female')+'"')+
+    action('speaker-male','Мужской','a1-speaker-choice','aria-pressed="'+(speaker==='male')+'"')+'</div>';
+  const rateControl = () => '<div class="a1-rate"><label for="a1-rate">Темп</label><input id="a1-rate" type="range" min="0.75" max="1.15" step="0.05" value="'+playbackRate+'" aria-valuetext="'+displayRate(playbackRate)+'">'+
+    '<output for="a1-rate">'+displayRate(playbackRate)+'</output></div>';
+  // Иероглифы в пояснении «как ответить» получают пиньинь рядом (только если словарь знает каждый знак).
+  const tipHtml = tip => esc(tip).replace(/[\u3400-\u9fff][\u3400-\u9fff，。！？、]*/g, m => {
+    let py = '';
+    try {
+      const parts = segHz(m.replace(/[，。！？、]/g,''));
+      if (parts.every(([h,p]) => p)) py = parts.map(x=>x[1]).join(' ');
+    } catch { py = ''; }
+    return '<span lang="zh">'+m+'</span>'+(py?' <span class="a1-tip-py" lang="zh-Latn">'+esc(py)+'</span>':'');
+  });
   const routeKey = () => location.hash.split('/').slice(1).join('/');
   const inExam = () => location.hash === home || location.hash.startsWith(home+'/');
   function setup() {
@@ -109,7 +123,7 @@ function a1EntryLink() {
     if (track==='review') skipCleared(run);
     const resume = run && run.pos < run.ids.length;
     const empty = track === 'review' && !list.length && !resume;
-    return action('questions','<span><b>Все 30 вопросов экзамена</b><small>Посмотреть список с переводом</small></span><span class="a1-browse-chevron" aria-hidden="true">›</span>','card a1-browse-row')+
+    return action('questions','<span><b>Все 30 вопросов экзамена</b><small>'+(NEXT?'Полный ответ, как отвечать и озвучка':'Посмотреть список с переводом')+'</small></span><span class="a1-browse-chevron" aria-hidden="true">›</span>','card a1-browse-row')+
       '<div class="a1-stats"><span><b>'+ids.filter(id=>state.marks[id]==='ok').length+' / '+ids.length+'</b> освоено</span>'+
       '<span><b>'+list.length+'</b> на повторение</span></div><div class="card a1-card">'+
       field('track','Что тренируем?',tracks,track,{practice:'Все вопросы',review:'Только сложные'})+
@@ -119,9 +133,26 @@ function a1EntryLink() {
         '<div class="a1-footer">'+primary('start',!format?'Выбери формат':resume?'Продолжить занятие':'Начать занятие',!format)+'</div>')+'</div>';
   }
   function questionList() {
+    if (NEXT) return answerList();
     return '<p class="a1-meta a1-list-intro">30 экзаменационных вопросов в исходном порядке.</p><ol class="card a1-card a1-question-list">'+a1Cards.map(c=>
       '<li><span aria-hidden="true">'+esc(c.id)+'</span><div><p class="a1-list-zh" lang="zh">'+esc(c.question)+'</p>'+
       reading(c.pinyin)+'<p class="a1-meta">'+esc(c.translation)+'</p></div></li>').join('')+'</ol>';
+  }
+  function answerList() {
+    const sound = (i,part,label,aria) => '<div class="a1-actions">'+action('audio-list',label,'b ghost','data-i="'+i+'" data-part="'+part+'" aria-label="'+aria+'"')+'</div><p class="a1-sound-message" role="status"></p>';
+    return '<p class="a1-meta a1-list-intro">30 вопросов экзамена по порядку. У каждого полный ответ, как его построить и озвучка. Ответ — образец: имя и детали можно заменить своими.</p>'+
+      '<div class="card a1-card a1-list-controls">'+speakerPicker()+rateControl()+'</div>'+
+      '<ol class="card a1-card a1-question-list a1-qa-list">'+a1Cards.map((c,i)=>
+      '<li id="a1-q-'+esc(c.id)+'"><span aria-hidden="true">'+esc(c.id)+'</span><div class="a1-qa">'+
+        '<p class="a1-qa-topic">'+esc(c.topic)+'</p>'+
+        '<div class="a1-qa-part"><p class="a1-qa-label">Вопрос</p><p class="a1-list-zh" lang="zh">'+esc(c.question)+'</p>'+
+          reading(c.pinyin)+'<p class="a1-meta">'+esc(c.translation)+'</p>'+
+          sound(i,'q','▶ Вопрос','Послушать вопрос '+c.id)+'</div>'+
+        '<div class="a1-qa-part a1-qa-answer"><p class="a1-qa-label">Полный ответ</p><p class="a1-list-zh" lang="zh">'+esc(c.answer)+'</p>'+
+          reading(c.reading)+'<p class="a1-meta">'+esc(c.meaning)+'</p>'+
+          sound(i,'a','▶ Ответ','Послушать ответ на вопрос '+c.id)+'</div>'+
+        '<p class="a1-qa-how"><b>Как ответить.</b> '+tipHtml(c.tip)+'</p>'+
+      '</div></li>').join('')+'</ol>';
   }
   function graph(line, spoken='') {
     return '<svg class="a1-graph" viewBox="0 0 96 50" preserveAspectRatio="none" role="img" aria-label="'+
@@ -412,9 +443,6 @@ function a1EntryLink() {
     else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
       '<div class="a1-actions">'+primary('check','Проверить',!ready(t,r))+
       (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
-    const speakerPicker = '<div class="a1-speaker" aria-label="Голос озвучки" role="group"><span aria-hidden="true">Голос</span>'+
-      action('speaker-female','Женский','a1-speaker-choice','aria-pressed="'+(speaker==='female')+'"')+
-      action('speaker-male','Мужской','a1-speaker-choice','aria-pressed="'+(speaker==='male')+'"')+'</div>';
     const prompt = '<h2 class="a1-question" lang="zh">'+esc(c.question)+'</h2>'+reading(c.pinyin)+
       '<p class="a1-meta a1-translation">'+esc(c.translation)+'</p>';
     return '<article class="card a1-card a1-lesson"><div class="a1-lesson-meta"><span>Вопрос '+(r.pos+1)+' из '+r.ids.length+'</span>'+
@@ -424,7 +452,7 @@ function a1EntryLink() {
       '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать вопрос','b ghost','aria-label="Послушать вопрос"')+'</div><p class="a1-sound-message" role="status"></p>'+
       '<div class="a1-rate"><label for="a1-rate">Темп</label><input id="a1-rate" type="range" min="0.75" max="1.15" step="0.05" value="'+playbackRate+'" aria-valuetext="'+displayRate(playbackRate)+'">'+
       '<output for="a1-rate">'+displayRate(playbackRate)+'</output></div>'+
-      (oral?'<details class="a1-question-reveal" '+(questionVisible?'open':'')+'><summary>Показать текст вопроса</summary><div>'+prompt+'</div></details>':prompt)+speakerPicker+'</div>'+
+      (oral?'<details class="a1-question-reveal" '+(questionVisible?'open':'')+'><summary>Показать текст вопроса</summary><div>'+prompt+'</div></details>':prompt)+speakerPicker()+'</div>'+
       body+'</article>';
   }
 
@@ -508,6 +536,10 @@ function a1EntryLink() {
         return;
       }
       if (act==='questions') return navigate(home+'/questions');
+      if (act==='audio-list' && isList) {
+        const card = a1Cards[Number(b.dataset.i)];
+        return listen(card && (b.dataset.part==='a'?card.answer:card.question),b);
+      }
       if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,b);
       if (act==='audio-question') return listen(c?.question,b);
       if (act==='audio-answer') return listen(c?.answer,b);

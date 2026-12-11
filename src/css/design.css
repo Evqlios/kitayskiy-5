@@ -417,6 +417,21 @@ button.play{background:var(--acc);color:var(--on-acc)}
 .a1-question-list li>span {font-size:.85rem;color:var(--exam-muted);font-variant-numeric:tabular-nums;padding-top:.22rem}
 .a1-list-zh {font-size:1.23rem;font-weight:600}
 .a1-sound-message:empty {display:none}
+/* Список вопросов с полными ответами (next.html): вопрос, ответ, как отвечать, озвучка. */
+.a1-list-controls {display:grid;gap:.2rem;padding:.6rem .95rem}
+.a1-list-controls .a1-speaker {margin:0}
+.a1-qa-list li {padding:.9rem .95rem}
+.a1-qa {display:grid;gap:.55rem;min-width:0}
+.a1-qa-topic {margin:0;font-size:.8rem;color:var(--exam-muted);text-transform:uppercase;letter-spacing:.04em}
+.a1-qa-part {display:grid;gap:.15rem}
+.a1-qa-part .a1-actions {margin-top:.3rem}
+.a1-qa-answer {padding:.6rem .7rem;background:var(--exam-panel);border:1px solid var(--exam-line);border-radius:10px}
+.a1-qa-label {margin:0;font-size:.78rem;font-weight:650;color:var(--exam-muted)}
+.a1-qa-list .a1-list-zh {font-weight:450;margin:0}
+.a1-qa-how {margin:0;padding:.55rem .7rem;background:var(--exam-ghost);border-radius:10px;line-height:1.5}
+.a1-qa-how [lang=zh] {font-size:1.08rem}
+.a1-tip-py {color:var(--exam-muted);font-size:.9rem}
+.pyoff #oral-a1 .a1-tip-py {display:none}
 .a1-tone-result li[data-verdict=different] .a1-tone-token {color:var(--exam-alert-ink)}
 
 /* Exam shortcuts on both main tabs; visible before the long course path. */
