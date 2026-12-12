@@ -35,7 +35,7 @@ async function visit(browser, url, variant, width, theme, detailed){
     if(after){
       assert.equal(await p.locator('.fl47-hub h1').innerText(),'Учить');
       assert.equal(await p.locator('.fl47-lead').count(),1);
-      assert.equal(await p.locator('.fl47-exam a[href^="#oral-a1"]').count(),2);
+      assert.equal(await p.locator('.fl47-exam a[href^="#oral-a1"]').count(),1);
       assert.ok((await p.locator('.fl47-lead').boundingBox()).height>=44);
     }
     await shot('learn');

@@ -11,7 +11,7 @@ const {ROOT} = require('./cur');
  for(const voice of ['female','male']) {
   const sprite=voice==='male'?'assets/a1/mandarin-v8-male.mp3':'assets/a1/mandarin-v8-female.mp3';
   const audio=fs.readFileSync(path.join(ROOT,sprite));
-  const source=['src/data/a1-cards.js','src/data/a1-audio.js','src/js/120-a1-voice.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
+  const source=['src/data/a1-cards.js','src/data/a1-audio.js'].map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n');
   const demo=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{};
   let loads=0, fail=false;
   const server=http.createServer((req,res)=>{
@@ -51,7 +51,7 @@ const {ROOT} = require('./cur');
         for(const ma of ['妈','麻','马','骂','mā','má','mǎ','mà']) assert(a1Audio.hasClip(ma,voice),'Missing '+ma);
         for(const word of '我叫 朋友 汉语 英语 老师 好朋友 中学生 大学生 西班牙语 法语 两个 足球 排球 光盘 蛋糕 没有 音乐 笔记本 三本 文具盒 生日 高兴'.split(' ')) assert(a1Audio.hasClip(word,voice),'Missing tone drill '+word);
         const entries=Object.entries(voice==='male'?a1AudioMaleIndex:a1AudioIndex);
-        let end=0, checkedVerdicts=0;
+        let end=0;
         for (const [text,[a,n]] of entries) {
           assert(a===end&&n>500&&a+n<=pack.byteLength,'Bad MP3 index '+text);
           end=a+n;
@@ -59,21 +59,13 @@ const {ROOT} = require('./cur');
           const floats=regular.getChannelData(0);
           assert(floats.some(v=>Math.abs(v)>.07),'Silent audio '+text);
           assert(floats.every(v=>Number.isFinite(v)&&Math.abs(v)<1),'Clipped audio '+text);
-          if (text.length===1 && '妈麻马骂'.includes(text)) {
-            const expected='妈麻马骂'.indexOf(text)+1;
-            const {verdict,contour}=a1Voice.analyze(floats,regular.sampleRate,expected);
-            assert(verdict.status==='match'&&verdict.observed===expected,'Coach and reference disagree: '+text);
-            assert(contour.length>=10,'No drawn contour for '+text);
-            checkedVerdicts++;
-          }
         }
         assert(end===pack.byteLength,'Unindexed audio');
-        return {clips:entries.length,decoded:entries.length,checkedVerdicts};
+        return {clips:entries.length,decoded:entries.length};
       } finally {await ctx.close();}
     },{sprite,voice});
     assert.equal(audit.clips,101);
     assert.equal(audit.decoded,audit.clips);
-    assert.equal(audit.checkedVerdicts,4);
     const baseline=loads;
     await page.locator('#play').click();await pollPage(page,()=>results.length===1);
     await page.locator('#slow').click();await pollPage(page,()=>results.length===2);

@@ -9061,131 +9061,6 @@ const a1Cards = [
 ].map(([id, topic, question, pinyin, translation, answer, reading, meaning, tip]) =>
   ({ id, topic, question, pinyin, translation, answer, reading, meaning, tip }));
 
-// Each option carries its own pronunciation and, for a distractor, its diagnosis.
-const a1Tasks = (() => {
-  const choice = (rule, prompt, options) => ({kind:'choice', rule, prompt, options});
-  const gap = (rule, prompt, words) => ({kind:'gap', rule, prompt, words});
-  const build = (rule, prompt, words, orders) => ({kind:'build', rule, prompt, words, orders});
-  const free = (rule, prompt, form) => ({kind:'free', rule, prompt, form});
-  return [
-    free('Имя', 'Представься одним предложением с 叫.', 'name'),
-    gap('Имя', 'Друг представился как Дэвид. Впиши глагол в 我的朋友 ___ 大卫。', ['叫']),
-    build('Порядок слов', 'Скажи, что твоего учителя зовут Ли Мин.', ['叫|jiào','李明|Lǐ Míng','我的汉语老师|wǒ de Hànyǔ lǎoshī'], ['201']),
-    free('Имя', 'Назови преподавателя английского с помощью 叫.', 'teacher'),
-    choice('Связка 是', 'Представь учителя Чэня именно как своего преподавателя.', [
-      '陈老师叫我的汉语老师|Chén lǎoshī jiào wǒ de Hànyǔ lǎoshī|После 叫 здесь получилось название роли вместо имени.',
-      '陈老师是我的汉语老师|Chén lǎoshī shì wǒ de Hànyǔ lǎoshī',
-      '陈老师有我的汉语老师|Chén lǎoshī yǒu wǒ de Hànyǔ lǎoshī|有 сообщает о наличии. Здесь нужно связать человека с ролью.']),
-    build('Порядок слов', 'Представь Сяолиня как хорошего друга.', ['我的好朋友|wǒ de hǎo péngyou','小林|Xiǎolín','是|shì'], ['120','021']),
-    gap('Связка 是','Впиши связку в 张老师 ___ 我的英语老师。',['是']),
-    choice('Частица 吗','Подтверди, что ты школьник.', ['我是中学生吗|wǒ shì zhōngxuéshēng ma|С 吗 это новый вопрос.','我不是中学生|wǒ bú shì zhōngxuéshēng|不是 отрицает статус школьника.','我是中学生|wǒ shì zhōngxuéshēng']),
-    gap('Отрицание','Отрицай статус студента. 我 ___ 是大学生。',['不']),
-    build('Связка 是','Ответь, что студентка — старшая сестра.', ['是|shì','大学生|dàxuéshēng','我姐姐|wǒ jiějie'], ['201']),
-    free('Связка 是','Ответь про друга со связкой 是. Можно согласиться или возразить.', 'school'),
-    gap('Связка 是','Закончи ответ про друга по своей ситуации. 我的朋友 ___ 大学生。',['是','不是','也是','也不是']),
-    free('Частица 吗','Коротко ответь про себя, используя 学.', 'chinese'),
-    build('Отрицание','Скажи, что не учишь испанский.', ['学|xué','我|wǒ','西班牙语|Xībānyáyǔ','不|bù'], ['1302']),
-    gap('Отрицание','Впиши «не» перед действием. 我的好朋友 ___ 学英语。',['不']),
-    free('Отрицание','Ответь о друге с помощью 学. Подойдёт и отрицание.', 'spanish'),
-    free('Языки','Назови язык, который учит твой друг.', 'language'),
-    gap('Счётные слова','Вставь счётное слово. 我有三 ___ 好朋友。',['个','位']),
-    choice('Спорт','Скажи, что играешь в футбол.', ['我打足球|wǒ dǎ zúqiú|С футболом сочетается 踢 «бить ногой».','我踢足球|wǒ tī zúqiú','我踢篮球|wǒ tī lánqiú|篮球 — баскетбол, с ним говорят 打.']),
-    build('Порядок слов','Скажи, что друг играет в волейбол.', ['排球|páiqiú','我的朋友|wǒ de péngyou','打|dǎ'], ['120']),
-    gap('Наличие','Ответь по своей ситуации. 我的朋友 ___ 中文光盘。',['有','没有','也有','也没有']),
-    build('Порядок слов','Скажи, что сегодня ешь торт.', ['吃|chī','今天|jīntiān','蛋糕|dàngāo','我|wǒ'], ['3102','1302']),
-    free('Наличие','Ответь про свой пенал с 有 или 没有.', 'case'),
-    build('Порядок слов','Скажи, что сегодня слушаешь музыку.', ['音乐|yīnyuè','我|wǒ','听|tīng','今天|jīntiān'], ['1320','3120']),
-    free('Наличие','Скажи, есть ли у тебя блокнот.', 'book'),
-    gap('Счётные слова','Вставь счётное слово для блокнотов. 我有三 ___ 笔记本。',['本','个','册']),
-    free('Счётные слова','Скажи, сколько у тебя пеналов. Можно ответить, что их нет.', 'count'),
-    gap('Связка 是','Ответь по своей ситуации. 今天 ___ 我的生日。',['是','不是']),
-    free('Наличие','Ответь, есть ли у тебя диск на китайском.', 'disc'),
-    free('Настроение','Скажи, как ты себя сегодня чувствуешь.', 'mood')
-  ];
-})();
-
-// A second, independent item for applying the same distinction after feedback.
-const a1Rules = {
-  'Имя':['Кого представляют?','Сначала назови человека, затем поставь глагол перед именем.','Как Ли представится по имени?','我叫李明|wǒ jiào Lǐ Míng','我叫名字|wǒ jiào míngzi','После 叫 нужно само имя.'],
-  'Порядок слов':['Найди того, кто действует.','Поставь действие перед его объектом. Время можно назвать до или после подлежащего.','Как сказать «Завтра я играю в мяч»?','明天我打球|míngtiān wǒ dǎ qiú','明天我球打|míngtiān wǒ qiú dǎ','打 ставим перед 球.'],
-  'Связка 是':['Нужно назвать человека или определить его роль?','Связка стоит между человеком и его ролью. Отрицание ставится перед связкой.','Как сказать «Она учитель»?','她是老师|tā shì lǎoshī','她有老师|tā yǒu lǎoshī','有老师 означает «у неё есть учитель».'],
-  'Отрицание':['Это действие, статус или наличие предмета?','Перед обычным действием и перед связкой ставь 不.','Как сказать «Не слушаю»?','不听|bù tīng','听不|tīng bù','В простом отрицании 不 стоит до глагола.'],
-  'Частица 吗':['Собеседник спрашивает или отвечает?','В ответе повтори сказуемое. Вопросительную частицу оставь в вопросе.','Как спросить «Ты слушаешь?»','你听吗|nǐ tīng ma','你吗听|nǐ ma tīng','吗 завершает общий вопрос.'],
-  'Наличие':['Речь о предмете, который у кого-то есть.','Назови владельца, затем наличие или отсутствие, затем предмет.','Как сказать «У меня нет книги»?','我没有书|wǒ méiyǒu shū','我不有书|wǒ bù yǒu shū','有 отрицается с 没.'],
-  'Счётные слова':['Что именно здесь считают?','Между числом и существительным поставь подходящее счётное слово.','Как сказать «два друга»?','两个朋友|liǎng ge péngyou','两朋友个|liǎng péngyou ge','个 идёт сразу после 两.'],
-  'Спорт':['Какая часть тела приводит мяч в движение?','Для футбола и для волейбола используются разные глаголы.','Как сказать «играть в баскетбол»?','打篮球|dǎ lánqiú','踢篮球|tī lánqiú','В баскетбол играют руками — 打篮球.'],
-  'Языки':['О каком человеке спрашивают?','После 学 назови язык вместо вопросительного слова.','Как сказать «учу японский»?','学日语|xué Rìyǔ','日语学|Rìyǔ xué','Название языка следует за 学.'],
-  'Настроение':['Какое состояние ты хочешь описать?','高兴 может быть сказуемым. Перед ним можно указать степень.','Как сказать «я очень рад»?','我很高兴|wǒ hěn gāoxìng','我很是学生|wǒ hěn shì xuésheng','学生 обозначает учащегося. Настроение передаёт 高兴.']
-};
-
-function a1NormalizeAnswer(draft) {
-  return draft.normalize('NFKC').replace(/[\s。！？!?，,.、]/gu,'');
-}
-
-function a1ValidDraft(task, draft) {
-  if (typeof draft!=='string' || draft.length>160) return false;
-  if (task.kind==='choice') return draft==='' || /^\d$/.test(draft) && Number(draft)<task.options.length;
-  if (task.kind==='build') {
-    const tiles = [...draft];
-    return new Set(tiles).size===tiles.length && tiles.every(n=>/^\d$/.test(n) && Number(n)<task.words.length);
-  }
-  return true;
-}
-
-function a1Evaluate(task, draft) {
-  const value = a1NormalizeAnswer(draft);
-  const ok = message => ({status:'ok', message});
-  const wrong = message => ({status:'again', message});
-  const open = {status:'open', message:'Открытая самооценка. Сравни конструкцию с примером. Имена, факты и другие естественные формулировки могут отличаться.'};
-  if (task.kind === 'choice') {
-    const reason = task.options[Number(draft)].split('|')[2];
-    return reason ? wrong(reason) : ok('Эта конструкция передаёт заданный смысл.');
-  }
-  if (task.kind === 'build') {
-    if (task.orders.includes(draft)) return ok('Все части фразы стоят на своих местах.');
-    const best = task.orders.reduce((a,b) => {
-      const prefix = order => [...order].findIndex((ch,i) => ch !== draft[i]);
-      return prefix(a) >= prefix(b) ? a : b;
-    });
-    const i = [...best].findIndex((ch,n) => ch !== draft[n]);
-    return wrong('На месте '+(i+1)+' получилось «'+task.words[draft[i]].split('|')[0]+'». Для заданного смысла здесь нужно «'+task.words[best[i]].split('|')[0]+'».');
-  }
-  if (task.kind === 'gap') {
-    if (task.words.includes(value)) return ok('Пропуск заполнен верно.');
-    const confusion = {
-      'Имя': {是:'是 связывает человека с ролью. Чтобы представить друга по имени, поставь перед именем 叫.'},
-      'Счётные слова': {几:'几 спрашивает о числе. В пропуске после числа нужно счётное слово.'},
-      'Связка 是': {叫:'叫 вводит имя. Для связи человека с ролью подходит 是.'},
-      'Наличие': {不有:'Чтобы отрицать 有, поставь перед ним 没.'},
-      'Отрицание': {没:'В этой реплике речь об обычном действии или статусе. Его отрицают с 不.'}
-    };
-    const lookup = confusion[task.rule];
-    const reason = lookup && Object.hasOwn(lookup,value) ? lookup[value] : null;
-    if (reason) return wrong(reason);
-    if (task.prompt.includes('своей ситуации')) return open;
-    return wrong('В пропуске получилось «'+draft+'». Здесь подходит «'+task.words[0]+'». '+a1Rules[task.rule][1]);
-  }
-  if (/不有/.test(value)) return wrong('В твоём ответе 不有. Чтобы сказать, что предмета нет, поставь 没 перед 有.');
-  if (/吗$/.test(value)) return wrong('С 吗 на конце твоя реплика остаётся вопросом. В утвердительном или отрицательном ответе убери частицу.');
-  const forms = {
-    name:/^我叫[\p{Script=Han}\p{Script=Latin}·]{1,20}$/u,
-    teacher:/^(?:我的?英语老师|他|她)叫[\p{Script=Han}\p{Script=Latin}·]{1,20}$/u,
-    school:/^(?:我的?朋友|他|她)?也?不?是(?:中学生)?$/,
-    chinese:/^我?也?不?学(?:汉语|中文)?$/,
-    spanish:/^(?:我的?好朋友|他|她)?也?不?学(?:西班牙语)?$/,
-    language:/^(?:我的?好朋友|他|她)?学(?:汉语|中文|英语|英文|俄语|德语|日语|法语|西班牙语)$/,
-    case:/^我?(?:没有|有)(?:文具盒)?$/,
-    book:/^我?(?:没有|有)(?:笔记本)?$/,
-    disc:/^我?(?:没有|有)(?:中文光盘)?$/,
-    count:/^(?:我有)?(?:[一两三四五六七八九十百零\d]+个)(?:文具盒)?$|^我?没有(?:文具盒)?$/,
-    mood:/^(?:今天我|我今天|我)?(?:很|非常|不太|不|真)?高兴$/
-  };
-  if (task.form === 'count' && /[一两三四五六七八九十\d]文具盒/.test(value)) return wrong('После числа перед 文具盒 пропущено счётное слово 个.');
-  if (['name','teacher'].includes(task.form) && /叫名字$/.test(value)) return wrong('После 叫 нужно само имя, а не слово 名字 «имя».');
-  if (task.form === 'name' && /^我名字叫/.test(value)) return open;
-  if (/[什么谁吗]/.test(value)) return open;
-  return forms[task.form].test(value) ? ok('Нужная конструкция есть в ответе.') : open;
-}
 // Offsets into the versioned MP3 sprite: [offset, bytes].
 const a1AudioIndex = Object.freeze({"你叫什么名字":[0,11232],"我叫安娜":[11232,11232],"你的朋友叫什么名字":[22464,13824],"我的朋友叫大卫":[36288,12096],"你的汉语老师叫什么名字":[48384,16992],"我的汉语老师叫李明":[65376,14400],"你的英语老师叫什么名字":[79776,17136],"我的英语老师叫王兰":[96912,14688],"谁是你的汉语老师":[111600,13536],"我的汉语老师是陈老师":[125136,16992],"谁是你的好朋友":[142128,12528],"小林是我的好朋友":[154656,13392],"谁是你的英语老师":[168048,13392],"我的英语老师是张老师":[181440,16704],"你是中学生吗":[198144,11232],"我是中学生":[209376,11232],"你是大学生吗":[220608,11232],"我不是大学生":[231840,11232],"谁是大学生":[243072,11232],"我姐姐是大学生":[254304,12384],"你的朋友是中学生吗":[266688,13968],"我的朋友是中学生":[280656,13536],"你的朋友是大学生吗":[294192,14112],"我的朋友是大学生":[308304,13392],"你学汉语吗":[321696,11232],"我学汉语":[332928,11232],"你学西班牙语吗":[344160,12384],"我不学西班牙语":[356544,12240],"你的好朋友学英语吗":[368784,13824],"我的好朋友不学英语":[382608,14976],"你的好朋友学西班牙语吗":[397584,16128],"我的好朋友不学西班牙语":[413712,17424],"你的好朋友学什么语":[431136,13536],"我的好朋友学法语":[444672,12960],"你有几个好朋友":[457632,11520],"我有两个好朋友":[469152,12096],"你打什么球":[481248,11232],"我踢足球":[492480,11232],"你的朋友打什么球":[503712,12384],"我的朋友打排球":[516096,12240],"你的朋友有中文光盘吗":[528336,16416],"我的朋友有中文光盘":[544752,14400],"今天你吃蛋糕吗":[559152,11952],"今天我吃蛋糕":[571104,11376],"你有文具盒吗":[582480,11232],"我没有文具盒":[593712,11232],"今天你听音乐吗":[604944,11808],"我今天听音乐":[616752,11376],"你有笔记本吗":[628128,11232],"我有笔记本":[639360,11232],"你有几个笔记本":[650592,11232],"我有三本笔记本":[661824,11952],"你有几个文具盒":[673776,11952],"我有两个文具盒":[685728,12096],"今天是你的生日吗":[697824,12816],"今天不是我的生日":[710640,13104],"你有中文光盘吗":[723744,11952],"我没有中文光盘":[735696,11664],"你今天高兴吗":[747360,11232],"我今天很高兴":[758592,11520],"请再说一遍":[770112,11232],"我是大学生":[781344,11232],"今天我听音乐":[792576,11520],"陈老师是我的汉语老师":[804096,16272],"我今天吃蛋糕":[820368,11520],"我叫李明":[831888,11232],"明天我打球":[843120,11232],"她是老师":[854352,11232],"不听":[865584,11232],"你听吗":[876816,11232],"我没有书":[888048,11232],"两个朋友":[899280,11232],"打篮球":[910512,11232],"学日语":[921744,11232],"我很高兴":[932976,11232],"我叫":[944208,11232],"朋友":[955440,11232],"汉语":[966672,11232],"英语":[977904,11232],"老师":[989136,11232],"好朋友":[1000368,11232],"中学生":[1011600,11232],"大学生":[1022832,11232],"西班牙语":[1034064,11232],"法语":[1045296,11232],"两个":[1056528,11232],"足球":[1067760,11232],"排球":[1078992,11232],"光盘":[1090224,11232],"蛋糕":[1101456,11232],"没有":[1112688,11232],"音乐":[1123920,11232],"笔记本":[1135152,11232],"三本":[1146384,11232],"文具盒":[1157616,11232],"生日":[1168848,11232],"高兴":[1180080,11232],"妈":[1191312,3309],"麻":[1194621,3309],"马":[1197930,5138],"骂":[1203068,3309]});
 
@@ -9272,614 +9147,25 @@ const a1Audio = (() => {
   }
   return Object.freeze({play,stop,hasClip,setRate,speed});
 })();
-// Local Mandarin syllable pitch practice. It measures pitch movement, not spoken text,
-// vowel/consonant accuracy or sentence intonation. No audio is stored or sent anywhere.
-const a1Voice = (() => {
-  const available = () => !!(globalThis.isSecureContext && globalThis.MediaRecorder &&
-    globalThis.navigator?.mediaDevices?.getUserMedia);
-  const height = (hz) => 12 * Math.log2(hz);
-  const median = values => {
-    const s = [...values].sort((a,b)=>a-b), middle = Math.floor(s.length/2);
-    return s.length%2 ? s[middle] : (s[middle-1]+s[middle])/2;
-  };
-  const instructions = {
-    1:'Удержи звук на одной высоте, не скатывайся вниз.',
-    2:'Начни ниже и плавно подними голос к концу слога.',
-    3:'Сначала опусти голос, затем немного подними к концу. Это упражнение на один слог.',
-    4:'Начни выше и сразу опусти голос к концу слога.'
-  };
-  const motion = {1:'Голос почти не менял высоту.',2:'Голос шёл вверх.',3:'Голос сначала опустился, потом поднялся.',4:'Голос шёл вниз.'};
-  const unclear = message => ({status:'unclear',observed:null,message});
-  const unsure = 'По записи не удалось уверенно определить движение голоса. Произнеси один слог чуть протяжнее, в тишине.';
-  const failure = () => ({contour:[],verdict:unclear(unsure)});
-
-  function downsample(samples, rate) {
-    const step=Math.max(1,Math.round(rate/8000)), out=new Float32Array(Math.floor(samples.length/step));
-    for(let i=0;i<out.length;i++) {
-      let sum=0;
-      for(let j=0;j<step;j++) sum+=samples[i*step+j];
-      out[i]=sum/step;
-    }
-    return [out,rate/step];
-  }
-
-  // Difference-function pitch estimator; small frame strides keep this cheap on mobile.
-  function pitchAt(samples, start, rate) {
-    const length=Math.ceil(rate*.029), minLag=Math.floor(rate/450), maxLag=Math.ceil(rate/65);
-    let mean=0, energy=0;
-    for(let i=0;i<length;i++) mean+=samples[start+i];
-    mean/=length;
-    for(let i=0;i<length;i++) energy+=(samples[start+i]-mean)**2;
-    if(Math.sqrt(energy/length)<.006) return null;
-    const dd=new Float32Array(maxLag+1);
-    let sum=0;
-    for(let lag=1;lag<=maxLag;lag++) {
-      let d=0;
-      for(let j=0;j<length;j++) d+=(samples[start+j]-samples[start+j+lag])**2;
-      sum+=d;
-      dd[lag]=sum ? d*lag/sum : 1;
-    }
-    for(let lag=minLag;lag<maxLag;lag++) {
-      if(dd[lag]>.17) continue;
-      while(lag+1<maxLag && dd[lag+1]<dd[lag]) lag++;
-      const a=dd[lag-1],b=dd[lag],c=dd[lag+1];
-      const delta=(a-2*b+c)>1e-8 ? (a-c)/(2*(a-2*b+c)) : 0;
-      return rate/(lag+Math.max(-.5,Math.min(.5,delta)));
-    }
-    return null;
-  }
-
-  // A conservative estimate on one isolated voiced syllable. Multiple substantial
-  // voiced islands, octave jumps, and insufficient contrast return no judgment.
-  function analyze(pcm, sampleRate, expected) {
-    if(![1,2,3,4].includes(expected)||!Number.isFinite(sampleRate)||sampleRate<4000||
-      !pcm?.length||pcm.length/sampleRate<.23||pcm.length/sampleRate>14) return failure();
-    const [samples,rate]=downsample(pcm,sampleRate), frames=[];
-    const stride=Math.floor(rate*.02), window=Math.ceil(rate*.029)+Math.ceil(rate/65);
-    for(let i=0;i+window<=samples.length;i+=stride) frames.push(pitchAt(samples,i,rate));
-    const first=frames.findIndex(Number.isFinite);
-    let last=frames.length-1;
-    while(last>=0&&!Number.isFinite(frames[last])) last--;
-    if(first<0||last-first<9||last-first>78) return failure();
-    const segment=frames.slice(first,last+1), values=segment.map(v=>v===null?null:height(v));
-    const count=values.filter(Number.isFinite).length;
-    if(count/values.length<.72) return failure();
-    let gap=0, prev=null;
-    for(const v of values) {
-      if(v===null) { if(++gap>=5) return failure(); continue; }
-      if(prev!==null&&Math.abs(v-prev)>8) return failure();
-      gap=0;
-      prev=v;
-    }
-    const smoothed=values.map((v,i)=>v===null?null:median(values.slice(Math.max(0,i-2),i+3).filter(Number.isFinite)));
-    const average = (from,to) => median(smoothed.slice(Math.floor(smoothed.length*from),Math.ceil(smoothed.length*to)).filter(Number.isFinite));
-    const a=average(0,.25), mid=average(.36,.67), b=average(.76,1), voiced=smoothed.filter(Number.isFinite);
-    if(![a,mid,b].every(Number.isFinite)) return failure();
-    const ordered=[...voiced].sort((x,y)=>x-y);
-    const spread=ordered[Math.floor((ordered.length-1)*.9)]-ordered[Math.floor((ordered.length-1)*.1)];
-    const center=median(voiced), scale=Math.max(10,spread*1.5);
-    const contour=smoothed.flatMap((v,i)=>v===null?[]:[[i/(smoothed.length-1),Math.max(.03,Math.min(.97,.5+(v-center)/scale))]]);
-    let observed=null;
-    if(a-mid>=2&&b-mid>=2) observed=3;
-    else if(b-a>=3.2&&mid>=a-.8&&b>=mid+.7) observed=2;
-    else if(a-b>=3.2&&mid<=a+.8&&mid>=b+.7) observed=4;
-    else if(spread<=2&&Math.max(a,mid,b)-Math.min(a,mid,b)<=1.6) observed=1;
-    if(observed===null) return {contour,verdict:unclear(unsure)};
-    // A level sample and the low variant of tone 3 cannot be distinguished here.
-    if(expected===3&&observed===1) return {contour,verdict:unclear('Голос звучал ровно. Для третьего тона отдельно потренируй спуск и подъём. В связной речи подъём может быть слабее.')};
-    const status=observed===expected?'match':'different';
-    return {contour,verdict:{status,observed,message:status==='match'?
-      motion[observed]+' Это похоже на нужный тон.':
-      motion[observed]+' '+instructions[expected]}};
-  }
-
-  const phraseRefusal = 'Не получилось различить слоги. Повтори чуть медленнее, с коротким промежутком между слогами, или проверь их по одному.';
-  const phraseUnclear = (message=phraseRefusal) => ({status:'unclear',message,syllables:[]});
-  const validTones = tones => Array.isArray(tones) && tones.length>=2 && tones.length<=7 &&
-    Array.from(tones).every(t=>Number.isInteger(t)&&t>=0&&t<=4) && tones.some(t=>t!==0);
-
-  // Require independently visible acoustic groups rather than dividing the recording evenly.
-  function analyzePhrase(pcm, sampleRate, tones) {
-    if(!validTones(tones)||!Number.isFinite(sampleRate)||sampleRate<4000||
-      !pcm?.length||pcm.length/sampleRate<.45||pcm.length/sampleRate>12) return phraseUnclear();
-    const [samples,rate] = downsample(pcm,sampleRate), stride=Math.floor(rate*.02), rms=[];
-    for(let start=0;start+stride<=samples.length;start+=stride) {
-      let sum=0;
-      for(let i=start;i<start+stride;i++) sum+=samples[i]**2;
-      rms.push(Math.sqrt(sum/stride));
-    }
-    const level=[...rms].sort((a,b)=>a-b)[Math.floor(rms.length*.9)];
-    const gate=Math.max(.009,level*.19), groups=[];
-    for(let i=0;i<rms.length;i++) {
-      if(rms[i]<gate) continue;
-      const prev=groups[groups.length-1];
-      if(prev&&i-prev.end<=2) prev.end=i;
-      else groups.push({start:i,end:i});
-    }
-    const voiced=groups.filter(g=>g.end-g.start>=5);
-    if(voiced.length!==tones.length) return phraseUnclear();
-    const widths=voiced.map(g=>g.end-g.start+1);
-    if(Math.max(...widths)>57||Math.max(...widths)>3.4*Math.min(...widths)) return phraseUnclear();
-    const window=Math.ceil(rate*.029)+Math.ceil(rate/65);
-    for(let idx=0;idx<voiced.length;idx++) {
-      const g=voiced[idx], left=voiced[idx-1];
-      if(left && g.start-left.end>18) return phraseUnclear();
-      let hits=0,total=0;
-      for(let i=g.start*stride;i+window<=(g.end+1)*stride;i+=stride) {
-        total++;
-        if(Number.isFinite(pitchAt(samples,i,rate))) hits++;
-      }
-      if(hits<4||hits/total<.55) return phraseUnclear();
-    }
-    const syllables=voiced.map((g,i)=>{
-      const expected=tones[i], base={position:i,expected,from:g.start*stride/rate,to:(g.end+1)*stride/rate};
-      if(expected===0) return {...base,contour:[],verdict:unclear('Нейтральный слог: сравни на слух с образцом.')};
-      if(expected===3&&i<tones.length-1) return {...base,contour:[],verdict:unclear('Внутри фразы третий тон часто звучит низко. Здесь его лучше проверить отдельно.')};
-      const from=Math.max(0,(g.start-2)*stride);
-      const to=Math.min(samples.length,(g.end+3)*stride);
-      return {...base,...analyze(samples.subarray(from,to),rate,expected)};
-    });
-    if(!syllables.some(s=>s.verdict.status!=='unclear')) return phraseUnclear();
-    return {status:'aligned',message:'Что слышно в тонах',syllables};
-  }
-
-  // Replay the exact decoded mono samples used for recognition. Unlike streaming WebM,
-  // RIFF carries its true sample count and is seekable in Chromium and Safari.
-  function replayWav(pcm,rate) {
-    const data = new DataView(new ArrayBuffer(44 + pcm.length*2));
-    const tag = (offset,text)=>{ for(let i=0;i<text.length;i++) data.setUint8(offset+i,text.charCodeAt(i)); };
-    tag(0,'RIFF'); data.setUint32(4,data.byteLength-8,true);
-    tag(8,'WAVE'); tag(12,'fmt '); data.setUint32(16,16,true);
-    data.setUint16(20,1,true); data.setUint16(22,1,true);
-    data.setUint32(24,rate,true); data.setUint32(28,rate*2,true);
-    data.setUint16(32,2,true); data.setUint16(34,16,true);
-    tag(36,'data'); data.setUint32(40,pcm.length*2,true);
-    for(let i=0;i<pcm.length;i++) data.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,pcm[i]))*32767),true);
-    return new Blob([data.buffer],{type:'audio/wav'});
-  }
-  async function record({signal, maxMs=3000, tone, tones, transcript=false}={}) {
-    const wantsPhrase=Array.isArray(tones), wantsTone=[1,2,3,4].includes(tone);
-    if(!available()) throw new Error('Микрофон здесь недоступен. Открой сайт в браузере по HTTPS.');
-    if(signal?.aborted) throw new DOMException('Запись отменена','AbortError');
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:transcript,noiseSuppression:transcript,autoGainControl:false}});
-    let tracksStopped=false;
-    const stopTracks=()=>{
-      if(tracksStopped)return;
-      tracksStopped=true;
-      stream.getTracks().forEach(track=>track.stop());
-    };
-    if(signal?.aborted) {stopTracks();throw new DOMException('Запись отменена','AbortError');}
-    let recorder, ctx=null;
-    try {
-      recorder=new MediaRecorder(stream);
-      const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
-      if((wantsTone||wantsPhrase||transcript)&&Context) {
-        try {ctx=new Context();} catch { /* Playback still works. */ }
-      }
-    } catch(e) {stopTracks();throw e;}
-    const closeAudio=()=>{if(ctx&&ctx.state!=='closed') { try{ctx.close().catch(()=>{});}catch{} }};
-    let timeout, cancelled=false, resolve,reject, settled=false;
-    const chunks=[], done=new Promise((ok,failed)=>{resolve=ok;reject=failed;});
-    // A caller may cancel before awaiting done; that should not create a global rejection.
-    done.catch(()=>{});
-    const abortError=()=>new DOMException('Запись отменена','AbortError');
-    function finish(error,result) {
-      if(settled)return;
-      settled=true;
-      clearTimeout(timeout);
-      signal?.removeEventListener('abort',cancel);
-      stopTracks();
-      closeAudio();
-      if(error) reject(error); else resolve(result);
-    }
-    function stop() {
-      clearTimeout(timeout);
-      if(recorder.state!=='inactive') {try{recorder.stop();}catch(e){finish(e);}}
-      stopTracks();
-    }
-    function cancel() {
-      cancelled=true;
-      stop();
-      finish(abortError());
-    }
-    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-    recorder.onerror=e=>finish(e.error||new Error('Не получилось записать звук.'));
-    recorder.onstop=async()=>{
-      if(settled)return;
-      if(cancelled) {finish(abortError());return;}
-      const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||''});
-      if(!blob.size){finish(new Error('Запись пустая. Попробуй ещё раз.'));return;}
-      let result={contour:[],verdict:null};
-      if(wantsTone||wantsPhrase||transcript) {
-        if(wantsPhrase) result={...result,phrase:phraseUnclear()};
-        else if(wantsTone) result=failure();
-        try{
-          if(ctx) {
-            const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
-            const pcm=audio.getChannelData(0), rate=audio.sampleRate;
-            if(transcript) Object.assign(result,{pcm,rate,replay:replayWav(pcm,rate)});
-            if(wantsPhrase) result.phrase=analyzePhrase(pcm,rate,tones);
-            else if(wantsTone) result=analyze(pcm,rate,tone);
-          }
-        }catch{/* Some browsers cannot decode the microphone's format; keep playback. */}
-      }
-      if(cancelled) return;
-      finish(null,{blob,...result});
-    };
-    signal?.addEventListener('abort',cancel,{once:true});
-    try {
-      recorder.start();
-      timeout=setTimeout(stop,Math.max(400,Math.min(12000,Number(maxMs)||3000)));
-    } catch(e) {finish(e);throw e;}
-    return {stop,cancel,done};
-  }
-  return Object.freeze({available,record,analyze,analyzePhrase});
-})();
-// Measurements for microphone quality and long pauses; no pronunciation score.
-const a1SpokenAnswer = (() => {
-  function measurements(pcm,rate) {
-    if (!pcm?.length || !Number.isFinite(rate) || rate<4000 || pcm.length/rate<.3)
-      return {quality:'short'};
-    const bin=Math.max(1,Math.floor(rate*.025)), levels=[];
-    for(let i=0;i+bin<=pcm.length;i+=bin) {
-      let sum=0,dc=0;
-      for(let j=i;j<i+bin;j++){sum+=pcm[j]*pcm[j];dc+=pcm[j];}
-      levels.push(Math.sqrt(Math.max(0,sum/bin-(dc/bin)**2)));
-    }
-    const threshold=Math.max(.008,Math.max(...levels)*.075);
-    const activity=levels.map(level=>level>threshold);
-    if(activity.filter(Boolean).length<6)return {quality:'quiet'};
-    const first=activity.indexOf(true),last=activity.lastIndexOf(true);
-    let pauses=0,gap=0;
-    for(let i=first;i<=last;i++){
-      if(activity[i]) {if(gap>=28)pauses++;gap=0;} else gap++;
-    }
-    const duration=Math.round((last-first+1)*bin/rate*10)/10;
-    return {quality:'usable',duration,pauses};
-  }
-  const signalCheck=(pcm,rate)=>measurements(pcm,rate).quality;
-  return Object.freeze({signalCheck,measurements});
-})();
-// A1 formative feedback on locally recognised text. This does not infer a learner's
-// pronunciation or the truth of personal facts. Uncovered free-form replies stay ungraded.
-const a1ExamFeedback = (() => {
-  const friend = '(?:我(?:的)?(?:好)?朋友|(?:好)?朋友|[他她])';
-  const self = '(?:我)?';
-  const today = '(?:(?:今天)?我?|我今天)';
-  const one = '[一二三四五六七八九]';
-  const digit = '[一二两三四五六七八九]';
-  const tens = `(?:${one}?十${one}?)`;
-  const hundreds = `(?:${digit}百(?:${one}十${one}?|零${one})?)`;
-  const thousands = `(?:${digit}千(?:${one}百(?:${one}十${one}?|零${one})?|零(?:${one}十${one}?|${one}))?)`;
-  // ASR may normalize spoken numbers to Arabic digits. Han numeral sequences
-  // must instead use valid place values; 一二三 isn't a notebook count.
-  const number = `(?:[0-9]{1,4}|[零〇]|${digit}|${tens}|${hundreds}|${thousands})`;
-  const rawNumber = '[零〇一二两三四五六七八九十百千万0-9]+';
-  const numberOK = new RegExp(`^${number}$`,'u');
-  const language = '(?:[\\p{Script=Han}]{1,12}语|[中英]文)';
-  const yesNo = (pattern) => new RegExp(`^${pattern}$`, 'u');
-  const membership = (subject, title) => yesNo(`(?:${subject})?(?:现在)?(?:也)?不?是(?:${title})?`);
-  const studying = (subject, lang) => yesNo(`(?:${subject})?(?:现在)?(?:也)?(?:(?:不|没)?在?|正在)学(?:习)?(?:${lang})?`);
-  const possession = (subject, item) => yesNo(`(?:${subject})?(?:也)?(?:(?:没)?有(?:${item})?|没(?:${item})?)`);
-  const counted = (item, measure) => yesNo(`(?:我)?(?:(?:一${measure}也)?没有(?:${item})?|(?:有)?(?:大概|大约)?${number}(?:多)?${measure}(?:半|多)?(?:${item})?(?:左右)?)`);
-  const surname = '(?:欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜谢邹喻潘葛范彭鲁韦昌马苗方任袁柳唐罗薛雷贺倪汤滕殷郝安常于傅齐康伍余孟顾黄萧尹姚邵汪毛戴宋熊舒杜阮梁贾路江童颜郭梅林钟徐邱高夏蔡田胡凌万卢莫房解丁洪包左石崔程龚陆荣翁温庄叶苏刘龙邓廖谭董赖白侯武段乔曾冉俞黎欧付甘邢聂肖易])';
-  const surnameOnly = new RegExp(`^${surname}$`,'u');
-  const titledName = new RegExp(`^${surname}[\\p{Script=Han}]{0,2}老师$`,'u');
-  const familiarFullName = new RegExp(`^${surname}[\\p{Script=Han}]{1,2}$`,'u');
-  const familiarName = /^(?:小[\p{Script=Han}]|安娜|大卫|伊利亚|阿丽娜|玛丽|彼得|约翰)$/u;
-  const hanName = /^[\p{Script=Han}]{2,9}(?:[·・][\p{Script=Han}]{1,8})?$/u;
-  const namedOther = /^(?:\p{Lu}[\p{Script=Latin}\p{Script=Cyrillic}\p{M}]{1,15})(?:[-·・]\p{Lu}[\p{Script=Latin}\p{Script=Cyrillic}\p{M}]{1,15})?$/u;
-  const kin = /^(?:我(?:的)?)?(?:爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|父亲|母亲|同学|朋友|好朋友)$/u;
-  const commonWords = /^(?:我|你|他|她|是|不是|对|不对|不知道|没错|好的|嗯|啊|没有|有|不|没|谢谢|老师|英语老师|汉语老师|中文老师|英文老师|名字|今天|学生|大学生|中学生|错了|错|了|什么|谁|什么名字|我不知道|我不记得|不认识|不清楚|就说么说他就去)$/u;
-  const notNaming = /(?:叫|姓|是谁|什么|名字|为什么|不知道|不记得|不认识|不是|没有|[我你他她](?:的|去|来|说|听|看|叫|做|学|吃|喝)|去看|去听|去吃|可能|应该|(?:们|的|了|吗|呢)$)/u;
-  function candidate(x, broad=false) {
-    if (!x || commonWords.test(x) || notNaming.test(x)) return false;
-    return titledName.test(x) || familiarName.test(x) || familiarFullName.test(x)
-      || (broad && (hanName.test(x) || namedOther.test(x)));
-  }
-  const zhTeacher = '(?:汉语|中文)老师';
-  const enTeacher = '(?:英语|英文)老师';
-  const teacherSubject = role => `(?:我(?:的)?)?(?:${role}|老师)|[他她]`;
-  function namingFit(subject, {teacher=false, canonical=''}={}) {
-    const frame = new RegExp(`^((?:${subject})(?:的?(?:名字|姓名))?)?(叫做?|姓|是)(.+)$`,'u');
-    return {test(text){
-      const m = frame.exec(text);
-      if (m) {
-        if (m[2]==='姓') return surnameOnly.test(m[3]);
-        if (m[2]==='是' && !teacher && !/(?:名字|姓名)$/.test(m[1]||'')) return false;
-        return candidate(m[3],!!m[1]);
-      }
-      // No unrestricted bare-Hanzi match: Mandarin-only CTC can invent
-      // plausible characters from other languages. A title or known example
-      // is stronger contextual evidence, never proof of language or tone.
-      return (teacher || !titledName.test(text)) && (candidate(text) || (text===canonical && candidate(text,true)));
-    }};
-  }
-  function identityFit(role, {teacher=false, student=false, canonical=''}={}) {
-    const before = new RegExp(`^(?:我(?:的)?)?(?:${role})(?:就是|是|叫)(.+)$`,'u');
-    const after = new RegExp(`^(.+?)(?:就是|是)(?:我(?:的)?)?(?:${role})$`,'u');
-    return {test(text){
-      if (canonical && text===canonical) return true;
-      if ((teacher || !titledName.test(text)) && candidate(text)) return true;
-      if (student && (text==='我'||kin.test(text)||text==='没有人是大学生')) return true;
-      const b = before.exec(text);
-      if(b) return candidate(b[1],true);
-      const a = after.exec(text);
-      if(a) return /^[他她]$/u.test(a[1]) || (student && (a[1]==='我'||kin.test(a[1]))) || candidate(a[1],true);
-      const inferred = /^(?:就是|是)(.+)$/u.exec(text);
-      return !!(inferred && candidate(inferred[1]));
-    }};
-  }
-  const sport = subject => yesNo(`(?:${subject})?(?:会|喜欢|常常|经常)?(?:打(?:篮球|排球|乒乓球|网球|羽毛球|棒球|垒球|高尔夫球)|踢足球|不(?:打|踢)(?:球|足球|篮球|排球)?|不喜欢(?:打球|踢球|踢足球)|什么球(?:都|也)不打)`);
-  const row = (fits, focus, explanation, zh, py, ru) => ({fits,focus,explanation,alternate:{zh,py,ru}});
-  const questions = {
-    '01':row(namingFit('我',{canonical:'安娜'}), 'как тебя зовут', 'Начни с 我 (wǒ, «я»). 叫 (jiào) вводит имя: «меня зовут…». Замени только имя, а не всю конструкцию.', '我的名字叫小林。','Wǒ de míngzi jiào Xiǎolín.','Меня зовут Сяолинь.'),
-    '02':row(namingFit(friend,{canonical:'大卫'}), 'как зовут твоего друга', 'Спрашивают про друга, а не про тебя. В вопросе 你的朋友 («твой друг»), а в ответе 我的朋友 («мой друг»). После 叫 назови имя.', '我的朋友叫小林。','Wǒ de péngyou jiào Xiǎolín.','Моего друга зовут Сяолинь.'),
-    '03':row(namingFit(teacherSubject(zhTeacher),{teacher:true,canonical:'李明'}), 'как зовут преподавателя китайского', '汉语老师 (Hànyǔ lǎoshī) — преподаватель китайского. После 叫 назови его имя. Если известна только фамилия, можно назвать учителя по фамилии.', '我的中文老师姓陈。','Wǒ de Zhōngwén lǎoshī xìng Chén.','Фамилия моего преподавателя китайского — Чэнь.'),
-    '04':row(namingFit(teacherSubject(enTeacher),{teacher:true,canonical:'王兰'}), 'как зовут преподавателя английского', '英语老师 (Yīngyǔ lǎoshī) — преподаватель английского. Начни с того, о ком говоришь, потом 叫 и имя.', '我的英语老师叫安娜。','Wǒ de Yīngyǔ lǎoshī jiào Ānnà.','Моего преподавателя английского зовут Анна.'),
-    '05':row(identityFit(zhTeacher,{teacher:true,canonical:'陈老师'}), 'кто твой преподаватель китайского', '谁 (shéi) — «кто». Вместо 谁 назови человека. 是 (shì) соединяет имя и роль: «Чжан — мой преподаватель».', '张老师是我的汉语老师。','Zhāng lǎoshī shì wǒ de Hànyǔ lǎoshī.','Преподаватель Чжан преподаёт мне китайский.'),
-    '06':row(identityFit('(?:好)?朋友',{canonical:'小林'}), 'кто твой хороший друг', 'Хороший друг — 好朋友 (hǎo péngyou). Можно назвать имя, а затем сказать, что это твой хороший друг; можно начать с «мой хороший друг».', '我的好朋友是安娜。','Wǒ de hǎo péngyou shì Ānnà.','Мой хороший друг — Анна.'),
-    '07':row(identityFit(enTeacher,{teacher:true,canonical:'张老师'}), 'кто твой преподаватель английского', 'Назови человека и его роль. 英语 (Yīngyǔ) — английский. С 我 (wǒ) в ответе это «мой преподаватель», а не «твой».', '王老师是我的英语老师。','Wáng lǎoshī shì wǒ de Yīngyǔ lǎoshī.','Преподаватель Ван преподаёт мне английский.'),
-    '08':row(membership('我','中学生'), 'учишься ли ты в средней школе', '中学生 (zhōngxuéshēng) — школьник средней ступени. 是 — «да», 不是 — «нет». 吗 превращает реплику в вопрос, в ответе оно не нужно.', '我不是中学生。','Wǒ bú shì zhōngxuéshēng.','Я не учусь в средней школе.'),
-    '09':row(membership('我','大学生'), 'учишься ли ты в вузе', '大学生 (dàxuéshēng) — студент вуза. Скажи 是 или 不是 в зависимости от своей ситуации. Перед shì частица 不 звучит bú.', '我是大学生。','Wǒ shì dàxuéshēng.','Я студент вуза.'),
-    '10':row(identityFit('大学生',{student:true}), 'кто учится в вузе', 'Ответь «кто», а не только «да». Назови человека, затем его статус через 是 (shì). Например, «мой брат — студент».', '我哥哥是大学生。','Wǒ gēge shì dàxuéshēng.','Мой старший брат учится в вузе.'),
-    '11':row(membership(friend,'中学生'), 'учится ли твой друг в средней школе', 'Речь о друге. Можно начать с 我的朋友 («мой друг») или 他/她 (tā, «он/она»); для «не школьник» используй 不是中学生.', '他不是中学生。','Tā bú shì zhōngxuéshēng.','Он не учится в средней школе.'),
-    '12':row(membership(friend,'大学生'), 'учится ли твой друг в вузе', 'Держи в голове разницу: 中学生 — школьник средней ступени, 大学生 — студент вуза. Для «нет» добавь 不 перед 是.', '她不是大学生。','Tā bú shì dàxuéshēng.','Она не учится в вузе.'),
-    '13':row(studying('我','汉语|中文|普通话'), 'учишь ли ты китайский', '学 (xué) — «учить». После него можно сказать 汉语 (Hànyǔ) или 中文 (Zhōngwén). Для отрицания поставь 不 перед 学, а не после.', '我不学中文。','Wǒ bù xué Zhōngwén.','Я не учу китайский.'),
-    '14':row(studying('我','西班牙语|西语'), 'учишь ли ты испанский', 'Не путай предмет разговора: 西班牙语 (Xībānyáyǔ) — испанский. 学 — «учу», 不学 — «не учу».', '我学西班牙语。','Wǒ xué Xībānyáyǔ.','Я учу испанский.'),
-    '15':row(studying(friend,'英语|英文'), 'учит ли твой хороший друг английский', 'Назови друга или скажи 他/她, затем 学英语 «учит английский» либо 不学英语 «не учит английский».', '他学英语。','Tā xué Yīngyǔ.','Он учит английский.'),
-    '16':row(studying(friend,'西班牙语|西语'), 'учит ли твой хороший друг испанский', 'Отвечай за друга, не за себя: 他/她 (tā) + 学 или 不学 + 西班牙语 (Xībānyáyǔ).', '她学西班牙语。','Tā xué Xībānyáyǔ.','Она учит испанский.'),
-    '17':row(yesNo(`(?:${friend})?(?:现在)?(?:也)?(?:正?在)?(?:学(?:习)?(?:${language})(?:和(?:${language}))?|什么语言?(?:都|也)不学|不学外语)`), 'какой язык учит твой хороший друг', '什么语 (shénme yǔ) — «какой язык». Замени это на конкретный язык, например 俄语 (Éyǔ, «русский»), после 学 (xué).', '他学俄语。','Tā xué Éyǔ.','Он учит русский.'),
-    '18':row(counted('(?:好)?朋友','(?:个|位)'), 'сколько у тебя хороших друзей', '几个 (jǐ ge) спрашивает число. Скажи число + 个 (ge) + 朋友 (péngyou). Для «два» перед 个 обычно говорят 两 (liǎng).', '我有三个好朋友。','Wǒ yǒu sān ge hǎo péngyou.','У меня три хороших друга.'),
-    '19':row(sport(self), 'в какую игру с мячом ты играешь', 'С баскетболом и волейболом употребляй 打 (dǎ), с футболом — 踢 (tī). Если не играешь ни во что, естественный вариант — 我不打球 («я не играю в мяч»).', '我打篮球。','Wǒ dǎ lánqiú.','Я играю в баскетбол.'),
-    '20':row(sport(friend), 'в какую игру с мячом играет твой друг', 'Назови игру друга. 打网球 (dǎ wǎngqiú) — «играть в теннис». С футболом нужен глагол 踢 (tī).', '我的朋友打网球。','Wǒ de péngyou dǎ wǎngqiú.','Мой друг играет в теннис.'),
-    '21':row(possession(friend,'(?:中文)?光盘|(?:中文)?碟片'), 'есть ли у твоего друга диск на китайском', 'Порядок: владелец → 有 (yǒu, «есть») или 没有 (méiyǒu, «нет») → 中文光盘 (диск на китайском).', '他没有中文光盘。','Tā méiyǒu Zhōngwén guāngpán.','У него нет диска на китайском.'),
-    '22':row(yesNo(`${today}(?:不|没)?(?:打算|想|要|会)?吃(?:了)?(?:蛋糕)?(?:了)?`), 'ешь ли ты сегодня торт', '今天 (jīntiān, «сегодня») можно поставить перед 我 или после. 吃 (chī, «есть») ставь перед 蛋糕 (dàngāo, «торт»).', '我今天不吃蛋糕。','Wǒ jīntiān bù chī dàngāo.','Я сегодня не ем торт.'),
-    '23':row(possession(self,'文具盒|铅笔盒'), 'есть ли у тебя пенал', '文具盒 (wénjùhé) — пенал. Можно ответить 有 или 没有. В полном ответе после 有 назови предмет.', '我有文具盒。','Wǒ yǒu wénjùhé.','У меня есть пенал.'),
-    '24':row(yesNo(`${today}(?:不|没)?(?:打算|想|要|会)?听(?:了)?(?:音乐|歌)?(?:了)?`), 'слушаешь ли ты сегодня музыку', '听音乐 (tīng yīnyuè) — «слушать музыку». Для планов «не слушаю» — 不听, для «ещё не слушал» — 没听.', '今天我不听音乐。','Jīntiān wǒ bù tīng yīnyuè.','Сегодня я не слушаю музыку.'),
-    '25':row(possession(self,'笔记本|本子'), 'есть ли у тебя блокнот', '笔记本 (bǐjìběn) — блокнот. Короткое 有 означает «есть», а 没有 — «нет».', '我没有笔记本。','Wǒ méiyǒu bǐjìběn.','У меня нет блокнота.'),
-    '26':row(counted('笔记本|本子','[本个册]'), 'сколько у тебя блокнотов', 'После числа ставь счётное слово. Для блокнотов естественно 本 (běn): 两本笔记本 — «два блокнота». Если их нет, подходит 没有.', '我有两本笔记本。','Wǒ yǒu liǎng běn bǐjìběn.','У меня два блокнота.'),
-    '27':row(counted('文具盒|铅笔盒','个'), 'сколько у тебя пеналов', 'Вопрос 几个 не про «да» или «нет», а про количество. Скажи число перед 个 (ge) и затем 文具盒 (wénjùhé). 没有 — нормальный ответ, если пеналов нет.', '我有一个文具盒。','Wǒ yǒu yí ge wénjùhé.','У меня один пенал.'),
-    '28':row(yesNo('(?:今天)?(?:不)?是(?:(?:我的?)?生日)?'), 'сегодня ли твой день рождения', '生日 (shēngrì) — «день рождения». «Мой» — 我的 (wǒ de). Для «нет» поставь 不 перед 是.', '今天是我的生日。','Jīntiān shì wǒ de shēngrì.','Сегодня мой день рождения.'),
-    '29':row(possession(self,'(?:中文)?光盘|(?:中文)?碟片'), 'есть ли у тебя диск на китайском', '«У меня есть» — 我有 (wǒ yǒu). «У меня нет» — 我没有 (wǒ méiyǒu). Замени владельца на 我, если отвечаешь про себя.', '我有中文光盘。','Wǒ yǒu Zhōngwén guāngpán.','У меня есть диск на китайском.'),
-    '30':row(yesNo(`${today}(?:心情)?(?:不是很|不是特别|不太|不|没那么|很|非常|挺|有点儿?|真)?(?:高兴|开心|快乐|好|还好)(?:的)?`), 'рад ли ты сегодня', 'Выскажи своё настроение. Для нейтрального «я рад» скажи 我很高兴 (wǒ hěn gāoxìng): перед описанием настроения связка 是 обычно не нужна. 不高兴 = «не рад».', '我今天不太开心。','Wǒ jīntiān bú tài kāixīn.','Я сегодня не очень рад.'),
-  };
-
-  const closed = new Set(['08','09','11','12','13','14','15','16','21','22','23','24','25','28','29','30']);
-  const copulaTopics = new Set(['08','09','11','12','28']);
-  const own = new Set(['01','08','09','13','14','18','19','22','23','24','25','26','27','29','30']);
-  const friendTopics = new Set(['02','11','12','15','16','17','20','21']);
-  const possessionTopics = new Set(['18','21','23','25','26','27','29']);
-  const naming = new Set(['01','02','03','04']);
-  const knownCounts = {'18':['(?:好)?朋友','(?:个|位)'],'26':['笔记本|本子','[本个册]'],'27':['文具盒|铅笔盒','个']};
-  const bareCount = Object.fromEntries(Object.keys(knownCounts).map(id=>[id,yesNo(`(?:我)?(?:有)?${number}`)]));
-  const invalidQuantity = id => new RegExp(`^(?:我)?(?:有)?(?:大概|大约)?(${rawNumber})(?:${knownCounts[id][1]})(?:${knownCounts[id][0]})?$`,'u');
-  const missingMeasure = id => new RegExp(`^(?:我)?(?:有)?(?:大概|大约)?${number}(?:${knownCounts[id][0]})$`,'u');
-  const evidence = (id,text, fits, question) => {
-    if (/吗$/.test(text) && (fits.test(text.slice(0,-1)) || text===question)) return 'Если ты действительно закончил ответ на 吗 (ma), получился встречный вопрос. Скажи ту же мысль без 吗.';
-    if (possessionTopics.has(id) && /不有/.test(text) && fits.test(text.replace('不有','没有'))) return 'Для отсутствия предмета замени 不有 на 没有 (méiyǒu).';
-    if (naming.has(id) && /叫(?:什么(?:名字)?|名字)$/.test(text)) return 'После 叫 (jiào) поставь конкретное имя, а не 什么名字 («как зовут») или 名字 («имя»).';
-    if (id==='03' && /(?:英语|英文)老师/.test(text)) return 'Сайт услышал «преподаватель английского». Здесь спрашивают про преподавателя китайского: 汉语老师 (Hànyǔ lǎoshī).';
-    if (id==='04' && /(?:汉语|中文)老师/.test(text)) return 'Сайт услышал «преподаватель китайского». Здесь нужен преподаватель английского: 英语老师 (Yīngyǔ lǎoshī).';
-    if ((id==='19'||id==='20') && /^.{0,20}(?:打足球|踢(?:篮球|排球|网球|乒乓球|羽毛球))$/.test(text))
-      return 'Для футбола говори 踢足球 (tī zúqiú). Для баскетбола, волейбола и других игр, где играешь руками или ракеткой, обычно используют 打 (dǎ).';
-    if (id==='30' && /^(?:今天我|我今天|今天|我)?是(?:很|非常|不|太)?(?:高兴|开心)$/.test(text))
-      return 'В нейтральном ответе про настроение убери 是 (shì): 我很高兴 (Wǒ hěn gāoxìng).';
-    if (Object.hasOwn(knownCounts,id)) {
-      const m = invalidQuantity(id).exec(text);
-      if (m && !numberOK.test(m[1])) return 'В расшифровке получился ряд цифр, а не одно число. Назови одно количество: например, 三 «три» или 二十三 «двадцать три».';
-    }
-    if (Object.hasOwn(knownCounts,id) && missingMeasure(id).test(text)) {
-      const counter = id==='26'?'本 (běn)':'个 (ge)';
-      return 'Сайт услышал число сразу перед предметом. Добавь после числа счётное слово '+counter+'.';
-    }
-    if (friendTopics.has(id) && /^我(?:叫|是|不是|有|没有|打|踢|不学|学)/.test(text))
-      return 'Ответ звучит как рассказ о себе. Здесь спросили про друга: начни с 我的朋友 (wǒ de péngyou) или 他/她 (tā).';
-    if (own.has(id) && /^我(?:的)?(?:好)?朋友(?:叫|是|不是|有|没有|打|踢|不学|学)/.test(text))
-      return 'Вопрос о тебе, а сайт услышал 我的朋友 («мой друг»). Если речь о себе, начни с 我 (wǒ).';
-    return '';
-  };
-  function evaluate(card, transcript) {
-    const heard = String(transcript ?? '').trim().slice(0,180);
-    const text = heard.normalize('NFKC').replace(/[\s。！!，,、.?？]/gu,'').replace(/^(?:嗯+|呃+)+/u,'');
-    const id = card?.id;
-    const digitCount = Object.hasOwn(bareCount,id) && /^[0-9]{1,4}$/u.test(text);
-    if ((!digitCount && !/\p{Script=Han}/u.test(text)) || /^[嗯啊呃哦唔]+$/u.test(text)) return {
-      kind:'unclear', heard:'', title:'Слова не разобрались', detail:'Повтори коротко, обычным голосом, ближе к микрофону. Сайт не оценил этот ответ.', repair:'', examples:[],
-    };
-    const q = Object.hasOwn(questions,id) ? questions[id] : null;
-    if (!q) return {kind:'review', heard:'', title:'Ответ не оценён', detail:'Для этого вопроса нет правила проверки.', repair:'', examples:[]};
-    const bareYesNo = /^(?:对(?:的)?|是的|没错|不是的)$/u;
-    const lead = /^(?:是的|对的|没错|对)[，,、。！!\s]+/u;
-    const compact = value => value.replace(/[\s。！!，,、.?？]/gu,'');
-    const utterance = heard.normalize('NFKC').replace(/^[嗯呃\s，,]+/u,'').replace(lead,'');
-    let answer = compact(utterance);
-    // Require a boundary (punctuation or an explicit clause opener) and a
-    // matching copula. ASR does not necessarily add punctuation.
-    // Never turn a contradictory or unrelated follow-up into an accepted reply.
-    const repeated = copulaTopics.has(id) && /^(是|不是)(?:[，,、。！!\s]+|(?=[我他她]|今天|现在))(.+)$/u.exec(utterance);
-    const tail = repeated ? compact(repeated[2]) : '';
-    if (tail && (tail.includes('不是') === (repeated[1]==='不是')) && q.fits.test(tail))
-      answer = tail;
-    const examples = [{zh:card.answer,py:card.reading,ru:card.meaning},q.alternate];
-    const prompt = String(card.question || '').normalize('NFKC').replace(/[\s。！!，,、.?？]/gu,'');
-    if (answer===prompt || (tail && tail===prompt)) return {kind:'review',heard:'',title:'В записи слышится сам вопрос',
-      detail:'Дождись конца озвучки и запиши только свой ответ. Попытка не оценена.',repair:'',examples};
-    const repair = evidence(id,answer,q.fits,prompt);
-    const shortZero = Object.hasOwn(knownCounts,id) && answer==='没有' && q.fits.test(answer);
-    if (!closed.has(id) && !shortZero && /^(?:是(?:的)?|不是|不|对(?:的)?|有|没有)$/u.test(answer)) {
-      return {kind:'review', heard:'', title:'Не удалось разобрать полный ответ',
-        detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
-        repair:'Если ты произнёс полный ответ, но сайт услышал только это короткое слово, повтори запись. Попытка не отмечена как ошибка.',
-        examples};
-    }
-    const undecided = /(?:什么|谁|几个|哪(?:个|种|位|些)|是不是|有没有|学不学|吃不吃|听不听)/u.test(answer)
-      && !/什么(?:球|语(?:言)?)(?:都|也)不[打学]/u.test(answer);
-    if (!repair && !undecided && !(['05','06','07','10'].includes(id)&&answer.includes('不是')) &&
-        (q.fits.test(answer) || (Object.hasOwn(bareCount,id) && bareCount[id].test(answer)) ||
-         (closed.has(id) && bareYesNo.test(answer)))) {
-      return {kind:'clear', heard, title:'По расшифровке ответ подходит',
-        detail:'Вопрос был о том, '+q.focus+'. '+q.explanation, repair:'', examples};
-    }
-    if (!repair) return {kind:'review', heard:'', title:'Ответ не оценён',
-      detail:'Расшифровка не подошла под правило проверки. Это не значит, что ответ неверный. Можно прослушать свою запись или открыть пример.',
-      repair:'',examples};
-    return {kind:'retry', heard, title:'По расшифровке есть что поправить',
-      detail:'Вопрос был о том, '+q.focus+'. '+q.explanation,
-      repair:'Если расшифровка совпала с тем, что ты сказал: '+repair,examples};
-  }
-  return Object.freeze({evaluate});
-})();
-// The only dispatch of microphone PCM is a transferable buffer to our same-origin worker.
-const a1ASR = (() => {
-  let worker=null,pending=null,serial=0;
-  const available=()=>!!(globalThis.isSecureContext&&globalThis.Worker&&globalThis.WebAssembly&&/^https?:$/.test(location.protocol));
-  function fail(error,reset=true) {
-    const job=pending; pending=null;
-    if(reset){worker?.terminate();worker=null;}
-    if(!job)return;
-    clearTimeout(job.timer);
-    job.signal?.removeEventListener('abort',job.cancel);
-    job.reject(error);
-  }
-  function startWorker() {
-    const url=new URL('assets/a1/asr/worker-v1.js',location.href);
-    const ready=worker=new Worker(url);
-    ready.onerror=()=>{if(worker===ready) fail(new Error('Модуль речи не загрузился.'));};
-    ready.onmessage=({data})=>{
-      if(worker!==ready||!pending||data?.id!==pending.id)return;
-      if(data.failed){fail(new Error('Не удалось загрузить модель или распознать запись.'));return;}
-      const job=pending;pending=null;
-      clearTimeout(job.timer);
-      job.signal?.removeEventListener('abort',job.cancel);
-      job.resolve(data.text);
-    };
-    return ready;
-  }
-  function transcribe(pcm,rate,{signal}={}) {
-    if(!available()) return Promise.reject(new Error('Проверка речи здесь недоступна.'));
-    if(signal?.aborted) return Promise.reject(new DOMException('Запись отменена','AbortError'));
-    if(pending)fail(new DOMException('Начата другая проверка','AbortError'));
-    return new Promise((resolve,reject)=>{
-      const id=++serial, cancel=()=>fail(new DOMException('Проверка отменена','AbortError'));
-      const timer=setTimeout(()=>fail(new Error('Проверка заняла слишком много времени.')),70000);
-      pending={id,resolve,reject,signal,cancel,timer};
-      signal?.addEventListener('abort',cancel,{once:true});
-      try {
-        const samples=new Float32Array(pcm);
-        (worker??startWorker()).postMessage({id,rate,pcm:samples},[samples.buffer]);
-      }catch(error){fail(error);}
-    });
-  }
-  return Object.freeze({available,transcribe});
-})();
+/* Экзамен А1 (12.12.2026, по просьбе Ильи): одна страница — 30 вопросов с полным ответом, «Как ответить» и озвучкой.
+   Промежуточный экран, тренировка, работа над ошибками, устный/письменный режим и «Тоны отдельно» удалены.
+   Озвучка — голос, выбранный на сайте (мужской Yunyang или женский Xiaoxiao, те же голоса, что в уроках);
+   своего переключателя голоса у раздела больше нет. */
 function a1EntryLink() {
   return '<section class="a1-entry-group" aria-label="Экзамен А1">'+
-    '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>Ответить устно или письменно</small></span><span class="a1-entry-arrow" aria-hidden="true">›</span></a>'+
-    '<a class="a1-entry-questions" href="#oral-a1/questions"><span>Все 30 вопросов с ответами и озвучкой</span><span aria-hidden="true">›</span></a></section>';
+    '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>30 вопросов с ответами и озвучкой</small></span><span class="a1-entry-arrow" aria-hidden="true">›</span></a></section>';
 }
 
-// The hash identifies an in-shell screen. Only exam data goes into this store.
 (() => {
-  const home = '#oral-a1', key = 'exam-a1.v2';
-  const ids = a1Cards.map(c => c.id);
-  const tracks = {practice:'Тренировка', review:'Работа над ошибками'};
-  const formats = {oral:'Устно', written:'Письменно'};
-  const tones = [
-    {n:1,zh:'妈',py:'mā',label:'Ровно',cue:'Начни комфортно высоко и удержи высоту. Не делай русский ударный скачок.',line:'0,13 24,13 48,13 72,13 96,13'},
-    {n:2,zh:'麻',py:'má',label:'Вверх',cue:'Начни со средней высоты и подними голос к концу, как в коротком переспросе.',line:'0,36 24,34 48,27 72,17 96,7'},
-    {n:3,zh:'马',py:'mǎ',label:'Низко',cue:'Для отдельного слога опусти голос, задержись низко и мягко подними в конце. В фразе подъём может не звучать.',line:'0,27 24,40 48,45 72,35 96,22'},
-    {n:4,zh:'骂',py:'mà',label:'Резко вниз',cue:'Начни выше и быстро опусти голос. Меняй высоту, а не громкость.',line:'0,8 24,19 48,30 72,39 96,44'}
-  ];
-  let toneIndex = 0, questionVisible = false, autoQuestion = '';
-  let voice = {ctx:'',phase:'idle'}, full = {ctx:'',phase:'idle'};
-  const readSpeaker = () => { try {return localStorage.getItem('a1-speaker')==='male'?'male':'female';} catch {return 'female';} };
-  let speaker = readSpeaker(), playbackRate=1;
+  const home = '#oral-a1';
+  let playbackRate = 1;
   try {playbackRate=a1Audio.speed(localStorage.getItem('a1-rate'));} catch {}
   const displayRate=value=>Number(value).toFixed(2).replace(/0$/,'').replace(/\.0$/,'').replace('.',',')+'×';
-  const micActive = () => ['arming','recording'].includes(full.phase) || ['arming','recording'].includes(voice.phase);
+  // Голос сайта: тот же пол, что выбран для уроков (по умолчанию мужской).
+  const siteSpeaker = () => { try { return voiceNow65()==='f' ? 'female' : 'male'; } catch { return 'male'; } };
   let soundTicket = 0, soundButton = null;
-  const state = {marks:{}, errors:{}, runs:{}};
-  let track = 'practice', format = '', volatile = false;
-  const read = (name, session = false) => {
-    try { return JSON.parse((session ? sessionStorage : localStorage).getItem(name)) || {}; }
-    catch { return {}; }
-  };
-  const backup = read(key, true);
-  const disk = read(key);
-  // A tab-local write failure must not restore an older disk snapshot on reload.
-  // file:// can also receive a fresh storage area, so retain a history fallback there.
-  const historyBackup = history.state?.a1Backup;
-  const saved = historyBackup?.failed ? historyBackup.state :
-    backup.runs ? backup : disk.runs ? disk : historyBackup?.state || disk;
-  volatile = !!(historyBackup?.failed || backup.runs);
-  const legacy = read('oral-a1.v1');
-  for (const id of ids) {
-    const mark = saved.marks?.[id] || legacy.marks?.[id];
-    if (!['again','ok'].includes(mark)) continue;
-    state.marks[id] = mark;
-    if (mark === 'again') {
-      const error = saved.errors?.[id];
-      state.errors[id] = Object.hasOwn(a1Rules,error) || error==='Устный ответ' ? error : 'Устная самопроверка';
-    }
-  }
-  function restoreRun(r, oral) {
-    if (!Array.isArray(r?.ids) || !r.ids.length || !r.ids.every(id => ids.includes(id)) ||
-        new Set(r.ids).size !== r.ids.length || !Number.isInteger(r.pos) || r.pos < 0 || r.pos > r.ids.length) return null;
-    const next = {ids:r.ids,pos:r.pos};
-    resetItem(next);
-    const t = a1Tasks[Number(r.ids[r.pos])-1];
-    if (!t || oral) return next; // Do not restore the legacy oral self-assessment screen.
-    if (a1ValidDraft(t,r.draft)) next.draft = r.draft;
-    if ([0,1,2].includes(r.hint)) next.hint = r.hint;
-    if (['open','ok','again'].includes(r.result?.status) && ready(t,next)) {
-      next.result = a1Evaluate(t,next.draft);
-      next.mark = next.result.status==='open' ?
-        (['ok','again'].includes(r.mark)?r.mark:'') : next.result.status;
-      if (next.mark==='again' && [3,4].includes(r.drill)) next.drill = r.drill;
-    }
-    return next;
-  }
-  for (const t of Object.keys(tracks)) for (const f of Object.keys(formats)) {
-    const k = t+'/'+f, r = restoreRun(saved.runs?.[k],f==='oral');
-    if (r) state.runs[k] = r;
-  }
-  function persist() {
-    const snapshot = JSON.stringify(state);
-    try { localStorage.setItem(key,snapshot); volatile = false; } catch { volatile = true; }
-    let fallback = false;
-    try {
-      if (volatile) sessionStorage.setItem(key,snapshot);
-      else sessionStorage.removeItem(key);
-    } catch { fallback = volatile; }
-    if (location.protocol==='file:' || fallback || history.state?.a1Backup) {
-      try {
-        const nav = {...history.state};
-        if (location.protocol==='file:' || fallback) nav.a1Backup = {state,failed:fallback};
-        else delete nav.a1Backup;
-        history.replaceState(nav,'');
-      } catch { /* In-memory progress remains usable. */ }
-    }
-  }
-  const weak = () => ids.filter(id => state.marks[id] === 'again');
   const action = (name,label,style='a1-link',extra='') => '<button type="button" data-a1="'+name+'" class="'+style+'" '+extra+'>'+label+'</button>';
-  const primary = (name,label,disabled=false) => action(name,label,'b pri',disabled?'disabled':'');
   const reading = text => '<span lang="zh-Latn" class="a1-reading">'+esc(text)+'</span>';
-  const phrase = pair => {
-    const [zh,py] = pair.split('|');
-    return '<span lang="zh">'+esc(zh)+'</span>'+reading(py);
-  };
-  const radio = (name,value,label,checked,description='') => {
-    const id = 'a1-'+name+'-'+value+'-help';
-    return '<label><input type="radio" name="'+name+'" value="'+value+'" '+(checked?'checked':'')+
-      (description?' aria-describedby="'+id+'"':'')+'><span class="a1-option-copy">'+label+
-      (description?'<small id="'+id+'" aria-hidden="true">'+description+'</small>':'')+'</span></label>';
-  };
-  const field = (name,legend,options,selected,copy) => '<fieldset><legend>'+legend+'</legend><div class="a1-options a1-picks a1-picks-'+name+'">'+
-    Object.entries(options).map(([k,v]) => radio(name,k,v,k===selected,copy[k])).join('')+'</div></fieldset>';
-  const speakerPicker = () => '<div class="a1-speaker" aria-label="Голос озвучки" role="group"><span aria-hidden="true">Голос</span>'+
-    action('speaker-female','Женский','a1-speaker-choice','aria-pressed="'+(speaker==='female')+'"')+
-    action('speaker-male','Мужской','a1-speaker-choice','aria-pressed="'+(speaker==='male')+'"')+'</div>';
   const rateControl = () => '<div class="a1-rate"><label for="a1-rate">Темп</label><input id="a1-rate" type="range" min="0.75" max="1.15" step="0.05" value="'+playbackRate+'" aria-valuetext="'+displayRate(playbackRate)+'">'+
     '<output for="a1-rate">'+displayRate(playbackRate)+'</output></div>';
   // Иероглифы в пояснении «как ответить» получают пиньинь рядом (только если словарь знает каждый знак).
@@ -9900,26 +9186,11 @@ function a1EntryLink() {
     try { py = tipPinyin(m.replace(/[，。！？、]/g,'')); } catch { py = ''; }
     return '<span lang="zh">'+m+'</span>'+(py?' <span class="a1-tip-py" lang="zh-Latn">'+esc(py)+'</span>':'');
   });
-  const routeKey = () => location.hash.split('/').slice(1).join('/');
   const inExam = () => location.hash === home || location.hash.startsWith(home+'/');
-  function setup() {
-    const list = weak(), run = state.runs[track+'/'+format];
-    if (track==='review') skipCleared(run);
-    const resume = run && run.pos < run.ids.length;
-    const empty = track === 'review' && !list.length && !resume;
-    return action('questions','<span><b>Все 30 вопросов экзамена</b><small>Полный ответ, как отвечать и озвучка</small></span><span class="a1-browse-chevron" aria-hidden="true">›</span>','card a1-browse-row')+
-      '<div class="a1-stats"><span><b>'+ids.filter(id=>state.marks[id]==='ok').length+' / '+ids.length+'</b> освоено</span>'+
-      '<span><b>'+list.length+'</b> на повторение</span></div><div class="card a1-card">'+
-      field('track','Что тренируем?',tracks,track,{practice:'Все вопросы',review:'Только сложные'})+
-      (empty?'<div class="a1-note"><p><b>Пока нечего повторять</b></p><p>Вопросы с ошибками появятся здесь после проверки.</p>'+
-        action('practice','К тренировке')+'</div>':
-        field('format','Как будешь отвечать?',formats,format,{written:'Задания с проверкой',oral:'Послушать, ответить и получить разбор'})+
-        '<div class="a1-footer">'+primary('start',!format?'Выбери формат':resume?'Продолжить занятие':'Начать занятие',!format)+'</div>')+'</div>';
-  }
   function questionList() {
     const sound = (i,part,label,aria) => '<div class="a1-actions">'+action('audio-list',label,'b ghost','data-i="'+i+'" data-part="'+part+'" aria-label="'+aria+'"')+'</div><p class="a1-sound-message" role="status"></p>';
     return '<p class="a1-meta a1-list-intro">30 вопросов экзамена по порядку. У каждого полный ответ, как его построить и озвучка. Ответ — образец: имя и детали можно заменить своими.</p>'+
-      '<div class="card a1-card a1-list-controls">'+speakerPicker()+rateControl()+'</div>'+
+      '<div class="card a1-card a1-list-controls">'+rateControl()+'</div>'+
       '<ol class="card a1-card a1-question-list a1-qa-list">'+a1Cards.map((c,i)=>
       '<li id="a1-q-'+esc(c.id)+'"><span aria-hidden="true">'+esc(c.id)+'</span><div class="a1-qa">'+
         '<p class="a1-qa-topic">'+esc(c.topic)+'</p>'+
@@ -9931,129 +9202,6 @@ function a1EntryLink() {
           sound(i,'a','▶ Ответ','Послушать ответ на вопрос '+c.id)+'</div>'+
         '<p class="a1-qa-how"><b>Как ответить.</b> '+tipHtml(c.tip)+'</p>'+
       '</div></li>').join('')+'</ol>';
-  }
-  function graph(line, spoken='') {
-    return '<svg class="a1-graph" viewBox="0 0 96 50" preserveAspectRatio="none" role="img" aria-label="'+
-      (spoken?'Схема тона и высота твоего голоса':'Условная схема высоты тона')+
-      '"><path d="M0 10H96M0 25H96M0 40H96"/> <polyline class="model" points="'+line+'"/>'+
-      (spoken?'<polyline class="spoken" points="'+spoken+'"/>':'')+'</svg>';
-  }
-  function tonesScreen() {
-    const t = tones[toneIndex];
-    const spoken = voice.contour?.map(([x,y])=>Math.round(x*96)+','+Math.round(47-y*44)).join(' ');
-    return '<p class="a1-lead">Тон меняет значение слова. Послушай, затем произнеси один слог, не целую фразу.</p>'+
-      '<div class="card a1-card"><fieldset><legend>Какой тон повторить?</legend><div class="a1-tone-picks">'+
-      tones.map((item,i)=>radio('tone',i,item.n+' · '+item.py,i===toneIndex)).join('')+
-      '</div></fieldset>'+recorder(true)+'<div class="a1-stimulus a1-tone-card"><div><span lang="zh">'+t.zh+'</span> <b>'+t.py+'</b> <span class="a1-meta">· '+t.label+'</span></div>'+
-      graph(t.line,spoken)+'<p class="a1-meta">'+(spoken?'Пунктир: схема тона. Сплошная: высота твоего голоса.':'Это схема движения высоты, не запись носителя.')+'</p></div>'+
-      '<p>'+t.cue+'</p><p class="a1-meta">Проверка ориентировочная: слышит движение высоты, но не оценивает согласные и гласные.</p></div>'+
-      '<div class="a1-side a1-sounds"><div><b>Два звука, на которых легко споткнуться</b><p><b>x</b> в <span lang="zh-Latn">xué</span>: кончик языка у нижних зубов, не русское «ш». <b>q</b> в <span lang="zh-Latn">qiú</span>: близко к мягкому «ч», но с заметным выдохом.</p></div></div>';
-  }
-  function recorder(tone=false) {
-    const reference = tone?action('audio-tone','▶ Эталон','b ghost','aria-label="Послушать эталон слога"'):'';
-    const soundMessage = tone?'<p class="a1-sound-message" role="status"></p>':'';
-    if (!a1Voice.available()) return '<div class="a1-note">'+
-      (tone?'<div class="a1-actions">'+reference+'</div>'+soundMessage:'')+
-      '<p>В этом браузере запись недоступна. Можно послушать образец и повторить вслух.</p></div>';
-    const active = ['arming','recording'].includes(voice.phase);
-    return '<div class="a1-rec" aria-label="'+(tone?'Микрофон для проверки тона':'Микрофон для проверки тонов в ответе')+'">'+
-      (voice.phrase?phraseResult(voice.phrase,voice.target):'')+
-      (voice.verdict?'<p class="a1-tone-feedback" data-verdict="'+voice.verdict.status+'" role="status">'+esc(voice.verdict.message)+'</p>':'')+
-      '<div class="a1-actions a1-rec-actions">'+reference+(active?action('record-stop',voice.phase==='arming'?'Отменить запрос':'Остановить запись','b ghost'):
-        action('record',voice.url?'Записать ещё раз':'Записать слог','b pri'))+
-      (voice.phase==='recording'?'<span class="a1-recording">● Идёт запись</span>':'')+'</div>'+soundMessage+
-      (voice.url?'<audio controls src="'+esc(voice.url)+'" aria-label="Прослушай свою запись"></audio>':'')+
-      (voice.message?'<p class="a1-meta" role="status">'+esc(voice.message)+'</p>':'')+
-      '<p class="a1-meta">'+('Запись не отправляется с устройства.')+'</p></div>';
-  }
-  function switchFull(ctx) {
-    if (full.ctx===ctx) return;
-    full.abort?.abort();
-    if (full.url) URL.revokeObjectURL(full.url);
-    full={ctx,phase:'idle'};
-  }
-  function oralExamples(c, report) {
-    const examples = report?.examples?.length ? report.examples : [{zh:c.answer,py:c.reading,ru:c.meaning}];
-    return '<details class="a1-question-reveal a1-exam-disclosure"><summary>Пример ответа</summary><div class="a1-exam-examples">'+
-      examples.map((ex,i)=>'<div class="a1-example">'+phrase(ex.zh+'|'+ex.py)+
-        '<p class="a1-meta">'+esc(ex.ru)+'</p>'+
-        (i===0?'<div class="a1-actions">'+action('audio-answer','▶ Слушать этот пример','b ghost')+
-          '</div><p class="a1-sound-message" role="status"></p>':'')+'</div>').join('')+'</div></details>';
-  }
-  function fullPanel() {
-    const supported = a1Voice.available() && a1ASR.available();
-    const active = full.phase !== 'idle', report = full.report;
-    const assessment = report ? '<section id="a1-speech-feedback" class="a1-speech-feed" data-state="'+esc(report.kind)+'" aria-label="Разбор ответа" tabindex="-1">'+
-      '<h2>'+esc(report.title)+'</h2>'+
-      (report.heard?'<p class="a1-heard"><span class="a1-meta">Предположительная расшифровка</span><span lang="zh">'+esc(report.heard)+'</span></p>':'')+
-      (report.repair?'<p><b>Что сделать:</b> '+esc(report.repair)+'</p>':'')+
-      '<p>'+esc(report.detail)+'</p>'+
-      (report.pauses>0?'<p class="a1-meta">Внутри записи есть '+(report.pauses===1?'длинная пауза.':'длинные паузы.')+' Для следующей попытки попробуй начать с короткой фразы, без длинного вступления.</p>':'')+
-      '</section>':'';
-    return '<section class="a1-speech" aria-labelledby="a1-reply-title"><h2 id="a1-reply-title">'+(report?'Разбор устного ответа':'2. Ответь вслух')+'</h2>'+assessment+
-      (!supported?'<p class="a1-meta">Запись в этом браузере недоступна. Можно разобрать пример или вернуться и выбрать письменный формат.</p>':
-        '<div class="a1-actions">'+(active?action('full-stop',full.phase==='recording'?'Закончить ответ':'Отменить','b ghost'):
-          (report?action('record-answer','Ответить ещё раз','b ghost'):primary('record-answer','Записать ответ',micActive())))+
-          (full.phase==='recording'?'<span class="a1-recording" role="status">● Идёт запись</span>':
-            active?'<span class="a1-meta" role="status">'+(full.phase==='arming'?'Открываю микрофон…':'Разбираю ответ… При первой проверке это дольше.')+'</span>':'')+'</div>')+
-      (!report&&!active&&supported?'<p class="a1-meta">После записи разбор откроется сам.</p>':'')+
-      (full.url?'<div class="a1-meta">Твоя запись<audio controls preload="metadata" src="'+esc(full.url)+'" aria-label="Прослушать свой ответ"></audio></div>':'')+
-      '<details class="a1-speech-details"><summary>Как работает проверка</summary><p class="a1-meta">При первой проверке скачивается модель распознавания (~40 МБ). Запись остаётся на устройстве. Сайт разбирает услышанные слова, но не выставляет балл за произношение или тоны.</p></details></section>';
-  }
-  async function recordAnswer(card, run) {
-    if (full.phase!=='idle'||micActive()||!a1ASR.available()) return;
-    const keep=full, abort=new AbortController();
-    keep.abort=abort; keep.phase='arming'; keep.report=null;
-    if(keep.url) URL.revokeObjectURL(keep.url);
-    keep.url='';
-    stopSound(); show();
-    try {
-      // Start downloading the local model only after microphone permission succeeds.
-      const capture=await a1Voice.record({signal:abort.signal,maxMs:12000,transcript:true});
-      if(keep!==full||abort.signal.aborted) {capture.cancel();return;}
-      keep.capture=capture; keep.phase='recording'; show();
-      const result=await capture.done;
-      if(keep!==full||abort.signal.aborted) return;
-      if(result.replay?.size) keep.url=URL.createObjectURL(result.replay);
-      const metrics=a1SpokenAnswer.measurements(result.pcm,result.rate), quality=metrics.quality;
-      if(!result.pcm||quality!=='usable') {
-        const missing=!result.pcm;
-        keep.report={kind:'unclear',title:missing?'Не удалось открыть запись для проверки':quality==='quiet'?'Запись слишком тихая':'Запись слишком короткая',
-          detail:missing?'Попробуй ещё раз или открой сайт в другом браузере.':quality==='quiet'?'Поднеси телефон ближе и повтори обычным голосом.':'Дождись надписи «Идёт запись», скажи весь ответ и нажми «Закончить ответ».'};
-        return;
-      }
-      keep.phase='checking'; show();
-      const text=await a1ASR.transcribe(result.pcm,result.rate,{signal:abort.signal});
-      if(keep===full&&!abort.signal.aborted) {
-        keep.report={...a1ExamFeedback.evaluate(card,text),pauses:metrics.pauses};
-        const verdict = keep.report.kind;
-        if (verdict==='clear' || verdict==='retry') {
-          mark(run,verdict==='clear'?'ok':'again','Устный ответ');
-          persist();
-        }
-      }
-    } catch(error) {
-      if(keep!==full||abort.signal.aborted) return;
-      const denied=error?.name==='NotAllowedError', missing=error?.name==='NotFoundError';
-      keep.report={kind:'unclear',title:denied?'Нет доступа к микрофону':missing?'Микрофон не найден':'Не удалось проверить запись',
-        detail:denied?'Разреши микрофон для сайта в настройках браузера.':missing?'Выбери подключённый микрофон и попробуй ещё раз.':
-          keep.phase==='checking'?'При первом запуске нужна загрузка модели (~40 МБ). Проверь соединение и попробуй ещё раз.':'Проверь микрофон и попробуй ещё раз.'};
-    } finally {
-      if(keep===full&&keep.abort===abort) {
-        keep.phase='idle'; keep.capture=null; keep.abort=null;
-        if(inExam()) {
-          show();
-          view.querySelector('#a1-speech-feedback')?.focus();
-        }
-      }
-    }
-  }
-  function switchVoice(ctx) {
-    if (ctx===voice.ctx) return;
-    voice.abort?.abort();
-    if (voice.url) URL.revokeObjectURL(voice.url);
-    voice = {ctx,phase:'idle'};
-    stopSound();
   }
   function resetSoundButton() {
     if (!soundButton) return;
@@ -10069,9 +9217,9 @@ function a1EntryLink() {
     view.querySelectorAll('.a1-sound-message').forEach(el=>{el.textContent='';});
   }
   async function listen(text, button) {
-    if (!text || !button || micActive()) return;
+    if (!text || !button) return;
     if (soundButton?.button===button) return stopSound();
-    view.querySelectorAll('#oral-a1 audio').forEach(el=>el.pause());
+    try { stopAll(); } catch {}   // звук уроков и голос браузера не должны звучать поверх
     stopSound();
     const ticket = soundTicket;
     soundButton = {button,label:button.textContent,html:button.innerHTML,aria:button.getAttribute('aria-label')};
@@ -10080,297 +9228,53 @@ function a1EntryLink() {
     const paint = str=>{if(message?.classList.contains('a1-sound-message')) message.textContent=str;};
     paint('Включаю звук…');
     try {
-      await a1Audio.play(text,{rate:playbackRate,voice:button.dataset.a1==='audio-tone'?'reference':speaker,onPlaying:()=>{if(ticket===soundTicket)paint('');}});
+      await a1Audio.play(text,{rate:playbackRate,voice:siteSpeaker(),onPlaying:()=>{if(ticket===soundTicket)paint('');}});
       if (ticket===soundTicket) paint('');
     } catch (error) {
-      if (ticket===soundTicket) paint(error?.name==='NotAllowedError' ? 'Браузер не включил звук сам. Нажми «Слушать вопрос».' : error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
+      if (ticket===soundTicket) paint(error?.name==='NotAllowedError' ? 'Браузер не включил звук. Нажми кнопку ещё раз.' : error?.message || 'Не удалось включить звук. Попробуй ещё раз.');
     } finally {
       if (ticket===soundTicket) resetSoundButton();
     }
   }
-  async function recordVoice() {
-    if (voice.phase!=='idle'||micActive()) return;
-    stopSound();
-    const keep = voice;
-    const abort = new AbortController();
-    keep.abort = abort;
-    keep.phase = 'arming'; keep.message = ''; keep.verdict = null; keep.contour = null;
-    if (keep.url) URL.revokeObjectURL(keep.url);
-    keep.url = '';
-    show();
-    try {
-      const capture = await a1Voice.record({signal:abort.signal,maxMs:2700,tone:tones[toneIndex].n});
-      if (keep!==voice || abort.signal.aborted) { capture.cancel(); return; }
-      keep.capture = capture; keep.phase = 'recording'; show();
-      const result = await capture.done;
-      if (keep!==voice || abort.signal.aborted) return;
-      if (result.blob?.size) keep.url = URL.createObjectURL(result.blob);
-      keep.contour = result.contour;
-      keep.verdict = result.verdict;
-      if (!keep.url && !result.verdict) keep.message = 'Запись не получилась. Попробуй ещё раз.';
-    } catch (error) {
-      if (keep!==voice || abort.signal.aborted) return;
-      keep.message = error?.name==='NotAllowedError'?'Микрофон выключен. Разреши доступ в настройках сайта или продолжи без записи.':
-        error?.name==='NotFoundError'?'Микрофон не найден. Можно продолжить без записи.':'Не удалось записать звук. Проверь микрофон и попробуй ещё раз.';
-    } finally {
-      if (keep===voice && keep.abort===abort) {
-        keep.phase = 'idle'; keep.capture = null; keep.abort = null;
-        if (inExam()) {
-          const restoreFocus = document.activeElement?.matches('[data-a1=record-stop]');
-          show();
-          if (restoreFocus) {
-            const report=view.querySelector('.a1-tone-result,.a1-tone-feedback') || view.querySelector('[data-a1=record]');
-            if (report) { report.tabIndex=-1; report.focus({preventScroll:true}); }
-          }
-        }
-      }
-    }
-  }
-  function resetItem(r) {
-    Object.assign(r,{draft:'',hint:0,result:null,mark:'',drill:null});
-  }
-  function start() {
-    const k = track+'/'+format, queue = track==='review'?weak():ids;
-    if (!Object.hasOwn(formats,format)) return;
-    let r = state.runs[k];
-    if (track==='review') skipCleared(r);
-    if (!r || r.pos===r.ids.length) {
-      if (!queue.length) return;
-      r = state.runs[k] = {ids:queue.slice(),pos:0};
-      resetItem(r);
-    }
-    persist();
-    navigate(home+'/'+k);
-  }
   function navigate(hash) {
     const depth = inExam() && Number.isInteger(history.state?.a1Depth) ? history.state.a1Depth : 0;
     history.pushState({a1:true,a1Depth:depth+1},'',hash);
-    if (location.protocol==='file:' || volatile) persist();
     show(true);
   }
   function back() {
     if (history.state?.a1) history.back();
     else {
-      history.replaceState(null,'',routeKey()?home:location.pathname+location.search);
+      history.replaceState(null,'',location.pathname+location.search);
       route();
     }
   }
-  function ready(t,r) {
-    if (!a1ValidDraft(t,r.draft)) return false;
-    return t.kind==='build' ? r.draft.length===t.words.length : !!a1NormalizeAnswer(r.draft);
-  }
-  function skipCleared(r) {
-    if (!r || r.result) return;
-    while (r.pos<r.ids.length && state.marks[r.ids[r.pos]]!=='again') {
-      r.pos++;
-      resetItem(r);
-    }
-  }
-  function exercise(t,r) {
-    if (t.kind === 'choice') return '<fieldset><legend>'+esc(t.prompt)+'</legend><div class="a1-options a1-answers">'+t.options.map((w,i)=>radio('answer',i,phrase(w),String(i)===r.draft)).join('')+'</div></fieldset>';
-    if (t.kind === 'build') {
-      const tiles = indices => indices.map(i=>action('tile', '<span>'+phrase(t.words[i])+'</span>','a1-chip','data-index="'+i+'"')).join('');
-      const pool = t.words.map((_,i)=>String(i)).filter(i=>!r.draft.includes(i));
-      return '<h2>'+esc(t.prompt)+'</h2><div class="a1-options a1-tiles a1-tile-target" aria-label="Собранная фраза">'+(tiles([...r.draft])||'<span class="small">Твоя фраза…</span>')+'</div><div class="a1-options a1-tiles" aria-label="Слова">'+tiles(pool)+'</div>';
-    }
-    return '<label class="a1-prompt">'+esc(t.prompt)+'<input type="text" lang="zh" id="a1-input" autocomplete="off" placeholder="Ответ на китайском" maxlength="160" value="'+esc(r.draft)+'"></label>';
-  }
-  function mark(r, value, type) {
-    const id = r.ids[r.pos];
-    state.marks[id] = r.mark = value;
-    if (value==='again') state.errors[id] = type;
-    else delete state.errors[id];
-  }
-  function feedback(c,t,r) {
-    const rule = a1Rules[t.rule], result = r.result;
-    let reply = r.draft;
-    if (t.kind==='build') reply = [...reply].map(i=>t.words[i].split('|')[0]).join('');
-    if (t.kind==='choice' && reply) reply = t.options[reply].split('|')[0];
-    const self = result.status==='open';
-    const title = self?'Самопроверка':result.status==='ok'?'Верно':'Разберём ответ';
-    let example = c.answer+'|'+c.reading;
-    if (t.kind==='choice') example = t.options.find(o=>o.split('|').length===2);
-    if (t.kind==='build') example = [...t.orders[0]].map(i=>t.words[i].split('|')[0]).join('')+'|'+[...t.orders[0]].map(i=>t.words[i].split('|')[1]).join(' ');
-    const tone = self?'neutral':result.status==='ok'?'good':'retry';
-    let html = '<section class="a1-feedback" data-tone="'+tone+'"><h2>'+title+'</h2>'+
-      (reply?'<p class="a1-meta">Твой ответ: <span lang="zh">'+esc(reply)+'</span></p>':'')+
-      (result.status!=='ok'?'<p>'+esc(result.message)+'</p>':'')+
-      '<div class="a1-example"><p class="a1-meta">Вариант ответа</p><div>'+phrase(example)+'</div>'+
-      (t.kind==='gap' || t.kind==='free'?'<p class="a1-meta">'+esc(c.meaning)+'</p>':'')+'</div>'+
-      '</section>';
-    if (self && !r.mark) return html+'<div class="a1-actions">'+action('again','Хочу повторить','b ghost')+action('ok','Получилось','b pri')+'</div>';
-    if (self && r.mark) html += '<p class="a1-meta" role="status">'+(r.mark==='again'?'Добавлено в работу над ошибками.':'Отмечено как освоенное.')+'</p>';
-    if (r.mark==='again') {
-      const order = Number(c.id)%2?[4,3]:[3,4];
-      html += '<section class="a1-note a1-retry"><p class="a1-meta">Закрепи правило</p><h2>'+esc(rule[2])+'</h2><div class="a1-options">'+order.map(i=>action('drill','<span>'+phrase(rule[i])+'</span>','a1-chip','data-index="'+i+'"')).join('')+'</div>'+
-        (r.drill?'<p role="status" tabindex="-1">'+(r.drill===3?'Верно. '+esc(rule[5]):'Не совсем. Попробуй другой вариант.')+'</p>':'')+'</section>';
-    }
-    return html+'<div class="a1-footer">'+primary('next',r.pos+1===r.ids.length?'Завершить':'Следующий вопрос')+'</div>';
-  }
-  function lesson(r,oral) {
-    if (r.pos===r.ids.length) return '<div class="card a1-card"><h2>Занятие завершено</h2><p>Осталось на повторение: '+weak().length+'.</p><div class="a1-footer">'+primary('back','К выбору занятия')+'</div></div>';
-    const n = Number(r.ids[r.pos])-1, c = a1Cards[n], t = a1Tasks[n], rule = a1Rules[t.rule];
-    let body;
-    if (oral) {
-      const label = full.report?.heard ? (r.pos+1===r.ids.length?'Завершить':'Следующий вопрос') :
-        (r.pos+1===r.ids.length?'Завершить без ответа':'Пропустить вопрос');
-      body = '<div class="a1-response">'+fullPanel()+
-        (full.phase!=='idle'?'':oralExamples(c,full.report)+'<div class="a1-footer a1-exam-nav">'+
-          action('oral-next',label,full.report?.heard?'b pri':'a1-link')+'</div>')+'</div>';
-    } else if (r.result) body = feedback(c,t,r);
-    else body = exercise(t,r)+(r.hint?'<p class="a1-note a1-hint" role="status"><b>Подсказка.</b> '+esc(rule[r.hint-1])+'</p>':'')+
-      '<div class="a1-actions">'+primary('check','Проверить',!ready(t,r))+
-      (r.hint<2?action('hint',r.hint?'Ещё подсказка':'Нужна подсказка'):'')+'</div>';
-    const prompt = '<h2 class="a1-question" lang="zh">'+esc(c.question)+'</h2>'+reading(c.pinyin)+
-      '<p class="a1-meta a1-translation">'+esc(c.translation)+'</p>';
-    return '<article class="card a1-card a1-lesson"><div class="a1-lesson-meta"><span>Вопрос '+(r.pos+1)+' из '+r.ids.length+'</span>'+
-      (!oral?'<span>'+esc(c.topic)+'</span>':'')+'</div>'+
-      '<progress aria-label="Пройдено вопросов" value="'+r.pos+'" max="'+r.ids.length+'"></progress>'+
-      '<div class="a1-stimulus a1-focus-question">'+(oral?'<h2 class="a1-listening-title">1. Вопрос на слух</h2>':'')+
-      '<div class="a1-actions a1-audio-controls">'+action('audio-question','▶ Слушать вопрос','b ghost','aria-label="Послушать вопрос"')+'</div><p class="a1-sound-message" role="status"></p>'+
-      '<div class="a1-rate"><label for="a1-rate">Темп</label><input id="a1-rate" type="range" min="0.75" max="1.15" step="0.05" value="'+playbackRate+'" aria-valuetext="'+displayRate(playbackRate)+'">'+
-      '<output for="a1-rate">'+displayRate(playbackRate)+'</output></div>'+
-      (oral?'<details class="a1-question-reveal" '+(questionVisible?'open':'')+'><summary>Показать текст вопроса</summary><div>'+prompt+'</div></details>':prompt)+speakerPicker()+'</div>'+
-      body+'</article>';
-  }
-
   function show(focus=false) {
     if (soundButton) stopSound();
-    const k = routeKey(), isTone = k==='tones', isList = k==='questions', r = Object.hasOwn(state.runs,k) ? state.runs[k] : null;
-    if (r) {
-      [track,format] = k.split('/');
-      if (track==='review' && !(full.ctx===k+':'+r.ids[r.pos] && (full.report || full.phase!=='idle'))) skipCleared(r);
-    }
-    const oral = format==='oral';
-    const c = r && a1Cards[Number(r.ids[r.pos])-1];
-    const questionKey = oral&&c?k+':'+c.id:'';
-    const autoplay = !!questionKey && questionKey!==autoQuestion && !r.result;
-    questionVisible=questionKey===autoQuestion && !!view.querySelector('.a1-focus-question .a1-question-reveal')?.open;
-    autoQuestion=questionKey;
-    switchFull(questionKey);
-    switchVoice(isTone?'tone:'+toneIndex:'');
     view.onclick = null;
     document.getElementById('sub').innerHTML = '';
     document.getElementById('ctlbar').style.display = 'none';
-    view.innerHTML = '<section id="oral-a1">'+(r && r.pos===r.ids.length?'':'<div class="a1-toolbar">'+
-      action('back','‹ '+(isList?'Назад':r||isTone?'К выбору занятия':st.tab==='path'?'К пути':'К практике'))+
-      (!r&&!isTone&&!isList?action('tones','Тоны отдельно','a1-link a1-tone-nav'):'')+'</div>')+
-      '<h1 tabindex="-1">'+(isTone?'Четыре тона':isList?'Вопросы экзамена':r?(oral?'Устная тренировка':'Письменная тренировка'):'Подготовка к экзамену А1')+'</h1>'+
-      (isTone?tonesScreen():isList?questionList():r?lesson(r,oral):setup())+
-      '<div id="a1-save-notice" '+(volatile?'':'hidden')+'><p class="a1-note a1-warning" role="status">Браузер не сохранил прогресс на устройстве. Не закрывай эту вкладку до конца занятия.</p></div></section>';
+    view.innerHTML = '<section id="oral-a1"><div class="a1-toolbar">'+
+      action('back','‹ '+(st.tab==='path'?'К пути':'К практике'))+'</div>'+
+      '<h1 tabindex="-1">Подготовка к экзамену А1</h1>'+questionList()+'</section>';
     const root = view.firstElementChild;
-    if (micActive() || full.phase==='checking') root.querySelectorAll('[data-a1^=audio-], [data-a1^=speaker-], #a1-rate').forEach(btn=>{btn.disabled=true;});
     if (focus) { root.querySelector('h1').focus({preventScroll:true}); window.scrollTo(0,0); }
-    if (autoplay) listen(c.question,root.querySelector('[data-a1=audio-question]'));
-    const t = r && a1Tasks[Number(r.ids[r.pos])-1];
-    function updateDraft(value) {
-      r.draft = value;
-      root.querySelector('[data-a1=check]').disabled = !ready(t,r);
-      persist();
-      root.querySelector('#a1-save-notice').hidden = !volatile;
-    }
-    root.addEventListener('play',e=>{if(e.target.tagName==='AUDIO') stopSound();},true);
     root.oninput = e => {
-      if (e.target.id==='a1-input') updateDraft(e.target.value);
-      if (e.target.id==='a1-rate') {
-        playbackRate=a1Audio.speed(e.target.valueAsNumber);
-        const shown=displayRate(playbackRate);
-        e.target.setAttribute('aria-valuetext',shown);
-        root.querySelector('output[for=a1-rate]').value=shown;
-        a1Audio.setRate(playbackRate);
-        try{localStorage.setItem('a1-rate',String(playbackRate));}catch{}
-      }
-    };
-    root.onchange = e => {
-      const el = e.target;
-      if (el.name==='answer') updateDraft(el.value);
-      if (el.name==='tone' && isTone) {
-        toneIndex = Number(el.value);
-        show();
-        view.querySelector('[name=tone]:checked')?.focus();
-      }
-      if (el.name==='track' || el.name==='format') {
-        if (el.name==='track') track = el.value; else format = el.value;
-        show();
-        view.querySelector('input[name="'+el.name+'"]:checked').focus();
-      }
-    };
-    root.onkeydown = e => {
-      if (e.key==='Enter' && e.target.id==='a1-input' && !e.isComposing && e.keyCode!==229) {
-        e.preventDefault(); root.querySelector('[data-a1=check]').click();
-      }
+      if (e.target.id!=='a1-rate') return;
+      playbackRate=a1Audio.speed(e.target.valueAsNumber);
+      const shown=displayRate(playbackRate);
+      e.target.setAttribute('aria-valuetext',shown);
+      root.querySelector('output[for=a1-rate]').value=shown;
+      a1Audio.setRate(playbackRate);
+      try{localStorage.setItem('a1-rate',String(playbackRate));}catch{}
     };
     root.onclick = e => {
       const b = e.target.closest('[data-a1]');
       if (!b) return;
       const act = b.dataset.a1;
-      if (act==='back') { autoQuestion=''; switchVoice(''); switchFull(''); stopSound(); return back(); }
-      if (act==='tones') return navigate(home+'/tones');
-      if (act==='speaker-female'||act==='speaker-male') {
-        speaker=act.slice(8); stopSound();
-        try {localStorage.setItem('a1-speaker',speaker);} catch {}
-        root.querySelectorAll('[data-a1^=speaker-]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
-        if (oral && c) listen(c.question,root.querySelector('[data-a1=audio-question]'));
-        return;
-      }
-      if (act==='questions') return navigate(home+'/questions');
-      if (act==='audio-list' && isList) {
+      if (act==='back') { stopSound(); return back(); }
+      if (act==='audio-list') {
         const card = a1Cards[Number(b.dataset.i)];
         return listen(card && (b.dataset.part==='a'?card.answer:card.question),b);
-      }
-      if (act==='audio-tone' && isTone) return listen(tones[toneIndex].zh,b);
-      if (act==='audio-question') return listen(c?.question,b);
-      if (act==='audio-answer') return listen(c?.answer,b);
-      if (act==='record-answer'&&oral&&c) return recordAnswer(c,r);
-      if (act==='full-stop') {
-        if(full.phase==='recording'&&full.capture) return full.capture.stop();
-        full.abort?.abort(); full.abort=null; full.phase='idle'; return show();
-      }
-      if (act==='record' && isTone) return recordVoice();
-      if (act==='record-stop') {
-        if (voice.capture) return voice.capture.stop();
-        voice.abort?.abort(); voice.abort=null; voice.phase='idle'; return show();
-      }
-      if (act==='start') return start();
-      if (act==='practice') { track='practice'; show(); view.querySelector('[name=track]:checked').focus(); return; }
-      if (!r || !t) return;
-      if (oral) {
-        if (act==='oral-next' && full.phase==='idle') {
-          r.pos++;
-          resetItem(r);
-          if (track==='review') skipCleared(r);
-          persist();
-          return show(true);
-        }
-        return;
-      }
-      if (act==='tile') {
-        const i = b.dataset.index;
-        r.draft = r.draft.includes(i)?r.draft.replace(i,''):r.draft+i;
-      }
-      if (act==='hint') r.hint = Math.min(2,r.hint+1);
-      if (act==='check') {
-        if (micActive()) return;
-        if (!ready(t,r)) return;
-        r.result = a1Evaluate(t,r.draft);
-        if (r.result.status!=='open') mark(r,r.result.status,t.rule);
-      }
-      if (act==='again' || act==='ok') mark(r,act,t.rule);
-      if (act==='drill') r.drill = Number(b.dataset.index);
-      if (act==='next' && r.mark && !micActive()) {
-        r.pos++;
-        resetItem(r);
-        if (track==='review') skipCleared(r);
-      }
-      persist(); show(act==='next');
-      if (act==='tile') {
-        const next = view.querySelector('[data-a1=tile][data-index="'+b.dataset.index+'"]');
-        next?.focus({preventScroll:true});
-      }
-      if (['check','hint','again','ok','drill'].includes(act)) {
-        const selector = {check:'.a1-feedback',hint:'.a1-hint',again:'[role=status]',ok:'[role=status]',drill:'.a1-retry [role=status]'}[act];
-        const target = view.querySelector(selector);
-        if (target) { target.tabIndex=-1; target.focus(); }
       }
     };
   }
@@ -10378,14 +9282,14 @@ function a1EntryLink() {
   route = function() {
     const result = shellRoute.apply(this,arguments);
     if (inExam()) show();
-    else { autoQuestion=''; switchVoice(''); switchFull(''); stopSound(); }
+    else stopSound();
     return result;
   };
   let leavingForNav = false;
   document.addEventListener('click', e => {
-    const entry = e.target.closest('.a1-entry, .a1-entry-questions');
+    const entry = e.target.closest('.a1-entry');
     if (entry && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-      e.preventDefault(); navigate(entry.hash);
+      e.preventDefault(); navigate(home);
     }
     else if (inExam()) {
       const target = e.target.closest('#nav button, .profbtn, .lp-bank');
@@ -10398,7 +9302,7 @@ function a1EntryLink() {
       const finish = () => {
         // For a direct link, the original entry belongs to this document, not necessarily to this site.
         if (inExam()) history.replaceState(null,'',location.pathname+location.search);
-        autoQuestion=''; switchVoice(''); switchFull(''); stopSound();
+        stopSound();
         route();
         leavingForNav = false;
         document.querySelector(selector)?.click();
@@ -10413,7 +9317,7 @@ function a1EntryLink() {
   },true);
   window.addEventListener('hashchange', () => {
     if (inExam()) show(true);
-    else if (view.querySelector('#oral-a1')) { switchVoice(''); switchFull(''); stopSound(); route(); view.querySelector('.a1-entry')?.focus(); }
+    else if (view.querySelector('#oral-a1')) { stopSound(); route(); view.querySelector('.a1-entry')?.focus(); }
   });
 })();
 /* =====================================================================

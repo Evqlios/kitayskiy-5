@@ -36,8 +36,6 @@ const { FILE, NAME } = require('./cur');
           await tap('#nav [data-tab=practice]');
           await tap('.a1-entry'); await wait('study','hub','#oral-a1');
         }
-        await tap('[data-a1=questions]');
-        await pollPage(p,()=>location.hash==='#oral-a1/questions');
         await tap(dest==='bank'||dest==='direct'?'.lp-bank':'#nav [data-tab='+dest+']');
         if(dest==='bank'||dest==='direct') await wait('study','dict');
         if(dest==='stats') await wait('stats','hub');
