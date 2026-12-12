@@ -93,7 +93,7 @@ const pollPage = require('./poll_page.cjs');
       await root.locator('[data-a1=back]').click();
       await pollPage(page,()=>!document.querySelector('#oral-a1'));
       // An old bookmark to the former sub-screen still opens the list.
-      await page.goto(new URL(file+'#oral-a1/questions',base).href);
+      await page.goto(new URL((file==='index.html'?cur.NAME:file)+'#oral-a1/questions',base).href);
       await root.locator('.a1-question-list').waitFor();
       assert.equal(await root.locator('.a1-question-list > li').count(),30);
       assert.deepEqual(errors,[]);

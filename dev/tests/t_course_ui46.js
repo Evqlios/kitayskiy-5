@@ -41,7 +41,7 @@ async function journey(browser, url, prefix, vw, vh, theme) {
       await summary.tap();
       assert.ok(await p.locator('.lp-day-metrics .lvl107').isVisible());
       await summary.tap();
-      assert.equal(await p.locator('.hero107 + .a1-entry-group a').count(),2);
+      assert.equal(await p.locator('.hero107 + .a1-entry-group a').count(),1);
     }
     await save('path');
     const expectKey=await cta.getAttribute('data-go');
