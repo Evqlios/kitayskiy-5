@@ -9776,7 +9776,7 @@ const a1ASR = (() => {
 function a1EntryLink() {
   return '<section class="a1-entry-group" aria-label="Экзамен А1">'+
     '<a class="a1-entry" href="#oral-a1"><span class="a1-entry-mark" aria-hidden="true">A1</span><span><b>Подготовка к экзамену А1</b><small>Ответить устно или письменно</small></span><span class="a1-entry-arrow" aria-hidden="true">›</span></a>'+
-    '<a class="a1-entry-questions" href="#oral-a1/questions"><span>'+(NEXT?'Все 30 вопросов с ответами и озвучкой':'Все 30 вопросов экзамена')+'</span><span aria-hidden="true">›</span></a></section>';
+    '<a class="a1-entry-questions" href="#oral-a1/questions"><span>Все 30 вопросов с ответами и озвучкой</span><span aria-hidden="true">›</span></a></section>';
 }
 
 // The hash identifies an in-shell screen. Only exam data goes into this store.
@@ -9907,7 +9907,7 @@ function a1EntryLink() {
     if (track==='review') skipCleared(run);
     const resume = run && run.pos < run.ids.length;
     const empty = track === 'review' && !list.length && !resume;
-    return action('questions','<span><b>Все 30 вопросов экзамена</b><small>'+(NEXT?'Полный ответ, как отвечать и озвучка':'Посмотреть список с переводом')+'</small></span><span class="a1-browse-chevron" aria-hidden="true">›</span>','card a1-browse-row')+
+    return action('questions','<span><b>Все 30 вопросов экзамена</b><small>Полный ответ, как отвечать и озвучка</small></span><span class="a1-browse-chevron" aria-hidden="true">›</span>','card a1-browse-row')+
       '<div class="a1-stats"><span><b>'+ids.filter(id=>state.marks[id]==='ok').length+' / '+ids.length+'</b> освоено</span>'+
       '<span><b>'+list.length+'</b> на повторение</span></div><div class="card a1-card">'+
       field('track','Что тренируем?',tracks,track,{practice:'Все вопросы',review:'Только сложные'})+
@@ -9917,12 +9917,6 @@ function a1EntryLink() {
         '<div class="a1-footer">'+primary('start',!format?'Выбери формат':resume?'Продолжить занятие':'Начать занятие',!format)+'</div>')+'</div>';
   }
   function questionList() {
-    if (NEXT) return answerList();
-    return '<p class="a1-meta a1-list-intro">30 экзаменационных вопросов в исходном порядке.</p><ol class="card a1-card a1-question-list">'+a1Cards.map(c=>
-      '<li><span aria-hidden="true">'+esc(c.id)+'</span><div><p class="a1-list-zh" lang="zh">'+esc(c.question)+'</p>'+
-      reading(c.pinyin)+'<p class="a1-meta">'+esc(c.translation)+'</p></div></li>').join('')+'</ol>';
-  }
-  function answerList() {
     const sound = (i,part,label,aria) => '<div class="a1-actions">'+action('audio-list',label,'b ghost','data-i="'+i+'" data-part="'+part+'" aria-label="'+aria+'"')+'</div><p class="a1-sound-message" role="status"></p>';
     return '<p class="a1-meta a1-list-intro">30 вопросов экзамена по порядку. У каждого полный ответ, как его построить и озвучка. Ответ — образец: имя и детали можно заменить своими.</p>'+
       '<div class="card a1-card a1-list-controls">'+speakerPicker()+rateControl()+'</div>'+
@@ -10064,7 +10058,7 @@ function a1EntryLink() {
   function resetSoundButton() {
     if (!soundButton) return;
     const {button,label,html,aria} = soundButton;
-    if (NEXT && html) button.innerHTML = html; else button.textContent = label;
+    if (html) button.innerHTML = html; else button.textContent = label;
     if (aria) button.setAttribute('aria-label',aria); else button.removeAttribute('aria-label');
     soundButton = null;
   }
