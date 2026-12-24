@@ -20,7 +20,7 @@ function semBody(){
   if(!ls.length) return `<div class="empty"><b>Уроки ${s.from}–${s.to} готовятся</b><p>Материалов этого семестра ещё нет: сайт составлен по учебнику, а следующая книга не добавлена. Прогресс первого семестра хранится отдельно и не изменится.</p></div>`;
   const nx = nextNode(s.id); let h = '';
   META.parts.filter(p => p[0] >= s.from && p[0] <= s.to).forEach(p => {
-    h += `<h3>${esc(p[2])} <span class="zh" lang="zh-CN">${esc(p[3])}</span></h3>`;
+    h += `<h2>${esc(p[2])} <span class="zh" lang="zh-CN">${esc(p[3])}</span></h2>`;
     ls.filter(l => l.L >= p[0] && l.L <= p[1]).forEach(l => { const x = lessonState(l.L), cur = nx && nx.L === l.L; h += `<a href="#/lesson/${l.L}" class="${cur ? 'cur' : !x.started ? 'far' : ''}" ${cur ? 'aria-current="step"' : ''}><span class="k num">${l.L}</span><span class="n">${esc(l.ru)}</span><span class="p">${x.full ? 'пройден' : x.started ? x.done + ' из ' + x.total : l.words + ' сл.'}</span></a>`; });
   });
   return h + `<p class="sm mut" style="margin-top:12px">Пройдено ${count(lessonsFull(s.id), 'урок', 'урока', 'уроков')} из ${ls.length}.</p>`;

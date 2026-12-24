@@ -25,5 +25,7 @@ rt{font:500 13px/1.3 var(--sans);user-select:none;-webkit-user-select:none}
 .nopy rt,.nopy .py.hint{visibility:hidden}
 .nopy ruby:is(:hover,:focus,.show) rt,.nopy .show .py.hint{visibility:visible}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* .cv стоит один кадр, см. render() в 20-ui.js */
+.cv .doc>*,.cv .list>*,.cv .wt{content-visibility:auto;contain-intrinsic-size:auto 90px;overflow-clip-margin:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 }

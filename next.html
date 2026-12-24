@@ -18,7 +18,7 @@
 <script>try{var t=localStorage.getItem('hz5th')||'auto';if(t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="preload" href="app/golos.b1226f1714.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/notosc.5d4038ba16.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="app/app.2d8ea2db8c.js"></script>
+<script defer src="app/app.f88292c24c.js"></script>
 <style>
 @layer tokens, base, components, screens;
 @font-face{font-family:"Golos Text";src:url(app/golos.b1226f1714.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -73,6 +73,7 @@ rt{font:500 13px/1.3 var(--sans);user-select:none;-webkit-user-select:none}
 .nopy rt,.nopy .py.hint{visibility:hidden}
 .nopy ruby:is(:hover,:focus,.show) rt,.nopy .show .py.hint{visibility:visible}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cv .doc>*,.cv .list>*,.cv .wt{content-visibility:auto;contain-intrinsic-size:auto 90px;overflow-clip-margin:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 }
 @layer components{
@@ -154,7 +155,7 @@ dialog::backdrop{background:rgb(10 12 18/.55)}dialog h2{margin:0 0 8px}dialog .b
 .toc a{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:11px 0;align-items:baseline;min-height:48px;color:inherit;text-decoration:none}
 .toc .k{color:var(--mut)}.toc .n{display:flex;gap:8px;align-items:baseline}.toc .n::after{content:"";flex:1;min-width:12px;border-bottom:2px dotted var(--line);opacity:.6;transform:translateY(-4px)}
 .toc .cur{font-weight:700}.toc .cur .k{color:var(--blue)}.toc .far{color:var(--off-ink)}.toc .p{font-variant-numeric:tabular-nums;font-size:var(--fs);white-space:nowrap}
-.toc h3{color:var(--mut);font-weight:500;font-size:var(--fs);margin:var(--s4) 0 0}
+.toc h2{color:var(--mut);font-weight:500;font-size:var(--fs);line-height:1.5;letter-spacing:0;margin:var(--s4) 0 0}
 .lead{display:flex;justify-content:space-between;gap:6px 14px;align-items:flex-end;padding-top:4px;flex-wrap:wrap}.lead .zh{font-size:clamp(27px,7vw,38px);line-height:1.15}
 .doc h2{scroll-margin-top:64px}.doc p{max-width:64ch}.doc p+p{margin-top:8px}
 .wt{width:100%;border-collapse:collapse}.wt td{border-top:1px solid var(--rule);padding:7px 0;vertical-align:middle}

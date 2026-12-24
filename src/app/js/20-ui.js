@@ -97,7 +97,10 @@ async function render(keep){
   }
   place.hash = h; place.def = def; document.body.toggleAttribute('data-bare', !!def.bare); main.onclick = null;
   const el = document.createElement('div'); el.className = def.cls || ''; const html = def.view(p, el); if(html == null) return;
-  el.innerHTML = html; main.replaceChildren(el); if(def.mount) def.mount(p, el);
+  el.innerHTML = html;
+  // длинный экран: первым кадром верстаем только видимое, остальное — сразу после него (отклик на касание короче). При «Назад» верстаем всё: нужна точная высота
+  if(forward && !keep){ el.classList.add('cv'); requestAnimationFrame(() => setTimeout(() => el.classList.remove('cv'))); }
+  main.replaceChildren(el); if(def.mount) def.mount(p, el);
   const t = $('h1', el); document.title = (def.title ? def.title(p) : t ? t.textContent : 'Китайский') + ' · Китайский';
   if(keep) return;
   scrollTo(0, forward ? 0 : scrolls[h] || 0); if(!first && t){ t.tabIndex = -1; t.focus({ preventScroll: true }); } first = false; forward = false;
