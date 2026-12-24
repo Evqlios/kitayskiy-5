@@ -18,9 +18,9 @@ const repF = { sem: 0, board: 'w' };
 function repBody(){
   const sem = repF.sem, all = deckIds.filter(w => inSem(w[1], sem)), ls = LESSONS.filter(l => inSem(l.L, sem)), seen = seenIds(sem), kn = knownCount(sem);
   if(!all.length) return empty('Во втором семестре пока нет уроков', 'Когда появятся уроки 16–30, их прогресс будет считаться здесь отдельно от первого семестра.');
-  const risk = seen.map(id => [id, recall(id, Date.now())]).filter(x => x[1] != null).sort((x, y) => x[1] - y[1]).slice(0, 8), full = lessonsFull(sem);
-  return `<div class="big3"><p><b>${kn}</b><span>${plural(kn, 'слово', 'слова', 'слов')} в памяти из ${all.length}</span></p><p><b>${full}</b><span>${plural(full, 'урок пройден', 'урока пройдено', 'уроков пройдено')} из ${ls.length}</span></p><p><b>${dueAll(sem)}</b><span>пора повторить</span></p></div>
-    <p class="mut sm" style="margin-top:8px">«В памяти» — слово, которое модель рассчитывает не показывать минимум трое суток.</p>
+  const risk = seen.map(id => [id, recall(id, Date.now())]).filter(x => x[1] != null && x[1] < 0.9).sort((x, y) => x[1] - y[1]).slice(0, 8), full = lessonsFull(sem);
+  return `<div class="big3"><p><b>${kn}</b><span>${plural(kn, 'слово', 'слова', 'слов')} в памяти из ${all.length}</span></p><p><b>${full}</b><span>${plural(full, 'урок пройден', 'урока пройдено', 'уроков пройдено')} из ${ls.length}</span></p><p><b>${dueAll(sem)}</b><span>${plural(dueAll(sem), 'задание', 'задания', 'заданий')} на повторение</span></p></div>
+    <p class="mut sm" style="margin-top:8px">«В памяти» — слово, которое можно не повторять трое суток и дольше. Новые слова попадают сюда после нескольких повторений в разные дни.</p>
     ${memFig(seen)}${risk.length >= 3 && D ? `<h2>Забудутся первыми</h2><div class="list">${risk.map(([id, r]) => { const w = wById[id]; return w ? `<a class="hit" href="#/word/${id}">${zh(w.hz)}<span>${esc(w.ru)}<br><small class="py">${pyW(w)}</small></span><small class="num">${Math.round(r * 100)} %</small></a>` : ''; }).join('')}</div>` : ''}
     <h2>Уроки</h2>${ls.map(l => { const x = lessonState(l.L); return `<a class="lr" href="#/lesson/${l.L}"><span class="num">${l.L}</span>${bar(pct(x.done, x.total), x.full)}<span>${x.full ? 'пройден' : x.done + ' из ' + x.total}</span></a>`; }).join('')}`;
 }

@@ -56,9 +56,9 @@ screen('cards/run', { bare: true, course: true, cls: 'task', title: () => 'Ка�
   };
   const rate = r => { const id = deck.q.shift(); if(st.prog[id] && !st.prog[id].n && !st.prog[id].lr) delete st.prog[id]; grade(id, r > 1, r); if(r === 1) deck.q.splice(Math.min(3, deck.q.length), 0, id); else deck.n++; deck.open = false; st.xp = (st.xp || 0) + 1; save(); draw(); };
   el.addEventListener('click', e => { if(e.target.closest('#fo')){ deck.open = true; draw(); } const b = e.target.closest('[data-r]'); if(b) rate(+b.dataset.r); });
-  deck.key = e => { if(!el.isConnected) return document.removeEventListener('keydown', deck.key); if(!deck.q.length || e.target.closest('a,[data-say]')) return; if(!deck.open && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); deck.open = true; draw(); } else if(deck.open && /^[1-4]$/.test(e.key)) rate(+e.key); };
-  document.addEventListener('keydown', deck.key); draw();
-}, leave(){ document.removeEventListener('keydown', deck.key); deck.q = []; } });
+  const key = e => { if(!el.isConnected) return document.removeEventListener('keydown', key); if(!deck.q.length || e.target.closest('a,[data-say]')) return; if(!deck.open && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); deck.open = true; draw(); } else if(deck.open && /^[1-4]$/.test(e.key)) rate(+e.key); };
+  document.addEventListener('keydown', key); draw();       // обработчик снимает себя сам, когда экрана уже нет
+}, leave(){ deck.q = []; } });
 
 /* Правила */
 screen('theory', { course: true, view(){
@@ -67,7 +67,7 @@ screen('theory', { course: true, view(){
 } });
 screen('theory/:id', { course: true, view(p){
   const a = THEORY.find(x => x.id === p.id); if(!a){ go('#/theory', true); return null; } const i = THEORY.indexOf(a), n = THEORY[i + 1], g = GRAM.concat(PHON).filter(e => e.L === a.L).length;
-  return back('#/theory', 'Правила') + `<div class="doc">${ruleHtml(a, '', 'h1')}</div><div class="btns"><a class="alt" href="#/lesson/${a.L}">Урок ${a.L}</a>${g && !nodeHid('gram') && nodeAv(a.L, 'gram') ? `<a class="alt" href="#/task/${a.L}/gram">Задания по правилам урока</a>` : ''}</div>${n ? `<p style="margin-top:12px"><a class="lnk" href="#/theory/${n.id}">${zhWrap(n.t)} →</a></p>` : ''}`;
+  return back('#/theory', 'Правила') + `<div class="doc">${ruleHtml(a, '', 'h1')}</div><div class="btns"><a class="alt" href="#/lesson/${a.L}">Урок ${a.L}</a>${g && !nodeHid('gram') && nodeAv(a.L, 'gram') ? `<a class="alt" href="#/task/${a.L}/gram">Задания по правилам урока</a>` : ''}</div>${n ? `<p style="margin-top:12px"><a class="lnk" href="#/theory/${n.id}"><span>${zhWrap(n.t)} →</span></a></p>` : ''}`;
 } });
 
 /* Ситуации: фразы учебника по случаю; отдельно — по персонажам. */

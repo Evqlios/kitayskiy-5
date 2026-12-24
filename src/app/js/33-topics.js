@@ -13,7 +13,7 @@ screen('topics', { course: true, view(){
     + `<div class="list">${[1, 2, 3, 4, 5].map(t => { const o = tlGet(t); return `<a class="row" href="#/topics/${t}"><span>${t}. ${TNAME[t]}<small>${count(D.tlist[t].length, 'фраза', 'фразы', 'фраз')}, сборник, с. ${TPAGE[t]}</small></span><span class="m">${o.d ? (need.includes(t) ? 'пора повторить' : 'выучен') : o.s ? 'шаг ' + Math.min(4, o.s + 1) + ' из 4' : ''}</span></a>`; }).join('')}</div>`;
 } });
 screen('topics/:t', { course: true, view(p){
-  const t = +p.t; if(!D.tlist[t]){ go('#/topics', true); return null; } const a = topicSents(t), o = tlGet(t);
+  const t = +p.t; if(!TNAME[t]){ go('#/topics', true); return null; } const a = topicSents(t), o = tlGet(t);
   return head(TNAME[t], `Топик ${t}, сборник, с. ${TPAGE[t]}. ${o.d ? 'Выучен ' + new Date(o.d).toLocaleDateString('ru-RU') + `, результат ${o.p} %.` : ''}`, '#/topics', 'Топики')
     + `<div class="list">${TSTEP.slice(1).map(([k, n, d], i) => k === 'qa' && !D.qa.some(q => q.t === t) ? '' : `<a class="row" href="#/topics/${t}/${k}"><span>${n}<small>${d}</small></span><span class="m">${i < 3 && o.s > i + 1 ? 'сделано' : tBest(t, k)}</span></a>`).join('')}</div>
     <h2>Текст</h2><p>Шаг первый: послушай целиком и прочитай вслух.</p><div class="sw"><button type="button" id="sall" aria-pressed="false">Слушать подряд</button><button type="button" id="spy" aria-pressed="${!noPy()}">Пиньинь</button><button type="button" id="sru" aria-pressed="true">Перевод</button></div><div id="sl">${a.map(s => phrase(s)).join('')}</div>`;
@@ -25,11 +25,11 @@ screen('topics/:t', { course: true, view(p){
 } });
 /* Шаги с проверкой. Очередь строк: ошибки уходят в конец, верно с первого раза считается один раз. */
 let R = null;
-const frame = (backTo, name) => `<div class="tb"><a class="back" href="${backTo}">← ${name}</a><span id="tn" class="num"></span></div><div class="ln"><i id="lni"></i></div><div class="sheet" id="sheet"></div><div class="dn" id="fd"></div>`;
+const frame = (backTo, name) => `<div class="tb"><a class="back" href="${backTo}">← ${name}</a><span id="tn" class="num"></span></div><div class="ln"><i id="lni"></i></div><div class="sheet near" id="sheet"></div><div class="dn" id="fd"></div>`;
 const prog = (i, n) => { $('#tn').textContent = Math.min(i + 1, n) + ' из ' + n; $('#lni').style.transform = `scaleX(${n ? i / n : 0})`; };
 const doneView = (h, p, btns) => { $('#tn').textContent = ''; $('#lni').style.transform = 'scaleX(1)'; $('#sheet').innerHTML = `<div><h1 tabindex="-1">${h}</h1><p style="margin-top:10px">${p}</p></div>`; $('#fd').innerHTML = btns; sfx('win'); };
 screen('topics/:t/:k', { bare: true, course: true, cls: 'task', title: p => (TSTEP.find(x => x[0] === p.k) || [])[1] || 'Топик', view(p){
-  if(!D.tlist[p.t] || !TSTEP.some(x => x[0] === p.k) || p.k === 'read'){ go('#/topics', true); return null; } return frame('#/topics/' + p.t, 'Топик ' + p.t);
+  if(!TNAME[+p.t] || !TSTEP.some(x => x[0] === p.k) || p.k === 'read'){ go('#/topics', true); return null; } return frame('#/topics/' + p.t, 'Топик ' + p.t);
 }, mount(p, el){
   const t = +p.t, k = p.k, back0 = `<a class="go" href="#/topics/${t}">К топику</a>`; if(!$('#sheet', el)) return;
   const finishT = (ok, n) => { setBest(t, k, ok, n); const s = { cloze: 2, recall: 3, tell: 4 }[k], pc = pct(ok, n); if(s && tlGet(t).s < s) tlSet(t, { s }); st.xp = (st.xp || 0) + 10; if(k === 'tell'){ if(pc >= 90) tlSet(t, { d: Date.now(), p: pc, s: 4 }); else if(pc > tlGet(t).p) tlSet(t, { p: pc }); } save(); awards(); doneView(k === 'tell' ? (pc >= 90 ? 'Топик выучен' : 'Почти наизусть') : 'Шаг пройден', `Верно с первого раза ${ok} из ${n}, это ${pc} %.` + (k === 'tell' && pc < 90 ? ' Чтобы засчитать, нужно 90 %.' : ''), back0); };
@@ -40,7 +40,7 @@ function clozeStep(t, end){
   const draw = () => {
     if(i >= a.length) return end(good, a.length); prog(i, a.length); const s = a[i], n = s.tokens.length; bad = false; cur = 0;
     const hide = s.tokens.map((x, j) => n === 1 ? j === 0 : n === 2 ? j === 1 : j % 2 === 1), miss = s.tokens.filter((x, j) => hide[j]); fill = miss.map(() => null);
-    bank = shuffle(miss.concat(shuffle(WORD_DECK.filter(w => isPlain(w) && !s.tokens.includes(w.hz) && w.L <= s.L)).slice(0, 2).map(w => w.hz)));
+    bank = shuffle(miss.concat(clozeBank11(s, miss, a.flatMap(x => x.tokens))));   // ловушки похожи на нужные слова, но не подходят по смыслу
     let h = -1; $('#sheet').innerHTML = `<div><h1 class="do">Вставь пропущенные слова</h1><p>${esc(s.ru)}</p></div><div><p class="big-zh zh" lang="zh-CN">${s.tokens.map((x, j) => hide[j] ? `<button type="button" class="tl" data-h="${++h}" style="margin:3px" aria-label="Пропуск ${h + 1}">&nbsp;</button>` : esc(x)).join(' ')}</p><div class="pool">${bank.map((x, j) => `<button type="button" class="tl zh" lang="zh-CN" data-b="${j}">${esc(x)}${noPy() ? '' : `<small>${esc(pyTok(x))}</small>`}</button>`).join('')}</div><div id="r"></div></div>`; $('#fd').innerHTML = '<button type="button" class="go" id="tk" disabled>Проверить</button>';
     const sync = () => { $$('[data-h]').forEach((b, j) => { b.textContent = fill[j] == null ? '\u00a0' : bank[fill[j]]; }); $$('[data-b]').forEach((b, j) => { const u = fill.includes(j); b.classList.toggle('used', u); b.disabled = u; }); $('#tk').disabled = fill.includes(null); };
     $('#sheet').onclick = e => { const b = e.target.closest('[data-b]'), q = e.target.closest('[data-h]'); if(b && !b.disabled){ const f = fill.indexOf(null); if(f >= 0) fill[f] = +b.dataset.b; sync(); } else if(q && !q.disabled){ fill[+q.dataset.h] = null; q.classList.remove('x'); sync(); } };
@@ -63,7 +63,7 @@ function tellStep(t, end){
 function dictStep(a, end){
   let i = 0, good = 0; const draw = () => {
     if(i >= a.length) return end(good, a.length); prog(i, a.length); const s = a[i];
-    $('#sheet').innerHTML = `<div><h1 class="do">Запиши, что слышишь: знаками или пиньинем</h1><div class="q">${sayBtn(sayOf(s), { cls: 'big' })}${sayBtn(sayOf(s), { slow: true })}</div></div><div><label class="sr" for="tw">Ответ</label><input class="tw" id="tw" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ta1 shi4…"><div id="r"></div></div>`; $('#fd').innerHTML = '<button type="button" class="go" id="tk" disabled>Проверить</button>';
+    $('#sheet').innerHTML = `<div><h1 class="do">Запиши, что слышишь: знаками или пиньинем</h1><div class="q">${sayBtn(sayOf(s), { cls: 'big' })}${sayBtn(sayOf(s), { slow: true })}</div></div><div><label class="sr" for="tw">Ответ</label><input class="tw" id="tw" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="знаки или ma1"><div id="r"></div></div>`; $('#fd').innerHTML = '<button type="button" class="go" id="tk" disabled>Проверить</button>';
     if(autoOn()) play(sayOf(s)); const w = $('#tw'); w.focus({ preventScroll: true }); w.oninput = () => { $('#tk').disabled = !w.value.trim(); }; w.onkeydown = e => { if(e.key === 'Enter' && w.value.trim()) $('#tk').click(); };
     $('#tk').onclick = () => { const v = w.value, isHz = HZ_RE.test(v), o = isHz ? checkHzIn(s, v) : checkSyl(s, v); w.readOnly = true; w.classList.add(o.good ? 'fix' : 'err'); if(o.good) good++; sfx(o.good ? 'ok' : 'no'); const E = o.E;
       $('#r').innerHTML = `<div class="note ${o.good ? '' : 'f'}"><b>${o.good ? 'Верно' : 'Есть ошибки'}</b><p>${E.map((x, j) => `<span class="${isHz ? 'zh' : 'py'} ${o.marks[j] === 'ok' ? 't3' : 't1'}" ${o.marks[j] === 'ok' ? '' : 'style="text-decoration:underline"'}>${esc(isHz ? x : (sylListOf(s)[j] || x.show || x))}</span>`).join(isHz ? '' : ' ')}</p><div class="q">${zh(s.hz)}</div><p>${esc(s.ru)}</p></div>`;

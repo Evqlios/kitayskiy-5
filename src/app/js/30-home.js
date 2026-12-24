@@ -4,13 +4,14 @@ const mins = n => Math.max(1, Math.round(n * MIN_PER));
 const NTASK = { gram: 7, phon: 6, sent: 9, sgu: 12, test: 20, listen: 10, sign: 10, tone: 10 };   // сколько в разделе заданий, в среднем: только для оценки времени
 const nodeTime = (L, n) => { const k = isIntro(n) ? Math.min(16, 2 * Math.ceil(LMETA[L].words / Math.max(1, LMETA[L].av.filter(isIntro).length))) : NTASK[n] || 8; return Math.max(1, Math.round(mins(k) * (1 - nodePart(L, n) / 100 * 0.9))); };
 function todayPlan(){
-  const sem = curSem(), due = dueAll(sem), nx = nextNode(), out = [], doneToday = lsJson('hz5day', {}), did = doneToday.d === today() ? doneToday.k || [] : [];
-  if(due) out.push({ h: '#/task/0/rev', t: 'Повторить ' + count(Math.min(due, 15), 'слово', 'слова', 'слов'), s: due > 15 ? 'всего к сроку ' + due + ', начнём с самых давних' : 'срок наступил сегодня', m: mins(Math.min(due, 15)) });
+  const sem = curSem(), due = dueAll(sem), rp = revPlan(sem), rn = rp.w + rp.r, nx = nextNode(), out = [], doneToday = lsJson('hz5day', {}), did = doneToday.d === today() ? doneToday.k || [] : [];
+  if(due) out.push({ h: '#/task/0/rev', t: 'Повторить ' + [rp.w ? count(rp.w, 'слово', 'слова', 'слов') : '', rp.r ? count(rp.r, 'правило', 'правила', 'правил') : ''].filter(Boolean).join(' и '), s: due > rn ? 'всего к сроку ' + due + ', начнём с самых давних' : 'срок наступил', m: mins(rn) });
   else if(did.includes('rev')) out.push({ h: '#/task/0/rev', t: 'Повторение', s: 'на сегодня всё', done: true });
-  if(nx){ const p = nodePart(nx.L, nx.n); out.push({ h: `#/task/${nx.L}/${nx.n}`, t: nodeName(nx.L, nx.n), s: `урок ${nx.L}, «${LMETA[nx.L].ru.replace(/[!?]$/, '')}»` + (p ? `, сделано ${p} %` : ''), m: nodeTime(nx.L, nx.n), now: true }); }
+  if(nx){ const p = nodePart(nx.L, nx.n); out.push({ h: `#/task/${nx.L}/${nx.n}`, t: nodeName(nx.L, nx.n), s: `урок ${nx.L}, «${LMETA[nx.L].ru.replace(/[!?]$/, '')}»` + (p ? `, сделано ${p} %` : ''), m: nodeTime(nx.L, nx.n) }); }
   const L = nx ? nx.L : LMAX, er = errIds().length, ln = did.includes('dlg' + L);
   if(er >= 3) out.push({ h: '#/task/0/err', t: 'Разобрать ошибки', s: count(Math.min(er, 10), 'задание', 'задания', 'заданий') + ', где ты ошибался', m: mins(Math.min(er, 10)) });
   else if(LMETA[L].dlg) out.push(LMETA[L].dlg === 'dialog' ? { h: '#/roles/' + L, t: 'Диалог по ролям', s: 'урок ' + L + ', читаешь одну роль вслух', m: 3, done: ln } : { h: '#/lesson/' + L, t: 'Прочитать текст урока', s: 'урок ' + L + ', вслух за диктором', m: 3, done: ln });
+  const to = nextStep().h, cur = out.find(x => x.h === to && !x.done) || out.find(x => !x.done); if(cur) cur.now = true;   // выделено то же дело, которое откроет кнопка внизу
   return out;
 }
 function markDay(k){ const o = lsJson('hz5day', {}), a = o.d === today() ? o.k || [] : []; if(!a.includes(k)) a.push(k); lsSet('hz5day', JSON.stringify({ d: today(), k: a })); }
@@ -45,11 +46,15 @@ screen('', { title: () => 'Сегодня', view(){
 } });
 
 /* Урок одной страницей: правило, диалог, слова, задания. */
-const exHtml = x => `<div class="ex" data-hl><div>${rubyBox(x[0])}${(() => { const s = SENTS.find(q => normHz(q.hz) === normHz(x[0])) || wByHz[normHz(x[0])]; return s ? sayBtn(sayOf(s), { label: x[2] }) : ''; })()}</div><small>${esc(x[2])}</small></div>`;
-const ruleHtml = (a, id, tag) => `<${tag || 'h2'} ${id ? `id="${id}"` : ''}>${zhWrap(a.t)}</${tag || 'h2'}><p><b>${zhWrap(a.s)}</b></p>${(a.r || []).map(x => `<p>${zhWrap(x)}</p>`).join('')}${a.sc && a.sc.length ? schema(a.sc) : ''}${(a.ex || []).map(exHtml).join('')}${a.n ? `<p>${zhWrap(a.n)}</p>` : ''}<p class="src">${esc(a.src)}</p>`;
+// пример правила: [китайский, пиньинь, перевод, номер записи, текст для диктора]; у примеров на звуки и тоны иероглифов нет, показываем пиньинь
+// перечисление «再 / 中 / 见» берёт пиньинь из самого правила: часть этих знаков есть только в примерах
+const exRuby = x => { const a = x[0].split(/\s*\/\s*/), b = String(x[1]).split(/\s*\/\s*/); return a.length > 1 && a.length === b.length ? `<div class="zh ${noPy() ? 'nopy' : ''}" lang="zh-CN">${a.map((t, i) => `<ruby data-c="${normHz(t).length}">${esc(t)}<rt>${py(b[i])}</rt></ruby>`).join('<span class="mut"> / </span>')}</div>` : rubyBox(x[0]); };
+const exHtml = x => `<div class="ex" data-hl><div>${x[0] ? exRuby(x) : `<div class="py big-py">${py(x[1])}</div>`}${x[3] ? sayBtn({ id: x[3], text: x[4] }, { label: x[2] }) : ''}</div><small>${esc(x[2])}</small></div>`;
+const ruleHtml = (a, id, tag) => `<${tag || 'h2'} ${id ? `id="${id}"` : ''}>${zhWrap(a.t)}</${tag || 'h2'}>` + ruleBody(a);
+const ruleBody = a => `<p><b>${zhWrap(a.s)}</b></p>${(a.r || []).map(x => `<p>${zhWrap(x)}</p>`).join('')}${a.sc && a.sc.length ? schema(a.sc) : ''}${(a.ex || []).map(exHtml).join('')}${a.n ? `<p>${zhWrap(a.n)}</p>` : ''}<p class="src">${esc(a.src)}</p>`;
 // схема правила: части предложения — рамками, варианты через «;» — строками
 const schema = sc => String(sc).split(/;\s+/).map(v => `<div class="sch">${(/[А-ЯЁ]{4}/.test(v) ? v.split(/\s\+\s/) : v.split(/\s+·\s+/)).map(x => `<span>${zhWrap(x)}</span>`).join('')}</div>`).join('');
-const whoName = (L, who) => { const r = (dialogOf(L).roles || []).find(x => x.who === who); return r ? r.name.replace(/\s*\(.*\)/, '') : who; };
+const whoName = (L, who) => { const r = (dialogOf(L).roles || []).find(x => x.who === who); return r ? r.name.replace(/\s*\(.*\)/, '') : String(who).split('、').map(x => String((wByHz[x] || {}).ru || x).replace(/\s*\(.*\)/, '')).join(', '); };   // реплику могут говорить несколько человек сразу
 const lineItem = (x, L, i) => { const s = SENTS.find(q => normHz(q.hz) === normHz(x.hz)); return { id: s ? s.id : 'd' + L + '_' + i, text: x.hz, voice: x.g, tag: 'd' + L + '_' + i }; };
 const lineHtml = (x, L, i) => `<div class="dl ${x.who ? '' : 'solo'}" data-hl data-i="${i}">${x.who ? `<b>${esc(whoName(L, x.who))}</b>` : ''}${rubyBox(x.hz)}${sayBtn(lineItem(x, L, i), { voice: x.g, tag: 'd' + L + '_' + i, label: x.ru })}<div class="ru">${esc(x.ru)}</div></div>`;
 const nodeNote = (L, n) => { const s = nodeStars(L, n), p = nodePart(L, n); return s ? (s === 3 ? 'на отлично' : s === 2 ? 'хорошо' : 'пройдено') : p ? p + ' %' : ''; };
@@ -59,12 +64,12 @@ screen('lesson/:L', { course: true, view(p){
   const parts = [th.length && ['s1', 'Правила'], dl && ['s2', dl.kind === 'text' ? 'Текст' : 'Диалог'], ['s3', 'Слова'], ['s4', 'Задания']].filter(Boolean);
   return back('#/', 'Содержание') + `<header><div class="lead"><h1 tabindex="-1">Урок ${L}.<br>${esc(l.ru)}</h1>${zh(l.zh)}</div><p style="margin-top:12px">${zhWrap(l.goal)}</p><p class="src">Учебник, ${esc(l.pg)}. ${x.started ? `Пройдено ${x.done} из ${x.total}.` : ''}</p></header>
   <nav class="idx" aria-label="Части урока">${parts.map((q, i) => `<a href="#${q[0]}" class="${i ? '' : 'now'}">${q[1]}</a>`).join('')}</nav><div class="doc">
-  ${th.map((a, i) => ruleHtml(a, i ? '' : 's1')).join('')}
+  ${th.slice(0, 2).map((a, i) => ruleHtml(a, i ? '' : 's1')).join('')}${th.slice(2).map(a => `<details class="more"><summary><b>${zhWrap(a.t)}</b><small>${zhWrap(a.s)}</small></summary>${ruleBody(a)}</details>`).join('')}
   ${dl ? `<h2 id="s2">${dl.kind === 'text' ? 'Текст' : 'Диалог'} урока</h2><p>${zhWrap(dl.intro)}</p><div class="sw"><button type="button" data-all aria-pressed="false">Слушать подряд</button><button type="button" data-py aria-pressed="${!noPy()}">Пиньинь</button></div><div id="dl">${dl.lines.map((q, i) => lineHtml(q, L, i)).join('')}</div>${dl.kind === 'dialog' ? `<p><a class="lnk" href="#/roles/${L}">Прочитать по ролям</a></p>` : ''}<p class="src">Учебник, с. ${dl.pg}. Перевод составлен для сайта.</p>` : ''}
   <h2 id="s3">Слова</h2><p>Закрой столбец и проверь себя. Касание открывает одну ячейку.</p><div class="sw"><button type="button" aria-pressed="false" data-cov="py">Закрыть пиньинь</button><button type="button" aria-pressed="false" data-cov="ru">Закрыть перевод</button></div>
-  <table class="wt"><tbody>${ws.map(w => `<tr><td class="zh w" lang="zh-CN"><a href="#/word/${w.id}">${esc(w.hz)}</a></td><td><button type="button" class="cell py">${pyW(w)}</button></td><td><button type="button" class="cell ru">${esc(w.ru)}</button></td><td>${sayBtn(sayOf(w), { label: w.ru })}</td></tr>`).join('')}</tbody></table>
+  <table class="wt"><tbody>${ws.map(w => `<tr><td class="w"><a class="zh" lang="zh-CN" href="#/word/${w.id}">${esc(w.hz)}</a><button type="button" class="cell py">${pyW(w)}</button></td><td><button type="button" class="cell ru">${esc(w.ru)}</button></td><td>${sayBtn(sayOf(w), { label: w.ru })}</td></tr>`).join('')}</tbody></table>
   ${cs.length ? `<h3>Знаки урока</h3><p class="chs" lang="zh-CN">${cs.map(c => `<a class="zh" href="#/word/${c.id}">${esc(c.hz)}</a>`).join('')}</p><p><a class="lnk" href="#/write/l/${L}">Писать эти знаки</a></p>` : ''}
-  <h2 id="s4">Задания</h2><div class="list">${nodesOf(L).map(([n]) => `<a class="row" href="#/task/${L}/${n}"><span>${nodeName(L, n)}</span><span class="m">${nodeNote(L, n) || nodeTime(L, n) + ' мин'}</span></a>`).join('')}${L > 1 && LMETA[L - 1] ? `<a class="row" href="#/task/${L}/warm"><span>Разминка<small>слова прошлого урока, в зачёт не идёт</small></span><span class="m">2 мин</span></a>` : ''}</div>
+  <h2 id="s4">Задания</h2><div class="list">${L > 1 && LMETA[L - 1] ? `<a class="row" href="#/task/${L}/warm"><span>Разминка<small>слова прошлого урока, в зачёт не идёт</small></span><span class="m">2 мин</span></a>` : ''}${nodesOf(L).map(([n]) => `<a class="row" href="#/task/${L}/${n}"><span>${nodeName(L, n)}</span><span class="m">${nodeNote(L, n) || nodeTime(L, n) + ' мин'}</span></a>`).join('')}</div>
   ${l.topic ? `<p style="margin-top:12px"><a class="lnk" href="#/topics/${l.topic}">Топик ${l.topic} к этому уроку</a></p>` : ''}
   <div class="btns">${prev ? `<a class="lnk" href="#/lesson/${prev.L}">← Урок ${prev.L}</a>` : ''}${next ? `<a class="lnk" style="margin-left:auto" href="#/lesson/${next.L}">Урок ${next.L} →</a>` : ''}</div></div>`;
 }, title: p => 'Урок ' + p.L + '. ' + LMETA[p.L].ru, mount(p, el){

@@ -11,12 +11,27 @@ const toneOf = s => { const d = String(s).normalize('NFD'); return /\u0304/.test
 const SYLL = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![a-zāáǎàēéěèīíǐìōóǒòūúǔù]))?/gi;
 // цвет по тону для каждого слога; буквы, которые не складываются в слог, остаются как есть
 const py = s => esc(s).replace(SYLL, m => `<span class="t${toneOf(m)}">${m}</span>`);
-const pyW = w => w.syl ? w.syl.map(x => `<span class="t${toneOf(x)}">${esc(x)}</span>`).join('') : py(pyOf(w));
+// слоги известны точно (w.syl), пробелы и дефисы берём из записи слова (w.disp): zǎoshang hǎo, а не zǎoshanghǎo
+const pyW = w => {
+  if(!w.syl) return py(pyOf(w));
+  const sp = x => `<span class="t${toneOf(x)}">${esc(x)}</span>`; let s = String(w.disp || ''), out = '';
+  for(const x of w.syl){ const i = s.toLowerCase().indexOf(x.toLowerCase()); if(i < 0) return w.syl.map(sp).join(''); out += esc(s.slice(0, i)) + sp(s.substr(i, x.length)); s = s.slice(i + x.length); }
+  return out + esc(s);
+};
 const zh = t => `<span class="zh" lang="zh-CN">${esc(t)}</span>`;
 const zhWrap = t => esc(t).replace(/[\u3000-\u303f\u3400-\u9fff\uff01-\uff1f…]*[\u3400-\u9fff][\u3000-\u303f\u3400-\u9fff\uff01-\uff1f…]*/g, m => `<span class="zh" lang="zh-CN">${m}</span>`);
 const noPy = () => st.pm === 'off';
 // фраза с пиньинем над словами; data-c — сколько в слове знаков (для подсветки во время звука)
-const ruby = text => segHz(text).map(([t, p]) => HZ_RE.test(t) ? `<ruby data-c="${[...t].length}">${esc(t)}<rt>${p ? py(p) : ''}</rt></ruby>` : `<span>${esc(t)}</span>`).join('');
+// знаки препинания держим вместе со словом: с точки или запятой строка не начинается, открывающей кавычкой не заканчивается
+const CLOSE_P = /^[，。？！、；：”’）》…,.?!;:)]$/, OPEN_P = /^[“‘（《(]$/;
+const ruby = text => {
+  const out = []; let hold = '';
+  segHz(text).forEach(([t, p]) => {
+    const h = HZ_RE.test(t) ? `<ruby data-c="${[...t].length}">${esc(t)}<rt>${p ? py(p) : ''}</rt></ruby>` : `<span>${esc(t)}</span>`;
+    if(OPEN_P.test(t)) hold += h; else if(CLOSE_P.test(t) && out.length) out[out.length - 1].push(h); else { out.push(hold ? [hold, h] : [h]); hold = ''; }
+  });
+  return out.map(a => a.length > 1 ? `<span class="nb">${a.join('')}</span>` : a[0]).join('') + hold;
+};
 const rubyBox = (text, cls) => `<div class="zh ${cls || ''} ${noPy() ? 'nopy' : ''}" lang="zh-CN">${ruby(text)}</div>`;
 
 /* ---- кнопка звука: одна на весь сайт ---- */
@@ -100,11 +115,10 @@ async function render(keep){
   el.innerHTML = html;
   // длинный экран: первым кадром верстаем только видимое, остальное — сразу после него (отклик на касание короче). При «Назад» верстаем всё: нужна точная высота
   if(forward && !keep){ el.classList.add('cv'); requestAnimationFrame(() => setTimeout(() => el.classList.remove('cv'))); }
-  main.replaceChildren(el); if(def.mount) def.mount(p, el);
+  main.replaceChildren(el); if(def.mount) def.mount(p, el); contSync();
   const t = $('h1', el); document.title = (def.title ? def.title(p) : t ? t.textContent : 'Китайский') + ' · Китайский';
   if(keep) return;
   scrollTo(0, forward ? 0 : scrolls[h] || 0); if(!first && t){ t.tabIndex = -1; t.focus({ preventScroll: true }); } first = false; forward = false;
-  contSync();
 }
 let first = true;
 const refresh = () => render(true);                // перерисовать на месте (пришли данные из облака, поменялась настройка)
@@ -125,7 +139,7 @@ const PLACES = [['Повторение', 'повторить слова срок
 function closeHits(){ if(hitsBox.hidden) return; hitsBox.hidden = true; find.value = ''; contSync(); }
 async function showHits(){
   const q = find.value.trim().toLowerCase(); if(!q) return closeHits();
-  hitsBox.hidden = false; cont.textContent = 'Закрыть'; cont.dataset.x = '1';
+  hitsBox.hidden = false; cont.hidden = false; cont.textContent = 'Закрыть'; cont.dataset.x = '1';
   const num = /^(?:урок\s*)?(\d{1,2})$/.exec(q), ls = LESSONS.filter(l => num ? l.L === +num[1] : (l.ru.toLowerCase().includes(q) || l.zh.includes(q))).slice(0, 3);
   const pl = q.length > 1 ? PLACES.filter(x => (x[0] + ' ' + x[1]).toLowerCase().split(' ').some(w => w.startsWith(q)) || x[0].toLowerCase().includes(q)).slice(0, 4) : [];
   if(!D){ $('div', hitsBox).innerHTML = skeleton; try{ await needCourse(); }catch(e){} if(find.value.trim().toLowerCase() !== q || hitsBox.hidden) return; }
@@ -147,5 +161,6 @@ function nextStep(){
   const nx = nextNode() || nextNode(1); if(nx) return Object.assign(nx, { h: `#/task/${nx.L}/${nx.n}`, t: 'Продолжить' });
   return { h: '#/task/0/rev', t: 'Повторить' };
 }
-function contSync(){ if(!hitsBox.hidden) return; delete cont.dataset.x; cont.textContent = Object.keys(st.prog).length || Object.keys(st.pt || {}).length ? nextStep().t : 'Начать'; }
+// если на экране уже есть своя главная кнопка, вторая внизу только путает: остаётся один поиск
+function contSync(){ if(!hitsBox.hidden) return; delete cont.dataset.x; cont.hidden = !!(place.def && place.def.own) || !!$('.go', main); cont.textContent = Object.keys(st.prog).length || Object.keys(st.pt || {}).length ? nextStep().t : 'Начать'; }
 cont.onclick = () => { if(cont.dataset.x){ closeHits(); find.blur(); } else go(nextStep().h); };

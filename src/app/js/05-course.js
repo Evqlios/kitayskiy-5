@@ -1,7 +1,7 @@
 /* Содержание курса. Файл course.*.json загружается после первого показа страницы; экраны, которым он нужен, ждут needCourse().
    Здесь же индексы: слово по id и по иероглифам, фраза по id, где слово встречается. */
 let D = null, WORDS = [], CHARS = [], SENTS = [], WORD_DECK = [], GRAM = [], PHON = [], SG = [], THEORY = [], DIALOGS = [], ANA = {}, LIT = {}, TPY = {};
-const wById = {}, wByHz = {}, cByHz = {}, cById = {}, sById = {}, eById = {};
+const [wById, wByHz, cByHz, cById, sById, eById] = Array.from({ length: 6 }, () => Object.create(null));   // без прототипа: адрес #/word/constructor не должен находить «слово»
 const isPlain = w => w.kind !== 'name' && w.kind !== 'sample';
 let coursePromise = null;
 function needCourse(){
@@ -9,10 +9,12 @@ function needCourse(){
   return coursePromise = getJson(FILES.course).then(setCourse).catch(e => { coursePromise = null; throw e; });
 }
 // загрузка с двумя повторами: на мобильной сети первый запрос часто обрывается
-async function getJson(url, tries){
+async function getJson(url, tries, ms){
   for(let i = 0; ; i++){
-    try{ const r = await fetch(url); if(!r.ok) throw new Error('http ' + r.status); return await r.json(); }
-    catch(e){ if(i >= (tries == null ? 2 : tries)) throw e; await new Promise(z => setTimeout(z, 600 * (i + 1))); }
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 45000);   // зависшее соединение не должно держать экран вечно
+    try{ const r = await fetch(url, { signal: ctl.signal }); if(!r.ok) throw new Error('http ' + r.status); return await r.json(); }
+    catch(e){ if(ctl.signal.aborted) e = new Error('timeout'); if(i >= (tries == null ? 2 : tries)) throw e; await new Promise(z => setTimeout(z, 600 * (i + 1))); }
+    finally{ clearTimeout(t); }
   }
 }
 function setCourse(o){

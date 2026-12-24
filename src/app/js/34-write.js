@@ -16,7 +16,7 @@ screen('write', { course: true, view(){
     + `<label class="lb">Что показывать вместо знака</label>` + sw('wlm', st.wlm || 'py', HINT, 'Подсказка') + `<label class="lb">Сетка на листе</label>` + sw('wlg', st.wlg || 'mi', GRID, 'Сетка')
     + lists.map((a, i) => `<h3>Список ${i + 1}: знаки ${i * WLN + 1}–${i * WLN + a.length}</h3>${chCells(a)}<p><a class="lnk" href="#/write/run/${i + 1}">Писать список по памяти</a></p>`).join('');
 }, mount(p, el){ wire(el, (k, v) => { if(k === 'K'){ wf.L = +v; const a = wPool(); $('#wk').textContent = Math.min(WLN, a.filter(c => wlState(c.id) !== 'ok').length); $('#wt').textContent = Math.min(WLN, a.length); } else { st[k] = v; save(); } }); } });
-screen('write/l/:L', { course: true, view(p){ const a = wlAll().filter(c => c.L === +p.L); return head('Знаки урока ' + p.L, 'Начни с первого: посмотри порядок черт, обведи, напиши сам.', '#/lesson/' + p.L, 'Урок ' + p.L) + chCells(a) + (a.length ? `<div class="btns"><a class="go" href="#/write/${encodeURIComponent(a[0].hz)}">Начать с ${a[0].hz}</a><a class="alt" href="#/write/run/L${p.L}">Все по памяти</a></div>` : empty('Знаков нет', '')); } });
+screen('write/l/:L', { course: true, view(p){ if(!LMETA[p.L] || !/^\d+$/.test(p.L)){ go('#/write', true); return null; } const a = wlAll().filter(c => c.L === +p.L); return head('Знаки урока ' + p.L, 'Начни с первого: посмотри порядок черт, обведи, напиши сам.', '#/lesson/' + p.L, 'Урок ' + p.L) + chCells(a) + (a.length ? `<div class="btns"><a class="go" href="#/write/${encodeURIComponent(a[0].hz)}">Начать с ${a[0].hz}</a><a class="alt" href="#/write/run/L${p.L}">Все по памяти</a></div>` : empty('Знаков нет', '')); } });
 
 /* Один знак: три шага. Слово из нескольких знаков — по очереди. */
 const W1 = { step: 1, i: 0 };
@@ -61,7 +61,8 @@ function listFor(k){
   if(k === 'test') return ['Контрольная', shuffle(pool).slice(0, WLN)]; if(k === 'free') return ['Без подсказок', []]; const i = +k - 1; return ['Список ' + k, st.wlr === false ? all.slice(i * WLN, i * WLN + WLN) : shuffle(all.slice(i * WLN, i * WLN + WLN))];
 }
 screen('write/run/:k', { bare: true, course: true, cls: 'task', title: () => 'Письмо по памяти', view(p){
-  const [name, a] = listFor(p.k); if(!a.length && p.k !== 'free'){ document.body.removeAttribute('data-bare'); return head(name, '', '#/write', 'Письмо') + empty('Здесь пока пусто', 'Все знаки выбранных уроков написаны верно.'); }
+  if(!/^(L?\d{1,2}|weak|test|free)$/.test(p.k)){ go('#/write', true); return null; }   // адрес может прийти извне: в разметку попадают только известные списки
+  const [name, a] = listFor(p.k); if(!a.length && p.k !== 'free'){ document.body.removeAttribute('data-bare'); return head(esc(name), '', '#/write', 'Письмо') + empty('Здесь пока пусто', 'Все знаки выбранных уроков написаны верно.'); }
   return `<div class="tb"><a class="back" href="#/write">← ${esc(name)}</a><span id="tn" class="num"></span></div><div class="ln"><i id="lni"></i></div><div id="wb" style="flex:1;padding-top:10px"></div><div class="dn" id="fd"></div>`;
 }, async mount(p, el){
   if(!$('#wb', el)) return; const free = p.k === 'free', q = listFor(p.k)[1], n = q.length, res = [], got = new Map(); let i = 0, tryN = 0;

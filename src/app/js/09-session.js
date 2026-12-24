@@ -9,7 +9,7 @@ function snapshot(){
   if(!S || !isCourseNode(S.node)) return;
   const k = nodeKey(S.L, S.node), q = S.q.filter((t, i) => !(i === 0 && t.done));
   if(!q.length || !S.answered) return rsDel(k);
-  const o = rsAll(); o[k] = { t: Date.now(), v: FILES.ver, total: S.total, answered: S.answered, first: S.first, shows: S.shows, graded: S.graded, miss: S.miss, past: S.past, q }; rsPut(o);
+  const o = rsAll(); o[k] = { t: Date.now(), v: FILES.ver, total: S.total, answered: S.answered, first: S.first, shows: S.shows, skip: S.skip, graded: S.graded, miss: S.miss, past: S.past, q }; rsPut(o);
 }
 function restore(L, node){
   if(!isCourseNode(node)) return null;
@@ -23,7 +23,7 @@ function openSession(L, node, fresh){
   const r = fresh ? null : restore(L, node); if(fresh && isCourseNode(node)) rsDel(nodeKey(L, node));
   const q = r ? r.q : buildTasks(L, node); if(!q.length) return false;
   if(node === 'rev') lsSet('hz5rv', String(Date.now()));
-  S = { L, node, q, total: r ? r.total : q.length, answered: r ? r.answered : 0, first: r ? r.first : 0, shows: r ? r.shows : 0, graded: r ? r.graded : {}, miss: r ? r.miss : [], past: r ? r.past : [], pl: {}, resumed: !!r, t0: Date.now(), end: null };
+  S = { L, node, q, total: r ? r.total : q.length, answered: r ? r.answered : 0, first: r ? r.first : 0, shows: r ? r.shows : 0, graded: r ? r.graded : {}, miss: r ? r.miss : [], past: r ? r.past : [], pl: {}, skip: r && r.skip || 0, resumed: !!r, t0: Date.now(), end: null };
   if(isCourseNode(node)) setLastLesson(L);
   return true;
 }
@@ -60,12 +60,13 @@ function answer(ok, line, retried){
   if(!clean && !t.once) S.q.push(Object.assign({}, t, { done: false, counted: true, again: true, opts: t.opts ? shuffle(t.opts) : undefined }));
   S.past.push([line, clean]); S.past = S.past.slice(-2);
   partial(); save(); snapshot();
+  if(!S.q.some(x => !x.done)) finish();            // последний ответ дан: раздел засчитан сразу, даже если с разбора уйдут «Назад» или закроют вкладку
 }
-function nextTask(){ S.q.shift(); while(S.q.length && S.q[0].done) S.q.shift(); if(S.q.length){ snapshot(); return true; } finish(); return false; }
+function nextTask(){ S.q.shift(); while(S.q.length && S.q[0].done) S.q.shift(); if(S.q.length){ snapshot(); return true; } if(!S.end) finish(); return false; }
 const allowErr = n => Math.max(1, Math.round(n * 0.2));             // проверка урока: до 20 % ошибок, но не меньше одной
 function finish(){
   const n = S.total - S.shows, first = S.first - S.shows, acc = n > 0 ? first / n : 1, errs = n - first, stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1, k = nodeKey(S.L, S.node), course = isCourseNode(S.node);
-  const need = S.node === 'test' ? n - allowErr(n) : (course && !isIntro(S.node)) ? Math.ceil(n / 2) : 0, pass = n <= 0 || first >= need;
+  const need = S.node === 'test' ? n - allowErr(n) : (course && !isIntro(S.node)) ? Math.ceil(n / 2) : 0, pass = (n > 0 ? first >= need : !course || isIntro(S.node)) && !(course && S.skip > n);   // больше половины пропущено («не могу слушать») — раздел не засчитываем
   let xp = 0;
   if(S.node !== 'place'){ xp = /^(err|fix|drill)$/.test(S.node) ? 2 * first : (pass ? 10 : 0) + 2 * first; st.xp = (st.xp || 0) + xp; }
   if(course){
@@ -73,8 +74,8 @@ function finish(){
     if(pass){ const o = (st.pt = st.pt || {})[k] || { s: 0, n: 0 }; st.pt[k] = { s: Math.max(o.s, stars), n: o.n + 1 }; if(st.pp) delete st.pp[k]; }
   }
   save(); flushSave();
-  S.end = { n, first, acc, errs, need, pass, stars, xp, miss: S.miss, sec: Math.round((Date.now() - S.t0) / 1000), got: S.node === 'place' ? [] : awards(), start: S.node === 'place' ? placeStart(S.pl) : 0 };
-  sfx(pass ? 'win' : 'no');
+  S.end = { n, first, acc, errs, need, pass, stars, xp, miss: S.miss, skip: S.skip, sec: Math.round((Date.now() - S.t0) / 1000), got: S.node === 'place' ? [] : awards(), start: S.node === 'place' ? placeStart(S.pl) : 0 };
+  if(S.node === 'rev') markDay('rev');
 }
 
 /* Короткие сигналы ответа (Web Audio, без файлов). Выключаются в настройках. */

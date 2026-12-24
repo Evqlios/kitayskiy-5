@@ -24,9 +24,13 @@ const sameSnd10 = (a, b) => { const x = snd10(a), y = snd10(b); return !!x && x 
 // Хитрость: у «омофона» ключ такой же, как у правильного ответа, а генератор пропускает варианты с уже виденным ключом.
 const noHom10 = (it, key) => key(it) !== it.hz ? key : (x => (x.id !== it.id && sameSnd10(it, x)) ? key(it) : key(x));
 // То же для слов урока (пул задан). Прежние слои distW10 → distW сведены в одну функцию.
-function distW(it, n, pool, key){
+// Одно и то же значение: 店 и 商店 — «магазин», 姥姥 и 外婆 — «бабушка со стороны матери». Пояснения в скобках не считаем: по ним верный ответ не выбрать.
+const sense10 = {}, senses = it => sense10[it.id] || (sense10[it.id] = String(it.ru || '').toLowerCase().replace(/\([^)]*\)/g, '').split(/[;,/]| или /).map(x => x.trim().replace(/[!?.…]+$/, '')).filter(Boolean));
+const sameMean = (a, b) => { const B = senses(b); return senses(a).some(x => B.includes(x)); };
+// ear — вопрос на слух: слова, которые звучат одинаково (他 и 她), рядом не ставим, даже если варианты — переводы
+function distW(it, n, pool, key, ear){
   key = noHom10(it, key);
-  const sc = pool.filter(x => x.id !== it.id).map(x => ({ x, s: sim(it, x) + Math.random() * 2.5 })).sort((a, b) => b.s - a.s);
+  const sc = pool.filter(x => x.id !== it.id && !sameMean(it, x) && !(ear && sameSnd10(it, x))).map(x => ({ x, s: sim(it, x) + Math.random() * 2.5 })).sort((a, b) => b.s - a.s);
   const seen = new Set([key(it)]), out = [];
   for(const { x } of sc){ const k = key(x); if(!seen.has(k)){ seen.add(k); out.push(x); if(out.length === n) break; } }
   return out;
@@ -59,7 +63,7 @@ function shape11(x, y){
 function distract11(target, phraseTokens, pool, n, already){
   const tw = wByHz[target]; if(!tw) return [];
   const used = new Set(phraseTokens), tb = baseSyl11(tw), tk = twinKey11(target);
-  const sc = pool.filter(x => !used.has(x.hz) && twinKey11(x.hz) !== tk && !(hasTwin11(target) && hasTwin11(x.hz)) && x.ru !== tw.ru && (tw.kind === 'name') === (x.kind === 'name'))
+  const sc = pool.filter(x => !used.has(x.hz) && twinKey11(x.hz) !== tk && !(hasTwin11(target) && hasTwin11(x.hz)) && !sameMean(tw, x) && (tw.kind === 'name') === (x.kind === 'name'))
     .map(x => {
       let s = shape11(target, x.hz) * 3;                                // внешнее сходство важнее всего
       if(tb && baseSyl11(x) === tb) s += 2.5;                           // тот же слог (тон другой)
@@ -94,12 +98,4 @@ function clozeBank11(phrase, need, allTokens){
     }
   }
   return picked;
-}
-// упражнение «Пропуски со словами из списка» (v8): один пропуск, верный ответ + 5 ловушек вместо трёх случайных слов топика
-function wrong11(target, phrase, topicTokens){
-  const tw = wByHz[target], rnd = () => shuffle(topicTokens.filter(t => t !== target));
-  if(!tw) return rnd().slice(0, 5);
-  const ctx = topicTokens.map(t => wByHz[t]).filter(Boolean), taken = new Set(phrase.tokens);
-  const d = distract11(target, [...taken], pool11(tw, lmax11(phrase.tokens), ctx, taken), 5);
-  return d.length >= 3 ? d : d.concat(rnd().filter(t => !d.includes(t)).slice(0, 3 - d.length));
 }

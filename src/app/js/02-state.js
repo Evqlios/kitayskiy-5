@@ -103,13 +103,33 @@ const notes = [];                                 // сообщения, кот�
   Object.assign(st, cleanState(o));
 })();
 let saveT = null, onSave = null;                  // onSave ставит облако: отправить копию
-function flushSave(){ clearTimeout(saveT); saveT = null; lsSet('hz5v1', JSON.stringify(Object.assign({}, extraFields, st))); }
+let seenRaw = lsGet('hz5v1');                      // что лежало в памяти браузера, когда мы читали или писали в последний раз
+function flushSave(){
+  clearTimeout(saveT); saveT = null;
+  const raw = lsGet('hz5v1'); if(raw && raw !== seenRaw) adopt(raw);   // за это время записала другая вкладка: сначала вливаем её прогресс
+  seenRaw = JSON.stringify(Object.assign({}, extraFields, st)); lsSet('hz5v1', seenRaw);
+}
+/* Прогресс, записанный другой вкладкой этого же браузера. Слова, разделы и очки сливаем по тем же правилам, что и с облаком (12-merge.js);
+   настройки берём от той стороны, которая менялась позже. Возвращает true, если здесь было что-то, чего нет в той записи. */
+function adopt(raw){
+  let o, src; try{ src = JSON.parse(raw); o = cleanState(src); }catch(e){ return false; } seenRaw = raw;
+  const who = lsGet('hz5uid'), alien = !!(owner && who && who !== owner), newer = (o._ts || 0) > (st._ts || 0);   // alien: в другой вкладке вошёл другой человек
+  const mine = JSON.stringify(st), ahead = (st._ts || 0) > (o._ts || 0), m = alien ? o : mergeState(st, o); if(alien) owner = who;
+  if(newer || alien) new Set(Object.keys(st).concat(Object.keys(o))).forEach(k => { if(k === 'xp' || k === 'reset' || k === '_ts' || isObj(st[k]) || isObj(o[k])) return; if(k in o) m[k] = o[k]; else delete m[k]; });
+  Object.keys(st).forEach(k => { if(!(k in m)) delete st[k]; }); Object.assign(st, m); st.prog = st.prog || {}; st._ts = Math.max(st._ts || 0, o._ts || 0);
+  Object.keys(src).forEach(k => { if(!KNOWN.has(k) && (alien || !(k in extraFields))) extraFields[k] = src[k]; });
+  if(JSON.stringify(st) !== mine && adopted) adopted();
+  const sig = x => JSON.stringify(Object.keys(x).filter(k => k !== '_ts' && (ahead || k === 'xp' || isObj(x[k]))).sort().map(k => [k, isObj(x[k]) ? Object.keys(x[k]).sort().map(i => [i, x[k][i]]) : x[k]]));
+  return sig(cleanState(JSON.parse(JSON.stringify(st)))) !== sig(o);
+}
+let adopted = null;                               // экран ставит сюда перерисовку
 function saveLocal(){ if(!saveT) saveT = setTimeout(flushSave, 300); }
 function save(){ st._ts = Date.now(); saveLocal(); if(onSave) onSave(); }
 addEventListener('pagehide', () => { if(saveT) flushSave(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && saveT) flushSave(); });
-// другая вкладка записала прогресс: берём её данные, если здесь ничего не ждёт записи (иначе одна вкладка затирала бы другую)
-addEventListener('storage', e => { if(e.key === 'hz5v1' && e.newValue && !saveT){ try{ const o = cleanState(JSON.parse(e.newValue)); if((o._ts || 0) > (st._ts || 0)) Object.assign(st, o); }catch(x){} } });
+// запись другой вкладки вливаем сразу; если у нас есть что добавить, пишем общий результат. Страница, возвращённая из кеша «Назад», событий не получала — сверяемся при показе
+addEventListener('storage', e => { if(e.key === 'hz5v1' && e.newValue && e.newValue !== seenRaw && adopt(e.newValue)) saveLocal(); });
+addEventListener('pageshow', e => { if(!e.persisted) return; const raw = lsGet('hz5v1'); if(raw && raw !== seenRaw && adopt(raw)) saveLocal(); });
 
 /* Журнал ошибок: последние 20 записей, только на устройстве (hz5err). */
 function errLog(kind, msg, where){

@@ -7,7 +7,7 @@ const undoGet = () => { const u = lsJson('hz5undo', null); return u && Date.now(
 const undoHtml = () => undoGet() ? '<div class="note f"><b>Прогресс сброшен</b><p>Десять минут его можно вернуть.</p><button type="button" class="alt" id="und">Вернуть прогресс</button></div>' : '';
 const KEEP = ['prog', 'pt', 'pp', 'xp', 'sk', 'wr', 'wl', 'tp', 'tl'];
 const codeOf = () => btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({ v: 2 }, ...KEEP.map(k => ({ [k]: st[k] === undefined ? (k === 'xp' ? 0 : k === 'sk' ? null : {}) : st[k] })))))));
-screen('settings', { course: true, title: () => 'Настройки', view(){
+screen('settings', { course: true, own: true, title: () => 'Настройки', view(){
   const g = st.voice === 'f' ? 'f' : 'm', v = voiceNow(), hlo = +lsGet('hz5hlo') || 0;
   return head('Настройки и профиль') + `<h2>Аккаунт</h2><div id="acc">${accHtml()}</div>
   <h2>Звук</h2><label class="lb">Голос</label>${sw('voice', g, [['m', 'Мужской'], ['f', 'Женский']], 'Голос')}<label class="lb">Диктор</label><div id="vl">${sw('vc', v[1], voiceList(g), 'Диктор')}</div>
@@ -45,9 +45,9 @@ screen('settings', { course: true, title: () => 'Настройки', view(){
       if(await ask('Загрузить прогресс из кода?', `<p>В коде ${count(Object.keys(c.prog).length, 'карточка', 'карточки', 'карточек')}. Они заменят то, что есть сейчас.</p>`, [['y', 'Загрузить', 'go'], ['n', 'Отмена']]) === 'y'){ KEEP.forEach(k => { if(c[k] !== undefined) st[k] = c[k]; }); save(); toast('Прогресс загружен'); } }
     if(id === 'ej'){ const t = JSON.stringify(lsJson('hz5err', [])); try{ await navigator.clipboard.writeText(FILES.page + ' ' + FILES.ver + ' ' + navigator.userAgent + '\n' + t); toast(t === '[]' ? 'Журнал пуст, скопированы только сведения о браузере' : 'Журнал скопирован'); }catch(x){ $('#code').value = t; toast('Журнал в поле «Код»: скопируй его вручную'); } }
     if(id === 'rs' && await ask('Сбросить весь прогресс?', `<p>Пропадут слова, разделы, серия и очки на всех устройствах этого аккаунта. Настройки останутся. Десять минут сброс можно отменить.</p>`, [['n', 'Оставить', 'go'], ['y', 'Сбросить']]) === 'y'){
-      lsSet('hz5undo', JSON.stringify({ u: (cloud.user || {}).uid || '', t: Date.now(), d: Object.assign({}, ...KEEP.concat('err').map(k => ({ [k]: st[k] }))) }));
+      lsSet('hz5undo', JSON.stringify({ u: (cloud.user || {}).uid || '', t: Date.now(), d: Object.assign({}, ...KEEP.concat('err', 'sl').map(k => ({ [k]: st[k] }))) }));
       st.prog = {}; st.pt = {}; st.pp = {}; st.xp = 0; st.sk = null; st.wr = {}; st.wl = {}; st.tp = {}; st.tl = {}; delete st.err; delete st.errx; delete st.sl; st.reset = Date.now(); lsDel('hz5rs'); lsDel(RS_KEY); save(); $('#und0').innerHTML = undoHtml(); $('#und0').scrollIntoView({ block: 'center' });
     }
-    if(id === 'und'){ const u = undoGet(); if(!u) return; const d = u.d || {}; Object.keys(d.prog || {}).forEach(k => { const c = st.prog[k]; if(!c || (d.prog[k].lr || 0) > (c.lr || 0)) st.prog[k] = d.prog[k]; }); ['pt', 'pp', 'wr', 'wl', 'tp', 'tl'].forEach(k => { st[k] = Object.assign({}, d[k] || {}, st[k] || {}); }); st.xp = (st.xp || 0) + (d.xp || 0); { const x = cleanErr(d.err); if(Object.keys(x).length) st.err = trimErr(Object.assign(x, st.err || {})); } if(d.sk && (!st.sk || (st.sk.n || 0) <= (d.sk.n || 0))) st.sk = d.sk; st.reset = Date.now(); lsDel('hz5undo'); save(); $('#und0').innerHTML = ''; toast('Прогресс возвращён'); }
+    if(id === 'und'){ const u = undoGet(); if(!u) return; const d = u.d || {}; Object.keys(d.prog || {}).forEach(k => { const c = st.prog[k]; if(!c || (d.prog[k].lr || 0) > (c.lr || 0)) st.prog[k] = d.prog[k]; }); ['pt', 'pp', 'wr', 'wl', 'tp', 'tl'].forEach(k => { st[k] = Object.assign({}, d[k] || {}, st[k] || {}); }); st.xp = (st.xp || 0) + (d.xp || 0); { const x = cleanErr(d.err); if(Object.keys(x).length) st.err = trimErr(Object.assign(x, st.err || {})); } if(d.sl > 1) st.sl = d.sl; if(d.sk && (!st.sk || (st.sk.n || 0) <= (d.sk.n || 0))) st.sk = d.sk; st.reset = Date.now(); lsDel('hz5undo'); save(); $('#und0').innerHTML = ''; toast('Прогресс возвращён'); }
   });
 } });

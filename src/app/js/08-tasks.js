@@ -5,7 +5,7 @@ const sayOf = it => ({ id: it.id, text: it.hz });
 const fbOf = it => ({ hz: it.hz, py: pyOf(it), ru: it.ru });
 // слово или знак в одном из режимов; null — если для слова такой вопрос не составить
 function wordTask(it, mode, pool){
-  const near = key => shuffle([it].concat(distW(it, 3, pool, key))), base = { k: 'mc', gid: it.id, fb: fbOf(it), say: sayOf(it) };
+  const near = key => shuffle([it].concat(distW(it, 3, pool, key, mode === 'listen' || mode === 'lru'))), base = { k: 'mc', gid: it.id, fb: fbOf(it), say: sayOf(it) };
   const asHz = near2 => near2.map(o => ({ t: o.hz, zh: true, py: pyOf(o), ok: o.id === it.id })), asRu = a => a.map(o => ({ t: o.ru, ok: o.id === it.id }));
   if(mode === 'listen') return Object.assign(base, { ask: 'Какое слово звучит?', play: sayOf(it), ear: true, auto: true, opts: asHz(near(x => x.hz)) });
   if(mode === 'lru') return Object.assign(base, { ask: 'Что значит то, что звучит?', play: sayOf(it), ear: true, auto: true, opts: asRu(near(x => x.ru)) });
@@ -32,7 +32,7 @@ function charTask(c, mode, pool){
 // «напиши пиньинь цифрами»: ni3 hao3; два 3-х тона подряд можно записать и как слышно (ni2 hao3)
 function typeTask(w){
   const dg = w.syl.map(digits27), alt = dg.map((d, i) => /3$/.test(d) && /3$/.test(dg[i + 1] || '') ? d.replace(/3$/, '2') : d).join(' ');
-  return { k: 'type', gid: w.id, ask: 'Напиши пиньинь, тон цифрой: nǐ → ni3', hz: w.hz, ru: w.ru, play: sayOf(w), auto: true, exp: dg.join(' '), alt, shown: w.syl.join(' '), fb: fbOf(w), say: sayOf(w) };
+  return { k: 'type', gid: w.id, ask: 'Напиши пиньинь, после слога цифра тона', hz: w.hz, ru: w.ru, play: sayOf(w), auto: true, exp: dg.join(' '), alt, shown: w.syl.join(' '), fb: fbOf(w), say: sayOf(w) };
 }
 // вопрос «да/нет» можно задать короче: 是不是 → 是, 有没有 → 有; такие ответы тоже верны
 function qVariants(tok, q){
@@ -52,7 +52,7 @@ function sentTask(s, pool){
     return Object.assign(base, { k: 'mc', ask: 'Как это по-китайски?', q: s.ru, opts: shuffle([s].concat(o)).map(x => ({ t: x.hz, zh: true, py: x.py, ok: x.id === s.id })) });
   }
   const same = SENTS.filter(x => ok(x) && x.ru === s.ru).map(x => x.tokens), have = new Set(s.tokens.concat(...same));   // лишняя плитка не должна складываться в другой верный перевод
-  const ex = shuffle(pool.filter(w => !have.has(w.hz))).slice(0, 2);
+  const ex = shuffle(pool.filter(w => !have.has(w.hz) && !s.tokens.some(t => sameMean(wByHz[t], w)))).slice(0, 2);
   return Object.assign(base, { k: 'build', ask: 'Собери фразу', q: s.ru, tiles: shuffle(s.tokens.map(t => ({ t, py: wByHz[t].disp })).concat(ex.map(w => ({ t: w.hz, py: w.disp })))), acc: [s.tokens].concat(same, qVariants(s.tokens, s.ru)), hz: s.tokens.join(''), py: s.py });
 }
 const pyKey = s => String(s).toLowerCase().replace(/[\s,.!?，。！？'’\-·]/g, '');
@@ -182,9 +182,12 @@ function buildTasks(L, node){
   if(nw.length) pre.push({ k: 'show', what: 'new', list: nw });
   return pre.concat(out);
 }
+// сколько войдёт в одно занятие: до 10 слов и до 5 правил. Главная страница обещает ровно это
+const REV_W = 10, REV_R = 5;
+const revPlan = sem => ({ w: Math.min(REV_W, dueWordIds(sem).length), r: Math.min(REV_R, dueRuleIds(sem).length) });
 function reviewTasks(){
   const sem = curSem(), maxL = Math.max(1, ...seenIds().map(id => wById[id] ? wById[id].L : 1)), RM = ['ru', 'listen', 'hz', 'spell'];
-  let ids = dueWordIds(sem).slice(0, 10); const rules = dueRuleIds(sem).slice(0, 5);
+  let ids = dueWordIds(sem).slice(0, REV_W); const rules = dueRuleIds(sem).slice(0, REV_R);
   if(!ids.length && !rules.length) ids = seenIds(sem).filter(id => isPlain(wById[id])).sort((a, b) => st.prog[a].d - st.prog[b].d).slice(0, 10);   // ничего не просрочено: берём то, чей срок ближе
   const pool = poolUpTo(maxL);
   return ids.map((id, i) => wordTask(wById[id], RM[i % 4], pool) || wordTask(wById[id], 'ru', pool)).concat(rules.map(id => bookTask(eById[id]))).filter(Boolean);

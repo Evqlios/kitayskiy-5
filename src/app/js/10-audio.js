@@ -17,7 +17,7 @@ const EXAM_URL = { f: 'assets/a1/mandarin-v8-female.mp3', m: 'assets/a1/mandarin
 
 /* Индексы: где в пакете лежит запись и когда звучит каждый знак. Грузятся только для выбранного голоса и скорости. */
 const aidx = {};
-function needIndex(key){ return aidx[key] || (aidx[key] = getJson(FILES.audio[key]).catch(e => { delete aidx[key]; throw e; })); }
+function needIndex(key){ return aidx[key] || (aidx[key] = getJson(FILES.audio[key], 1, 12000).catch(e => { delete aidx[key]; throw e; })); }
 // знак без собственной записи звучит как слово, из которого он взят
 const clipId = id => { const c = cById[id]; return c && !c.own && c.rep ? c.rep : id; };
 
@@ -63,8 +63,8 @@ async function rawBytes(url, off, len, signal){
       const r = await fetch(url, { headers: { Range: 'bytes=' + off + '-' + (off + len - 1) }, signal: ctl.signal });
       if(r.status === 206){ const b = await r.arrayBuffer(); if(cache) cache.put(ck, new Response(b, { headers: { 'Content-Type': 'audio/mpeg' } })).catch(() => {}); return b; }
       if(!r.ok) throw new Error('http ' + r.status);
-      clearTimeout(t); wholePack[url] = r.arrayBuffer(); return (await wholePack[url]).slice(off, off + len);
-    }catch(e){ if((signal && signal.aborted) || i >= 1) throw e; await new Promise(z => setTimeout(z, 500)); }
+      clearTimeout(t); wholePack[url] = r.arrayBuffer(); wholePack[url].catch(() => { delete wholePack[url]; }); return (await wholePack[url]).slice(off, off + len);
+    }catch(e){ if(signal && signal.aborted) throw e; if(i >= 1) throw ctl.signal.aborted ? new Error('timeout') : e; await new Promise(z => setTimeout(z, 500)); }
     finally{ clearTimeout(t); if(signal) signal.removeEventListener('abort', stop); }
   }
 }
@@ -95,11 +95,12 @@ function setSound(state, id){ sound.state = state; if(id !== undefined) sound.id
 function stopSound(){
   sound.seq++; if(sound.ctl){ sound.ctl.abort(); sound.ctl = null; }
   try{ player.pause(); }catch(e){} try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  const end = sound.end; sound.end = null; if(end) end();      // тот, кто ждал конца записи («Слушать подряд»), узнаёт об остановке
   if(sound.state !== 'idle') setSound('idle', null);
 }
 // сколько звучит один проход клипа: ждём окончания или отмены
 const playOnce = (url, rate, my) => new Promise((res, rej) => {
-  player.onended = () => res(); player.onerror = () => { if(my === sound.seq) rej(new Error('decode')); };
+  sound.end = res; player.onended = () => res(); player.onerror = () => { if(my === sound.seq) rej(new Error('decode')); };
   player.src = url; player.playbackRate = rate || 1; if('preservesPitch' in player) player.preservesPitch = true;
   const p = player.play(); if(p && p.then) p.then(() => { if(my === sound.seq) setSound('playing'); }, rej);
 });
@@ -117,7 +118,7 @@ async function play(it, o){
     for(let i = 0; i < rep; i++){ if(i) await pause(450); if(my !== sound.seq) return false; await playOnce(url, o.rate, my); if(my !== sound.seq) return false; }
     setSound('idle', null); return true;
   }catch(e){
-    if(my !== sound.seq || (e && e.name === 'AbortError')) return false;
+    if(my !== sound.seq) return false;                 // отменили новым нажатием. Таймаут сети сюда не относится: ниже читает голос системы
     if(e && e.name === 'NotAllowedError'){ setSound('blocked'); return false; }                 // браузер ждёт касания
     return speakSystem(it.text, v[0], sp, my, o.rate);
   }
@@ -126,7 +127,7 @@ async function play(it, o){
 let sysTold = false;
 function speakSystem(text, g, sp, my, rate){
   return new Promise(res => {
-    const fail = m => { if(my === sound.seq) setSound('error'); if(!sysTold){ sysTold = true; toast(m); } res(false); };
+    sound.end = () => res(false); const fail = m => { if(my === sound.seq) setSound('error'); if(!sysTold){ sysTold = true; toast(m); } res(false); };
     if(!window.speechSynthesis || !text) return fail('Звук не загрузился. Проверь связь и нажми ещё раз.');
     const vs = speechSynthesis.getVoices().filter(x => /^zh/i.test(x.lang) && !/HK|TW/i.test(x.lang)), male = /yunyang|yunjian|yunxi|kangkang|li-?mu|male/i, fem = /xiaoxiao|huihui|yaoyao|ting-?ting|female/i;
     if(!vs.length) return fail('Запись не загрузилась, а китайского голоса в системе нет. Проверь связь и нажми ещё раз.');
@@ -148,7 +149,7 @@ async function preload(items){
   const v = voiceNow(), key = v[2] + speedNow();
   for(const it of items.filter(Boolean).slice(0, slow ? 1 : 4)){ if(c.signal.aborted) return; try{ await clipUrl(key + it.id, () => rawClip(key, it.id, c.signal), v[4] + volSteps()); }catch(e){ if(e && e.name === 'AbortError') return; } }
 }
-addEventListener('online', () => { sysTold = false; Object.keys(wholePack).forEach(k => { wholePack[k].catch(() => { delete wholePack[k]; }); }); });
+addEventListener('online', () => { sysTold = false; });
 
 /* Скачать голос для занятий без сети: три пакета целиком в кеш, который не чистится при обновлении сайта. */
 async function packSaved(v){ const c = await cacheOpen(PACKS); if(!c) return false; for(const s of SPEEDS) if(!await c.match(packUrl(v[2] + s[0])).catch(() => null)) return false; return true; }

@@ -20,20 +20,20 @@ screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.
   if(!$('#sheet', el)) return; taskEl = el;
   $('#ok', el).onclick = okClick; $('#flag', el).onclick = () => reportDlg(T());
   $('#sheet', el).addEventListener('click', sheetClick); $('#sheet', el).addEventListener('input', e => { if(e.target.id === 'tw') okState(!!e.target.value.trim()); });
-  if(S.resumed){ S.resumed = false; toast('Продолжаем с места, где ты вышел'); }
+  if(S.resumed){ S.resumed = false; S.note = 'Продолжаем с места, где ты вышел'; }
   drawTask();
-}, leave(){ taskEl = null; if(S && !S.end){ snapshot(); S = null; } } });
+}, leave(){ taskEl = null; if(S && !S.end) snapshot(); if(S && !(S.end && location.hash === '#/end')) S = null; } });
 
 const up1 = s => String(s).replace(/^[а-яё]/, c => c.toUpperCase()).replace(/[,;]$/, '');   // фразы вырезаны из диалогов: с большой буквы и без запятой в конце
 const okState = (on, t) => { const b = $('#ok', taskEl); b.disabled = !on; if(t) b.textContent = t; };
-const optHtml = o => o.zh ? `<span class="zh" lang="zh-CN">${esc(o.t)}</span>` : /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(o.t) && !/[а-яё]/i.test(o.t) ? `<span class="py">${esc(o.t)}</span>` : zhWrap(o.t);
+const optHtml = o => o.zh ? `<span class="zh" lang="zh-CN">${esc(o.t)}</span>` : /[a-zü]/i.test(o.t) && !/[а-яё\u3400-\u9fff]/i.test(o.t) ? `<span class="py">${esc(o.t)}</span>` : zhWrap(o.t);
 function drawTask(){
   const t = T(); if(!t) return go('#/end', true);
   pickI = -1; chosen = []; tries = 0; checked = false;
   const wide = !t.bare && !noPy(), seen = S.answered + 1;
   $('#tn', taskEl).textContent = t.again ? 'ещё раз' : Math.min(seen, S.total) + ' из ' + S.total; $('#lni', taskEl).style.transform = `scaleX(${S.answered / S.total})`;
-  $('#past', taskEl).innerHTML = S.past.map(([x, ok]) => `<div class="pst"><span>${x}</span><span class="${ok ? 'o' : 'f'}">${ok ? 'верно' : 'повторим'}</span></div>`).join('');
-  const box = $('#sheet', taskEl);
+  $('#past', taskEl).innerHTML = S.past.map(([x, ok]) => `<div class="pst"><span>${x}</span><span class="${ok ? 'o' : 'f'}">${ok ? 'верно' : 'повторим'}</span></div>`).join('') + (S.note ? `<div class="pst"><span>${S.note}</span></div>` : ''); S.note = '';
+  const box = $('#sheet', taskEl); box.classList.remove('held');
   if(t.k === 'show'){ box.innerHTML = '<div>' + showHtml(t) + '</div>'; okState(true, 'Дальше'); }
   else {
     const cond = (t.ctx ? `<p class="ctx">${zhWrap(t.ctx)}</p>${t.cpy && wide ? `<p class="py mut sm">${esc(t.cpy)}</p>` : ''}` : '')
@@ -43,8 +43,8 @@ function drawTask(){
       + (t.q ? `<h1>${zhWrap(up1(t.q))}</h1>` : '') + (t.ru && t.k !== 'build' ? `<p>${esc(t.ru)}</p>` : '');
     const ans = t.k === 'mc' ? `<ol class="ch">${t.opts.map((o, i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><em>${i + 1}</em><span><span class="o">${optHtml(o)}</span>${o.py && wide && o.zh ? `<small class="py">${esc(o.py)}</small>` : ''}</span></button></li>`).join('')}</ol>`
       : t.k === 'build' ? `<div class="lineup" id="lineup" aria-label="Твой ответ"></div><div class="pool" id="pool">${t.tiles.map((x, i) => `<button type="button" class="tl ${HZ_RE.test(x.t) ? 'zh' : 'lat'}" data-p="${i}" ${HZ_RE.test(x.t) ? 'lang="zh-CN"' : ''}>${esc(x.t)}${x.py && wide ? `<small>${esc(x.py)}</small>` : ''}</button>`).join('')}</div>`
-      : `<div><label class="sr" for="tw">Пиньинь</label><input class="tw" id="tw" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ni3 hao3"></div>`;
-    box.innerHTML = `<div>${cond}</div><div id="ans">${ans}</div>`; okState(false, 'Проверить');
+      : `<div><label class="sr" for="tw">Пиньинь</label><input class="tw" id="tw" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${/ma/.test(t.exp) ? 'например, shu4' : 'например, ma1'}"></div>`;
+    box.innerHTML = `<div>${cond}</div><div id="ans">${ans}</div>`; okState(false, 'Проверить'); reserve();
     if(t.k === 'type') $('#tw').focus({ preventScroll: true });
   }
   scrollTo(0, 0); saySync();
@@ -52,6 +52,10 @@ function drawTask(){
   if(a && autoOn()) play(a, { tag: a.id }); else stopSound();
   ahead();
 }
+/* Разбор появляется под ответами. Чтобы варианты при этом не прыгали, заранее оставляем под ними до 150 px свободного места, а перед показом разбора закрепляем их положение. */
+const HOLD = 150;
+function reserve(){ const a = $('#ans'), q = a.previousElementSibling; a.style.marginBottom = Math.max(0, Math.min(HOLD, a.getBoundingClientRect().top - q.getBoundingClientRect().bottom - 28)) + 'px'; }
+function hold(){ const a = $('#ans'), q = a.previousElementSibling; a.style.marginTop = Math.max(0, a.getBoundingClientRect().top - q.getBoundingClientRect().bottom) + 'px'; a.style.marginBottom = 0; $('#sheet').classList.add('held'); }
 // занимаешься без звука — задание на слух можно пропустить без ошибки
 const noSoundLink = t => '<button type="button" class="lnk" data-mute>Не могу слушать сейчас</button>';
 function showHtml(t){
@@ -69,7 +73,7 @@ const newSay = x => wByHz[x.hz] ? sayOf(wByHz[x.hz]) : cByHz[x.hz] ? sayOf(cByHz
 
 function sheetClick(e){
   const t = T(); if(!t) return;
-  if(e.target.closest('[data-mute]')){ S.q.shift(); if(!t.counted) S.total--; S.q = S.q.filter(x => { const m = x.ear && !x.done; if(m && !x.counted) S.total--; return !m; }); toast('Задания на слух в этом занятии пропущены'); if(!S.q.length) finish(); return drawTask(); }
+  if(e.target.closest('[data-mute]')){ S.q.shift(); const cut = x => { if(!x.counted){ S.total--; S.skip++; } }; cut(t); S.q = S.q.filter(x => { const m = x.ear && !x.done; if(m) cut(x); return !m; }); if(!S.q.length && S.total - S.shows <= 0){ toast('Здесь все задания на слух. Вернись к ним, когда сможешь слушать'); rsDel(nodeKey(S.L, S.node)); const h = taskHome(); S = null; return go(h, true); } toast('Задания на слух в этом занятии пропущены'); if(!S.q.length) finish(); return drawTask(); }
   if(checked) return;
   const c = e.target.closest('.ch button');
   if(c){ const i = +c.dataset.i; if(i === pickI) return okClick(); pickI = i; $$('.ch button', taskEl).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); okState(true); if(t.opts[i].zh && t.opts[i].say) play(t.opts[i].say); return; }
@@ -93,7 +97,7 @@ function okClick(){
     if(ok || tries){ box.classList.add(ok ? 'fix' : 'err'); $$('button', taskEl).forEach(b => { if(b.classList.contains('tl')) b.disabled = true; }); return verdict(ok, '', ok && tries > 0); }
     tries = 1; box.classList.add('err'); const a = t.acc.slice().sort((x, y) => pre(y, got) - pre(x, got))[0], n = pre(a, got);
     $$('.tl', box).forEach((b, k) => b.classList.add(k < n ? 'v' : 'x')); okState(false); sfx('no');
-    const h = $('.note', taskEl); if(h) h.remove(); $('#ans').insertAdjacentHTML('beforeend', `<div class="note f" role="status"><b>Пока не так</b><p>${got.length < a.length && n === got.length ? 'Начало верное, не хватает слов.' : n ? `Верно ${count(n, 'первая плитка', 'первые плитки', 'первых плиток').replace(/^1 /, '')}, дальше поменяй порядок.` : 'На первом месте должно быть другое слово.'} Есть ещё одна попытка.</p></div>`); return;
+    const h = $('.note', taskEl); if(h) h.remove(); hold(); $('#ans').insertAdjacentHTML('beforeend', `<div class="note f" role="status"><b>Пока не так</b><p>${got.length < a.length && n === got.length ? 'Начало верное, не хватает слов.' : n ? `Верно ${count(n, 'первая плитка', 'первые плитки', 'первых плиток').replace(/^1 /, '')}, дальше поменяй порядок.` : 'На первом месте должно быть другое слово.'} Есть ещё одна попытка.</p></div>`); return;
   }
   const v = $('#tw').value, w = wById[t.gid], r = checkPy(w, v), ok = r === 'ok' || (t.alt && norm27(v) === norm27(t.alt)) || (t.loose && r === 'tone');
   $('#tw').readOnly = true; $('#tw').classList.add(ok ? 'fix' : 'err'); verdict(ok, r === 'tone' && !ok ? 'Буквы верны, ошибка только в тоне.' : r === 'tone' ? 'Звуки верны. Тоны: ' + t.shown + '.' : '');
@@ -103,7 +107,7 @@ function verdict(ok, why, retried){
   const t = T(), f = t.fb || {}; checked = true;
   const line = f.hz ? zh(f.hz) + ' ' + esc(f.ru || f.py || '') : zhWrap(String(f.ru || t.q || '').slice(0, 60));
   const ex = [why, f.exp].filter(Boolean).map(x => `<p>${zhWrap(x)}</p>`).join('') + (f.why ? whyFor(f.hz).map(w => `<p>${zhWrap(w[1])}</p>`).join('') : '');
-  $('#sheet', taskEl).querySelectorAll('.note').forEach(n => n.remove());
+  $('#sheet', taskEl).querySelectorAll('.note').forEach(n => n.remove()); hold();
   $('#ans').insertAdjacentHTML('beforeend', `<div class="note ${ok ? '' : 'f'}" data-hl><b>${ok ? (retried ? 'Верно со второй попытки' : 'Верно') : 'Неверно'}</b>${f.hz ? `<div class="q">${zh(f.hz)}${t.say ? sayBtn(t.say) : ''}</div>${f.py ? `<p class="py">${py(f.py)}</p>` : ''}` : ''}${f.ru && (!ok || f.hz) ? `<p>${zhWrap(f.ru)}</p>` : ''}${ex}${t.src ? `<p class="src">${esc(t.src)}</p>` : ''}${!ok && t.k !== 'mc' ? '<button class="lnk" type="button" data-alt>Мой ответ тоже верен</button>' : ''}</div>`);
   const al = $('[data-alt]', taskEl); if(al) al.onclick = () => reportDlg(t, 'alt');
   answer(ok, line, retried); sfx(ok ? 'ok' : 'no'); okState(true, 'Дальше'); live(ok ? 'Верно' : 'Неверно. Правильно: ' + (f.hz || f.ru || ''));
@@ -136,22 +140,23 @@ function startExtra(node, L, tasks){ S = { L, node, q: tasks.map(t => Object.ass
 screen('end', { bare: true, course: true, cls: 'end', title: () => 'Итог', view(){
   if(!S || !S.end){ go('#/', true); return null; }
   const E = S.end, L = S.L, node = S.node, intro = isIntro(node), course = isCourseNode(node); taskEl = null;
-  if(node === 'rev') markDay('rev');
   if(node === 'place'){
     const s = E.start; return `<h1 tabindex="-1">${s > 1 ? 'Начни с урока ' + s : 'Начни с первого урока'}</h1><p>Верно ${E.first} из ${E.n}. Тест берёт по два слова из уроков ${PLACE.join(', ')}; отсчёт идёт от последней пары, где ты знаешь оба слова.</p><p class="mut">Уроки до него останутся открытыми: к ним можно вернуться.</p><div class="btns"><button class="go wide" type="button" data-start="${s}">Начать с урока ${s}</button><button class="alt wide" type="button" data-start="1">Начать с урока 1</button></div>`;
   }
-  const rows = E.miss.map(t => { const f = t.fb || {}; return `<div class="hit" style="grid-template-columns:1fr 44px;align-items:center"><span>${f.hz ? zh(f.hz) + '<br>' : ''}<small>${f.hz && f.py ? `<span class="py">${py(f.py)}</span> ` : ''}${zhWrap(f.ru || f.exp || '')}</small></span>${t.say ? sayBtn(t.say) : '<span></span>'}</div>`; }).join('');
+  const miss = E.miss.filter((t, i, a) => a.findIndex(x => (x.gid || x.q) === (t.gid || t.q)) === i);   // одно слово, спрошенное дважды, показываем один раз
+  const rows = miss.map(t => { const f = t.fb || {}; return `<div class="hit" style="grid-template-columns:1fr 44px;align-items:center"><span>${f.hz ? zh(f.hz) + '<br>' : ''}<small>${f.hz && f.py ? `<span class="py">${py(f.py)}</span> ` : ''}${zhWrap(f.ru || f.exp || '')}</small></span>${t.say ? sayBtn(t.say) : '<span></span>'}</div>`; }).join('');
   const nx = course ? (() => { const a = nodesOf(L), i = a.findIndex(x => x[0] === node), n = a.slice(i + 1).find(([x]) => !nodeStars(L, x)) || a.find(([x]) => !nodeStars(L, x)); return n ? { h: `#/task/${L}/${n[0]}`, t: nodeName(L, n[0]) } : LMETA[L + 1] && semOf(L + 1) === semOf(L) ? { h: '#/lesson/' + (L + 1), t: 'Урок ' + (L + 1) } : null; })() : null;
   const h1 = !E.pass ? 'Пока не засчитано' : intro ? 'Слова просмотрены' : course ? (lessonState(L).full && E.pass ? 'Урок ' + L + ' пройден' : 'Раздел пройден') : 'Готово';
   const math = E.n > 0 ? `Верно с первого раза ${E.first} из ${E.n}, это ${pct(E.first, E.n)} %.` : 'Все карточки просмотрены.';
-  const why = !E.pass ? ` Для зачёта нужно ${E.need}: не хватило ${E.need - E.first}.` : '';
+  const why = E.skip > E.n ? ` Пропущено на слух: ${E.skip}. Раздел зачтётся, когда сделаешь больше половины заданий.` : !E.pass ? ` Для зачёта нужно ${E.need}: не хватило ${E.need - E.first}.` : '';
   return `<h1 tabindex="-1">${h1}</h1><p>${math}${why}</p><p class="mut sm">+${E.xp} очков${E.xp ? ` (${E.xp - 2 * E.first ? '10 за раздел и ' : ''}2 × ${E.first} верных)` : ''}. Заняло ${E.sec < 60 ? E.sec + ' с' : Math.round(E.sec / 60) + ' мин'}.</p>
     ${E.got.length ? `<p style="margin-top:10px"><b class="hl">${E.got.length > 1 ? 'Награды' : 'Награда'}: ${E.got.map(esc).join(', ')}</b></p>` : ''}
-    ${rows ? `<h2>Ошибки: ${E.miss.length}</h2><p class="mut sm">Эти слова и правила вернутся в повторение раньше остальных.</p><div class="list" style="margin-top:10px">${rows}</div>` : ''}
+    ${rows ? `<h2>Ошибки: ${miss.length}</h2><p class="mut sm">Эти слова и правила вернутся в повторение раньше остальных.</p><div class="list" style="margin-top:10px">${rows}</div>` : ''}
     <div class="btns">${!E.pass && E.miss.length ? '<button class="go wide" type="button" data-fix>Повторить ошибки</button><button class="alt wide" type="button" data-again>Пройти заново</button>'
       : (nx ? `<a class="go wide" href="${nx.h}">Дальше: ${esc(nx.t)}</a>` : node === 'drill' ? '<a class="go wide" href="#/practice">К практике</a>' : '<a class="go wide" href="#/">К содержанию</a>') + (E.miss.length ? '<button class="alt wide" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt wide" type="button" data-again>Пройти ещё раз</button>' : '')}
       ${L && node !== 'drill' ? `<a class="lnk" style="justify-content:center" href="#/lesson/${L}">К уроку ${L}</a>` : ''}</div>`;
 }, mount(p, el){
+  if(S && S.end) sfx(S.end.pass ? 'win' : 'no');
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b || !S) return;
     if('fix' in b.dataset) startExtra('fix', S.L, S.end.miss);
