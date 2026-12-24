@@ -20,6 +20,7 @@ module.exports = function(){
     theory: TH, thstage: stage, dialogs: X.dialogs.map(d => Object.assign({}, d, { lines: d.lines.map(x => Object.assign({}, x, { g: x.who ? roles[x.who] || null : narr[d.L] || null })) })),
     ana: A.c, kru: Object.fromEntries(Object.entries(A.k).map(([k, v]) => [k, v.ru || ''])), gloss: t('095', 'GLOSS21'), why: t('046', 'WHY').map(w => [w[0].source, ...w.slice(1)]), sand: t('098', 'SAND27'), sit: t('081', 'SIT12'), who: t('081', 'CHAR12'), a1: cards, a1idx
   };
+  require('./fixes.js')(course);                     // правки только для новой страницы
   // какие разделы есть у урока: без загрузки содержания это нужно главной странице
   const plain = w => w.kind !== 'name' && w.kind !== 'sample', byHz = {}; D.words.forEach(w => { byHz[w.hz] = w; });
   const sentL = s => Math.max(...s.tokens.map(x => byHz[x].L)), HTONE = require('./tone-check.js');
@@ -38,8 +39,9 @@ module.exports = function(){
   const need = {}, add = (id, text) => { if(text && HZ.test(text)) need[id] = String(text).replace(/\s+/g, ''); };
   D.words.concat(D.sents).forEach(w => add(w.id, w.hz)); D.chars.forEach(c => add(c.own || !c.rep ? c.id : c.rep, c.own || !c.rep ? c.hz : (D.words.find(w => w.id === c.rep) || c).hz));
   D.qa.forEach(q => { add(q.id, q.hz); add(q.aid, q.ans[0].hz); });
+  course.theory.forEach(a => (a.ex || []).forEach(x => { if(x[3]) add(x[3], x[4]); }));
   X.dialogs.forEach(d => d.lines.forEach((x, i) => { const s = D.sents.find(q => norm(q.hz) === norm(x.hz)); if(!s) add('d' + d.L + '_' + i, x.hz); }));
   D.sgu.concat(D.gram, D.phon).forEach(e => { if(e.t === 'mc'){ if(e.hz || ZHONLY.test(e.opts[0])) add(e.id, e.opts[0]); } else add(e.id, e.pyp ? e.hza : e.ans[0].join('')); });
   course.gloss.forEach(g => { if(!byHz[g[0]] && !D.chars.some(c => c.hz === g[0])) add('nw' + g[0], g[0]); }); [...'妈麻马骂'].forEach(c => add('nw' + c, c));
-  return { course, meta, need, AIDX: AI.AIDX_V || AI.AIDX, ATIM: AT.ATIM_V || AT.ATIM, hw };
+  return { course, meta, need, AIDX: AI.AIDX_V || AI.AIDX, ATIM: AT.ATIM_V || AT.ATIM, hw: Object.fromEntries(D.chars.filter(c => hw[c.hz]).map(c => [c.hz, hw[c.hz]])) };   // hwdata отдаёт черты по одному знаку (Proxy), поэтому собираем обычный объект
 };
