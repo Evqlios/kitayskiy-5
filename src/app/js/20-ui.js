@@ -87,6 +87,7 @@ async function render(keep){
   let m = match(h); if(!m){ history.replaceState(null, '', '#/'); h = '#/'; m = match(h); }
   const [def, p] = m, tok = ++place.tok, same = place.hash === h;
   if(place.hash && !same){ if(place.def && place.def.leave) place.def.leave(); }
+  place.at = h;                                    // чей адрес сейчас прокручивается: заглушка нового экрана не должна стереть место на прежнем
   if(!keep) stopSound(); closeHits();
   if(def.course && !D){
     main.innerHTML = skeleton; document.body.toggleAttribute('data-bare', !!def.bare); if(!keep) scrollTo(0, 0);
@@ -105,7 +106,7 @@ async function render(keep){
 let first = true;
 const refresh = () => render(true);                // перерисовать на месте (пришли данные из облака, поменялась настройка)
 addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a){ forward = true; if(a.getAttribute('href') === location.hash){ e.preventDefault(); render(); } } }, true);
-addEventListener('scroll', () => { if(!first) scrolls[place.hash] = scrollY; }, { passive: true });
+addEventListener('scroll', () => { if(!first) scrolls[place.at] = scrollY; }, { passive: true });
 if('scrollRestoration' in history) history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => render());
 $('#skip').onclick = e => { e.preventDefault(); main.focus(); };

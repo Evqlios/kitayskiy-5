@@ -24,6 +24,7 @@ screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.
   drawTask();
 }, leave(){ taskEl = null; if(S && !S.end){ snapshot(); S = null; } } });
 
+const up1 = s => String(s).replace(/^[а-яё]/, c => c.toUpperCase());
 const okState = (on, t) => { const b = $('#ok', taskEl); b.disabled = !on; if(t) b.textContent = t; };
 const optHtml = o => o.zh ? `<span class="zh" lang="zh-CN">${esc(o.t)}</span>` : /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(o.t) && !/[а-яё]/i.test(o.t) ? `<span class="py">${esc(o.t)}</span>` : zhWrap(o.t);
 function drawTask(){
@@ -36,10 +37,10 @@ function drawTask(){
   if(t.k === 'show'){ box.innerHTML = '<div>' + showHtml(t) + '</div>'; okState(true, 'Дальше'); }
   else {
     const cond = (t.ctx ? `<p class="ctx">${zhWrap(t.ctx)}</p>${t.cpy && wide ? `<p class="py mut sm">${esc(t.cpy)}</p>` : ''}` : '')
-      + (t.ask ? `<p class="do">${esc(t.ask)}</p>` : '')
+      + (t.ask ? (t.q || t.hz && t.k !== 'build' ? `<p class="do">${esc(t.ask)}</p>` : `<h1 class="do">${esc(t.ask)}</h1>`) : '')
       + (t.ear ? `<div class="q">${sayBtn(t.play, { cls: 'big' })}${sayBtn(t.play, { slow: true })}${noSoundLink(t)}</div>` : '')
       + (t.hz && t.k !== 'build' ? `<div class="q"><h1 class="zh hz ${[...t.hz].length === 1 ? 'one' : ''}" lang="zh-CN">${esc(t.hz)}</h1>${t.play && !t.ear ? sayBtn(t.play) : ''}</div>` + (t.py && wide ? `<p class="py">${py(t.py)}</p>` : '') : '')
-      + (t.q ? `<h1>${zhWrap(t.q)}</h1>` : '') + (t.ru && t.k !== 'build' ? `<p>${esc(t.ru)}</p>` : '');
+      + (t.q ? `<h1>${zhWrap(up1(t.q))}</h1>` : '') + (t.ru && t.k !== 'build' ? `<p>${esc(t.ru)}</p>` : '');
     const ans = t.k === 'mc' ? `<ol class="ch">${t.opts.map((o, i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><em>${i + 1}</em><span><span class="o">${optHtml(o)}</span>${o.py && wide && o.zh ? `<small class="py">${esc(o.py)}</small>` : ''}</span></button></li>`).join('')}</ol>`
       : t.k === 'build' ? `<div class="lineup" id="lineup" aria-label="Твой ответ"></div><div class="pool" id="pool">${t.tiles.map((x, i) => `<button type="button" class="tl ${HZ_RE.test(x.t) ? 'zh' : 'lat'}" data-p="${i}" ${HZ_RE.test(x.t) ? 'lang="zh-CN"' : ''}>${esc(x.t)}${x.py && wide ? `<small>${esc(x.py)}</small>` : ''}</button>`).join('')}</div>`
       : `<div><label class="sr" for="tw">Пиньинь</label><input class="tw" id="tw" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ni3 hao3"></div>`;
@@ -92,7 +93,7 @@ function okClick(){
     if(ok || tries){ box.classList.add(ok ? 'fix' : 'err'); $$('button', taskEl).forEach(b => { if(b.classList.contains('tl')) b.disabled = true; }); return verdict(ok, '', ok && tries > 0); }
     tries = 1; box.classList.add('err'); const a = t.acc.slice().sort((x, y) => pre(y, got) - pre(x, got))[0], n = pre(a, got);
     $$('.tl', box).forEach((b, k) => b.classList.add(k < n ? 'v' : 'x')); okState(false); sfx('no');
-    const h = $('.note', taskEl); if(h) h.remove(); $('#ans').insertAdjacentHTML('beforeend', `<div class="note f" role="status"><b>Пока не так</b><p>${got.length < a.length && n === got.length ? 'Начало верное, не хватает слов.' : n ? `Верно ${count(n, 'первая плитка', 'первые плитки', 'первых плиток').replace(/^1 /, '')}, дальше поменяй порядок.` : 'С первого места стоит другое.'} Есть ещё одна попытка.</p></div>`); return;
+    const h = $('.note', taskEl); if(h) h.remove(); $('#ans').insertAdjacentHTML('beforeend', `<div class="note f" role="status"><b>Пока не так</b><p>${got.length < a.length && n === got.length ? 'Начало верное, не хватает слов.' : n ? `Верно ${count(n, 'первая плитка', 'первые плитки', 'первых плиток').replace(/^1 /, '')}, дальше поменяй порядок.` : 'На первом месте должно быть другое слово.'} Есть ещё одна попытка.</p></div>`); return;
   }
   const v = $('#tw').value, w = wById[t.gid], r = checkPy(w, v), ok = r === 'ok' || (t.alt && norm27(v) === norm27(t.alt)) || (t.loose && r === 'tone');
   $('#tw').readOnly = true; $('#tw').classList.add(ok ? 'fix' : 'err'); verdict(ok, r === 'tone' && !ok ? 'Буквы верны, ошибка только в тоне.' : r === 'tone' ? 'Звуки верны. Тоны: ' + t.shown + '.' : '');

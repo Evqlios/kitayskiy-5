@@ -65,7 +65,7 @@ function analysis(it){
     if(a.hint) rows.push(['Как запомнить', zhWrap(a.hint)]);
     if(a.rad && !(a.parts && a.parts.includes(a.rad)) && a.rad !== a.sem) rows.push(['Ключ', name(a.rad)]);
   } else if(it.hz.length > 1){
-    const cs = [...it.hz]; if(cs.every(c => cByHz[c])) cs.forEach(c => rows.push([`<span class="zh">${esc(c)}</span>`, py(cByHz[c].py) + ' ' + esc(LIT[c] ? LIT[c].m : cByHz[c].ru)]));
+    const cs = [...it.hz]; if(cs.every(c => cByHz[c])) [...new Set(cs)].forEach(c => rows.push([`<span class="zh">${esc(c)}</span>`, py(cByHz[c].py) + ' ' + esc(LIT[c] ? LIT[c].m : cByHz[c].ru)]));
   }
   return rows;
 }

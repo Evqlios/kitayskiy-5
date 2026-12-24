@@ -29,7 +29,7 @@
 .tb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 4px;color:var(--mut);font-variant-numeric:tabular-nums}.tb .ico{color:var(--mut);margin-right:-10px}
 .tb>span{display:flex;align-items:center;gap:4px}
 .ln{height:2px;background:var(--rule);margin-bottom:4px}.ln i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transition:transform .3s var(--ease)}
-.pst{padding:9px 0;border-bottom:1px solid var(--rule);display:flex;gap:12px;justify-content:space-between;font-size:var(--fs);color:var(--mut)}.pst .zh{font-size:19px}.pst .o{color:var(--ok);font-weight:600}.pst .f{color:var(--bad);font-weight:600}.pst span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pst{padding:9px 0;border-bottom:1px solid var(--rule);display:flex;gap:12px;justify-content:space-between;font-size:var(--fs);color:var(--mut)}.pst .zh{font-size:19px}.pst .o{color:var(--ok);font-weight:600}.pst .f{color:var(--bad);font-weight:600}.pst span:last-child{flex:none}.pst span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:12px 0 20px}.sheet>div:last-child{padding-bottom:4px}
 .sheet h1{font-size:27px;letter-spacing:-.01em;line-height:1.25;text-wrap:pretty}.sheet .do{color:var(--mut);font-size:16px;margin-bottom:4px}
 .sheet .hz{font-size:clamp(34px,11vw,50px);line-height:1.2}.sheet .one{font-size:88px;line-height:1.1}.sheet .ctx{font-size:var(--f);margin-bottom:10px;white-space:pre-line}
@@ -75,4 +75,9 @@ table.rt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.
 main:has(.home){max-width:1120px}.home{display:grid;grid-template-columns:1fr 1fr;gap:0 72px;align-items:start}.ha{grid-area:1/1}.hc{grid-area:2/1}.hb{grid-area:1/2/3/3;padding-top:4px}.hb>:first-child{margin-top:26px}
 .idx{float:left;top:28px;width:150px;margin:40px 0 0 -190px;flex-direction:column;gap:2px;border:0;padding:0;overflow:visible}.idx+.doc{padding-top:0}
 }
+/* в занятии внизу стоит кнопка и разбор: уведомление показываем сверху, чтобы их не закрыть */
+[data-bare] #toast{bottom:auto;top:calc(56px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px)}[data-bare] #toast.show{transform:translate(-50%,0)}
+.ch .e button,.ch .r button{background:none}.ch .e em{background:var(--bad);border-color:var(--bad);color:var(--bg)}.ch .r em{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.wt{table-layout:fixed}.wt td:first-child{width:31%}.wt .w{white-space:normal;word-break:normal;padding-right:8px}.wt .w a{min-width:44px;min-height:44px}
+.lr{min-height:44px}.sheet h1.do,#wb h1.do{font-weight:400;letter-spacing:0;line-height:1.55;font-size:16px;color:var(--mut)}
 }

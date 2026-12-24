@@ -18,7 +18,7 @@ const pollPage = require('./poll_page.cjs');
       fs.createReadStream(path.join(cur.ROOT,name)).pipe(res);
       return;
     }
-    if (!['index.html',cur.NAME,'next.html'].includes(name)) { res.writeHead(404).end(); return; }
+    if (!['index.html',cur.NAME].includes(name)) { res.writeHead(404).end(); return; }
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
     fs.createReadStream(path.join(cur.ROOT,name)).pipe(res);
   });
@@ -34,7 +34,7 @@ const pollPage = require('./poll_page.cjs');
       page.setDefaultTimeout(4500);
       const errors = [];
       page.on('pageerror',e=>errors.push(e.message));
-      const file = colorScheme==='light'?'index.html':'next.html';
+      const file = colorScheme==='light'?'index.html':cur.NAME;
       await page.goto(new URL(file,process.env.A1_FILE ? cur.URL : base).href);
       const entry = page.locator('.a1-entry'), root = page.locator('#oral-a1');
       async function layout(stage) {
