@@ -77,7 +77,9 @@ main:has(.home){max-width:1120px}.home{display:grid;grid-template-columns:1fr 1f
 }
 /* в занятии внизу стоит кнопка и разбор: уведомление показываем сверху, чтобы их не закрыть */
 [data-bare] #toast{bottom:auto;top:calc(56px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px)}[data-bare] #toast.show{transform:translate(-50%,0)}
-.ch .e button,.ch .r button{background:none}.ch .e em{background:var(--bad);border-color:var(--bad);color:var(--bg)}.ch .r em{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.ch .e button,.ch .r button{background:none;box-shadow:none}
+/* длинные фразы переносим по правилам китайской типографики: точка и запятая не уходят в начало строки */
+.ch .zh,.sheet h1.zh,.sheet h1 .zh,.note .zh{word-break:normal;line-break:strict}.ch .e em{background:var(--bad);border-color:var(--bad);color:var(--bg)}.ch .r em{background:var(--ok);border-color:var(--ok);color:var(--bg)}
 .wt{table-layout:fixed}.wt td:first-child{width:31%}.wt .w{white-space:normal;word-break:normal;padding-right:8px}.wt .w a{min-width:44px;min-height:44px}
 .lr{min-height:44px}.sheet h1.do,#wb h1.do{font-weight:400;letter-spacing:0;line-height:1.55;font-size:16px;color:var(--mut)}
 }

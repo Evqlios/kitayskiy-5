@@ -18,7 +18,7 @@
 <script>try{var t=localStorage.getItem('hz5th')||'auto';if(t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="preload" href="app/golos.b1226f1714.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/notosc.5d4038ba16.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="app/app.693c361259.js"></script>
+<script defer src="app/app.2d8ea2db8c.js"></script>
 <style>
 @layer tokens, base, components, screens;
 @font-face{font-family:"Golos Text";src:url(app/golos.b1226f1714.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -213,7 +213,8 @@ main:has(.home){max-width:1120px}.home{display:grid;grid-template-columns:1fr 1f
 .idx{float:left;top:28px;width:150px;margin:40px 0 0 -190px;flex-direction:column;gap:2px;border:0;padding:0;overflow:visible}.idx+.doc{padding-top:0}
 }
 [data-bare] #toast{bottom:auto;top:calc(56px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px)}[data-bare] #toast.show{transform:translate(-50%,0)}
-.ch .e button,.ch .r button{background:none}.ch .e em{background:var(--bad);border-color:var(--bad);color:var(--bg)}.ch .r em{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.ch .e button,.ch .r button{background:none;box-shadow:none}
+.ch .zh,.sheet h1.zh,.sheet h1 .zh,.note .zh{word-break:normal;line-break:strict}.ch .e em{background:var(--bad);border-color:var(--bad);color:var(--bg)}.ch .r em{background:var(--ok);border-color:var(--ok);color:var(--bg)}
 .wt{table-layout:fixed}.wt td:first-child{width:31%}.wt .w{white-space:normal;word-break:normal;padding-right:8px}.wt .w a{min-width:44px;min-height:44px}
 .lr{min-height:44px}.sheet h1.do,#wb h1.do{font-weight:400;letter-spacing:0;line-height:1.55;font-size:16px;color:var(--mut)}
 }

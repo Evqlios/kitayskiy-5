@@ -24,7 +24,7 @@ screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.
   drawTask();
 }, leave(){ taskEl = null; if(S && !S.end){ snapshot(); S = null; } } });
 
-const up1 = s => String(s).replace(/^[а-яё]/, c => c.toUpperCase());
+const up1 = s => String(s).replace(/^[а-яё]/, c => c.toUpperCase()).replace(/[,;]$/, '');   // фразы вырезаны из диалогов: с большой буквы и без запятой в конце
 const okState = (on, t) => { const b = $('#ok', taskEl); b.disabled = !on; if(t) b.textContent = t; };
 const optHtml = o => o.zh ? `<span class="zh" lang="zh-CN">${esc(o.t)}</span>` : /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(o.t) && !/[а-яё]/i.test(o.t) ? `<span class="py">${esc(o.t)}</span>` : zhWrap(o.t);
 function drawTask(){
