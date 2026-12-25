@@ -13,13 +13,15 @@ function partWords(L, k){
 }
 // ближайший непройденный раздел одного вида, начиная с текущего урока
 function nextOf(test){ const nx = nextNode() || nextNode(1); if(!nx) return null; for(const l of lessonsOf(semOf(nx.L))) if(l.L >= nx.L) for(const [n] of nodesOf(l.L)) if(test(n) && !nodeStars(l.L, n)) return { L: l.L, n }; return null; }
+// бамбуковая книга для «Повторения»; пока её рисунка нет, стоит облако
+const REV_ART = hasArt('slips') ? 'slips' : 'cloud2';
 /* Три дела на сегодня. Числа те же, что откроются в занятии: слова считает partWords, очередь повторения — revPlan. */
 function todayPlan(){
   const w = nextOf(isIntro), a = nextOf(n => n === 'listen'), rp = revPlan(curSem()), due = dueAll(curSem()), rn = rp.w + rp.r;
   return [
     w ? { k: 'words', t: 'Новые слова', s: count(partWords(w.L, partNo(w.n)), 'слово', 'слова', 'слов') + ', урок ' + w.L, h: `#/task/${w.L}/${w.n}`, art: 'cup' } : { k: 'words', t: 'Новые слова', s: 'все слова пройдены', h: '#/cards', art: 'cup' },
     a ? { k: 'listen', t: 'Аудирование', s: count(nodeTime(a.L, 'listen'), 'минута', 'минуты', 'минут') + ', урок ' + a.L, h: `#/task/${a.L}/listen`, art: 'mic' } : { k: 'listen', t: 'Аудирование', s: 'разделы пройдены, есть практика', h: '#/practice', art: 'mic' },
-    rn ? { k: 'rev', t: 'Повторение', s: [rp.w ? count(rp.w, 'слово', 'слова', 'слов') : '', rp.r ? count(rp.r, 'правило', 'правила', 'правил') : ''].filter(Boolean).join(' и ') + (due > rn ? ' из ' + due : ''), h: '#/task/0/rev', art: 'slips' } : { k: 'rev', t: 'Повторение', s: seenIds().length ? 'на сегодня всё' : 'пока нечего', h: '#/cards', art: 'slips' }
+    rn ? { k: 'rev', t: 'Повторение', s: [rp.w ? count(rp.w, 'слово', 'слова', 'слов') : '', rp.r ? count(rp.r, 'правило', 'правила', 'правил') : ''].filter(Boolean).join(' и ') + (due > rn ? ' из ' + due : ''), h: '#/task/0/rev', art: REV_ART } : { k: 'rev', t: 'Повторение', s: seenIds().length ? 'на сегодня всё' : 'пока нечего', h: '#/cards', art: REV_ART }
   ];
 }
 function markDay(k){ const o = lsJson('hz5day', {}), a = o.d === today() ? o.k || [] : []; if(!a.includes(k)) a.push(k); lsSet('hz5day', JSON.stringify({ d: today(), k: a })); }
@@ -34,7 +36,7 @@ screen('', { wide: true, title: () => 'Главная', view(){
     <p class="zp">${zh(l.zh)}<span class="py">${esc(TITLE_PY[L])}</span></p>${bar(pct(x.done, x.total))}${lessonBar(L)}${go1}
     ${fresh ? `<div class="more1"><a class="lnk" href="#/task/0/place">Уже учил: найти свой урок</a><button class="lnk" type="button" data-in>Войти через Google</button></div>` : ''}</div></section>
     <div class="dayh"><h2>На сегодня</h2>${fresh ? '' : `<span class="mut sm">Сегодня ${count(a, 'минута', 'минуты', 'минут')} из ${goalMin()}</span>`}<a class="lnk" href="#/lesson/${L}/tasks">Все задания${SVG.up}</a></div>
-    <div class="day">${p.map(c => `<a class="tc" href="${c.h}" data-k="${c.k}">${art(c.art)}<h3>${c.t}</h3><p>${esc(c.s)}</p>${circ}</a>`).join('')}</div>`;
+    <div class="day">${p.map(c => `<a class="tc" href="${c.h}" data-k="${c.k}">${art(c.art, c.art === 'cloud2' ? 'wd' : '')}<h3>${c.t}</h3><p>${esc(c.s)}</p>${circ}</a>`).join('')}</div>`;
 }, mount(p, el){
   el.addEventListener('click', e => { if(e.target.closest('[data-in]')) signIn(); });
   // лёгкий параллакс: печать и дракон чуть смещаются за указателем. Только мышь и только если система не просит «меньше движения»

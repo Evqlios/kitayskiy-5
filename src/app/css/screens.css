@@ -21,9 +21,9 @@
 .tc:active{transform:scale(.985)}
 .tc h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.1}.tc p{font-size:var(--fs);margin-top:4px;line-height:1.3}.tc .circ{margin-top:auto}
 .tc:first-child h3{font-size:26px}
-.tc>*{position:relative}.tc .art{position:absolute;right:0;bottom:0;height:62%;width:auto;transition:transform var(--t-move) var(--ease)}.tc:first-child .art{height:96%;right:8px}
+.tc>*{position:relative}.tc .art{position:absolute;right:0;bottom:0;height:62%;width:auto;transition:transform var(--t-move) var(--ease)}.tc:first-child .art{height:96%;right:8px}.tc .art.wd{height:auto;width:66%;right:-6%;bottom:14px}
 @media(hover:hover){.tc:hover .art{transform:translateY(-5px)}}
-@media(min-width:700px) and (max-width:999px){.hero .pic{height:clamp(320px,34vh,420px)}.pic .dragon{left:0;top:0;width:100%;height:104%;object-fit:cover;object-position:0 14%}.pic .sealb{left:3%}.hero .go{width:auto}.day{grid-template-columns:repeat(3,1fr)}.tc:first-child{grid-column:auto}.tc,.tc:first-child{min-height:220px}.tc:first-child h3{font-size:22px}}
+@media(min-width:700px) and (max-width:999px){.hero .pic{height:clamp(320px,34vh,420px)}.pic .dragon{left:0;top:0;width:100%;height:104%;object-fit:cover;object-position:0 14%}.pic .sealb{left:3%}.hero .go{width:auto}.day{grid-template-columns:repeat(3,1fr)}.tc:first-child{grid-column:auto}.tc,.tc:first-child{min-height:220px}.tc:first-child h3{font-size:22px}.tc:first-child .art{height:62%}}
 @media(min-width:1000px){
 .hero{--tw:calc(41vw - max(var(--pad),50vw - var(--wide)/2 + var(--pad)));min-height:clamp(440px,calc(100vh - 430px),660px);padding-bottom:24px;display:flex;align-items:center}
 .hero .tx{width:var(--tw);padding-top:20px}
@@ -35,7 +35,8 @@
 .hero .go{width:auto;min-height:70px;padding:8px 38px;font-size:28px;margin-top:18px}.hero .go .ar{width:42px;height:30px}
 .dayh{margin:14px 0 12px;gap:0 24px}.dayh h2{font-size:46px}.dayh .mut{order:0;width:auto;font-size:18px}.dayh .lnk{font-size:20px}
 .day{grid-template-columns:repeat(3,1fr);gap:18px}.tc,.tc:first-child{grid-column:auto;min-height:clamp(210px,24vh,270px);padding:26px 26px 22px}
-.tc h3,.tc:first-child h3{font-size:clamp(26px,2.3vw,34px)}.tc p{font-size:21px}.tc .circ{width:48px;height:48px}.tc .art,.tc:first-child .art{height:94%;right:10px}
+.tc h3,.tc:first-child h3{font-size:clamp(26px,2.3vw,34px)}.tc p{font-size:21px}.tc .circ{width:48px;height:48px}.tc .art,.tc:first-child .art{height:94%;right:10px}.tc .art.wd{height:auto;width:64%;right:-4%;bottom:26px}
+@media(max-width:1279px){.tc .art,.tc:first-child .art{height:62%}}
 }
 /* ---------- курс ---------- */
 .ph{padding-top:22px}.ph h1{margin-top:12px}
@@ -157,9 +158,9 @@
 .wc{animation:in var(--t-move) var(--ease)}
 .wc .top1{min-height:clamp(330px,46vh,440px);margin-top:-14px}
 .wc .hz{font-size:clamp(170px,15vw,226px)}.wc .hz.n2{font-size:clamp(120px,10.6vw,160px)}.wc .hz.n3{font-size:clamp(92px,8vw,120px)}.wc .hz.n4{font-size:clamp(72px,6.2vw,94px)}.wc .hz.n5{font-size:clamp(58px,5vw,76px)}
-.wc .pr .py{font-size:46px}.wc .ru1{font-size:50px;max-width:9em}.wc .ru1.l{font-size:28px}.wc .fav{right:-10px;top:0}
-.wc .pic1{display:block;position:absolute;right:0;top:0;width:58%;height:100%;z-index:0}.wc .top1>:not(.pic1){position:relative;z-index:1}.wc .top1>.fav{position:absolute;z-index:2}
-.pic1 .sealb{position:absolute;right:6%;top:0;height:84%;width:auto}.pic1 .cup{position:absolute;right:0;bottom:0;width:100%;height:auto}
+.wc .pr .py{font-size:46px}.wc .ru1{font-size:clamp(30px,2.9vw,50px)}.wc .ru1.l{font-size:clamp(22px,1.8vw,28px)}.wc .ru1,.wc .meta{max-width:49%;hyphens:auto}.wc .fav{right:-10px;top:0}
+.wc .pic1{display:block;position:absolute;right:0;top:0;width:49%;height:100%;z-index:0}.wc .top1>:not(.pic1){position:relative;z-index:1}.wc .top1>.fav{position:absolute;z-index:2}
+.pic1 .sealb{position:absolute;right:6%;bottom:13%;width:86%;height:auto}.pic1 .cup{position:absolute;right:0;bottom:0;width:100%;height:auto}
 .exm .zh{font-size:40px}.exm p{font-size:21px}
 }
 /* ---------- занятие ---------- */
