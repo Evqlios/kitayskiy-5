@@ -1,7 +1,7 @@
 /* Собрано build/app.js из src/app/js. Править исходники, не этот файл. */
 (function(){
 'use strict';
-const FILES = {"course":"app/course.47f1b35a28.json","strokes":"app/strokes.1bca319fb1.json","writer":"app/hanzi-writer.17b11a1e02.js","firebase":"app/firebase.03535cd7e0.js","audio":{"bm":"app/au-bm.39059fb832.json","bn":"app/au-bn.ecb1ec49d6.json","bs":"app/au-bs.c0e446b1ce.json","em":"app/au-em.9a07347356.json","en":"app/au-en.d1f1c3f9ba.json","es":"app/au-es.4695d7d2a7.json","fm":"app/au-fm.d14d8fd877.json","fn":"app/au-fn.ad07099360.json","fs":"app/au-fs.a606b5824a.json","jm":"app/au-jm.a77f75374c.json","jn":"app/au-jn.756f2836ea.json","js":"app/au-js.7c69b2aa5f.json","ym":"app/au-ym.670bd7b4c1.json","yn":"app/au-yn.e1fd610747.json","ys":"app/au-ys.079b9320d1.json"},"extra":{"bm":"app/ex-bm.3f91f6c693.mp3","bn":"app/ex-bn.dd2cb1e4f9.mp3","bs":"app/ex-bs.14268949ba.mp3","em":"app/ex-em.e0a046451d.mp3","en":"app/ex-en.49f29b76e2.mp3","es":"app/ex-es.22341e32d5.mp3","fm":"app/ex-fm.0188949af2.mp3","fn":"app/ex-fn.27bccd6b6f.mp3","fs":"app/ex-fs.8143348914.mp3","jm":"app/ex-jm.4aedbe6d5a.mp3","jn":"app/ex-jn.b3dd002644.mp3","js":"app/ex-js.7f8cdc713f.mp3","ym":"app/ex-ym.168f7097df.mp3","yn":"app/ex-yn.8f359cd6d0.mp3","ys":"app/ex-ys.26490aa050.mp3"},"ver":"931b5fca8c","page":"next"},
+const FILES = {"course":"app/course.47f1b35a28.json","strokes":"app/strokes.1bca319fb1.json","writer":"app/hanzi-writer.17b11a1e02.js","firebase":"app/firebase.03535cd7e0.js","audio":{"bm":"app/au-bm.39059fb832.json","bn":"app/au-bn.ecb1ec49d6.json","bs":"app/au-bs.c0e446b1ce.json","em":"app/au-em.9a07347356.json","en":"app/au-en.d1f1c3f9ba.json","es":"app/au-es.4695d7d2a7.json","fm":"app/au-fm.d14d8fd877.json","fn":"app/au-fn.ad07099360.json","fs":"app/au-fs.a606b5824a.json","jm":"app/au-jm.a77f75374c.json","jn":"app/au-jn.756f2836ea.json","js":"app/au-js.7c69b2aa5f.json","ym":"app/au-ym.670bd7b4c1.json","yn":"app/au-yn.e1fd610747.json","ys":"app/au-ys.079b9320d1.json"},"extra":{"bm":"app/ex-bm.3f91f6c693.mp3","bn":"app/ex-bn.dd2cb1e4f9.mp3","bs":"app/ex-bs.14268949ba.mp3","em":"app/ex-em.e0a046451d.mp3","en":"app/ex-en.49f29b76e2.mp3","es":"app/ex-es.22341e32d5.mp3","fm":"app/ex-fm.0188949af2.mp3","fn":"app/ex-fn.27bccd6b6f.mp3","fs":"app/ex-fs.8143348914.mp3","jm":"app/ex-jm.4aedbe6d5a.mp3","jn":"app/ex-jn.b3dd002644.mp3","js":"app/ex-js.7f8cdc713f.mp3","ym":"app/ex-ym.168f7097df.mp3","yn":"app/ex-yn.8f359cd6d0.mp3","ys":"app/ex-ys.26490aa050.mp3"},"art":{"dragon":{"w":1521,"h":997,"f":"app/art-dragon.978f156e7f.webp","m":"app/art-dragon-m.2fb5e776cb.webp"},"seal":{"w":900,"h":900,"f":"app/art-seal.02368cba89.webp","m":"app/art-seal-m.02368cba89.webp"}},"ver":"a79e42cea1","page":"next"},
 META = {"lessons":[{"L":1,"ru":"Привет!","zh":"你好！","goal":"Поздороваться с учителем и классом: 你好, 老师好, 同学们好.","pg":"с. 2–4","words":12,"av":["intro","intro2","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":2,"ru":"Меня зовут Ван Цзямин","zh":"我是王家明","goal":"Назвать своё имя и представить других: 我叫…, 他/她是….","pg":"с. 8–10","words":6,"av":["intro","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":3,"ru":"Спасибо!","zh":"谢谢！","goal":"Поблагодарить, ответить на благодарность, попрощаться и спросить имя: 谢谢, 不客气, 再见, 你叫什么名字?","pg":"с. 15–17","words":7,"av":["intro","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":4,"ru":"Они — учащиеся?","zh":"她们是学生吗？","goal":"Задать вопрос «да/нет» с 吗 и ответить с 不: 她们是学生吗? 不, 他不是老师.","pg":"с. 21–23","words":7,"av":["intro","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":5,"ru":"Они — мои друзья","zh":"他们是我的朋友","goal":"Сказать, кто есть кто, с 是 и 的: 他们是我的朋友.","pg":"с. 28–30","words":14,"av":["intro","intro2","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"text"},{"L":6,"ru":"Кто он?","zh":"他是谁？","goal":"Спросить, кто это, и ответить, во что он играет: 他是谁? 他也打羽毛球吗? 不, 他打篮球.","pg":"с. 40–42","words":21,"av":["intro","intro2","intro3","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":1,"dlg":"dialog"},{"L":7,"ru":"Кто твой хороший друг?","zh":"谁是你的好朋友？","goal":"Рассказать о друзьях и о том, что у тебя есть: 有, 没有, 都, 和.","pg":"с. 47–49","words":14,"av":["intro","intro2","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":2,"dlg":"dialog"},{"L":8,"ru":"Сколько у тебя дисков на китайском языке?","zh":"你有几张中文光盘？","goal":"Спросить и назвать количество, показать «это / то» и спросить «чьё»: 几, 多少, 这, 那, 谁的.","pg":"с. 53–55","words":20,"av":["intro","intro2","intro3","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":3,"dlg":"dialog"},{"L":9,"ru":"Поздравляем с днём рождения!","zh":"祝你生日快乐！","goal":"Спросить, где кто находится, и поздравить с днём рождения: 在, 哪里, 祝你生日快乐.","pg":"с. 61–63","words":11,"av":["intro","intro2","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":4,"dlg":"dialog"},{"L":10,"ru":"Я сегодня очень рад","zh":"今天我很高兴","goal":"Сказать о настроении и о том, с кем ты: 很高兴, 跟…一起, 大家.","pg":"с. 68–70","words":14,"av":["intro","intro2","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":5,"dlg":"text"},{"L":11,"ru":"Сколько тебе лет?","zh":"你多大？","goal":"Спросить и назвать возраст и спросить о сестре или брате: 你多大？, 我15岁, 她几岁？, 你有没有妹妹？","pg":"с. 79–81","words":13,"av":["intro","intro2","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":12,"ru":"Из какой ты страны?","zh":"你从哪里来？","goal":"Познакомиться с новым человеком и пригласить в гости: 我姓…, 你呢？, 你从哪里来？, 欢迎你来我家玩.","pg":"с. 85–87","words":28,"av":["intro","intro2","intro3","intro4","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":13,"ru":"Я живу на улице Байшуцзе","zh":"我住在柏树街","goal":"Сделать заказ по телефону и назвать адрес: 您要什么？, 我要一份比萨饼, 我住在柏树街54号.","pg":"с. 93–95","words":23,"av":["intro","intro2","intro3","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":14,"ru":"Сколько человек в твоей семье?","zh":"你家有几口人？","goal":"Рассказать о составе семьи и о домашних животных: 你家有几口人？, 我家有三口人, 一只大狗, 还有一只小猫.","pg":"с. 100–102","words":9,"av":["intro","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"dialog"},{"L":15,"ru":"Мой папа — врач","zh":"我爸爸是医生","goal":"Рассказать о семье, профессии и о том, кому что нравится: 我爸爸是医生, 它们很喜欢…, 可是…不喜欢, 我还有….","pg":"с. 106–108","words":19,"av":["intro","intro2","intro3","listen","sign","tone","phon","gram","sent","sgu","test"],"topic":0,"dlg":"text"}],"words":[[1,1,""],[2,1,""],[3,1,""],[4,1,""],[5,1,""],[6,1,""],[7,1,""],[8,1,""],[9,1,""],[10,1,""],[11,1,"n"],[12,1,"n"],[13,1,"n"],[14,1,"s"],[15,1,"s"],[16,2,""],[17,2,""],[18,2,""],[19,2,""],[20,2,""],[21,2,""],[22,2,"n"],[23,2,"n"],[24,3,""],[25,3,""],[26,3,""],[27,3,""],[28,4,""],[29,4,""],[30,4,""],[31,4,""],[32,4,""],[33,4,""],[34,4,""],[35,5,""],[36,5,""],[37,5,""],[38,5,""],[39,5,""],[40,5,""],[41,5,""],[42,6,""],[43,6,""],[44,6,""],[45,6,""],[46,6,""],[47,6,""],[48,6,""],[49,6,""],[50,6,""],[51,6,""],[52,6,""],[53,6,""],[54,6,""],[55,6,""],[56,6,""],[57,6,""],[58,6,"s"],[59,6,"n"],[60,6,"n"],[61,7,""],[62,7,""],[63,7,""],[64,7,""],[65,7,""],[66,7,""],[67,7,""],[68,7,""],[69,7,"n"],[70,7,""],[71,7,""],[72,7,""],[73,7,"n"],[74,7,"n"],[75,8,""],[76,8,""],[77,8,""],[78,8,""],[79,8,""],[80,8,""],[81,8,""],[82,8,""],[83,8,""],[84,8,""],[85,8,""],[86,8,""],[87,8,""],[88,8,"n"],[89,9,""],[90,9,""],[91,9,""],[92,9,""],[93,9,""],[94,9,""],[95,9,""],[96,9,""],[97,9,"n"],[98,9,""],[99,9,""],[100,9,""],[101,10,""],[102,10,""],[103,10,""],[104,10,""],[105,10,""],[106,10,""],[107,10,""],[108,10,""],[109,10,""],[110,10,""],[111,10,""],[112,10,"s"],[113,10,"n"],[114,10,"n"],[115,11,""],[116,11,""],[117,11,""],[118,11,""],[119,11,""],[120,11,""],[121,11,""],[122,11,""],[123,11,""],[124,11,""],[125,11,""],[126,11,""],[127,11,""],[128,12,""],[129,12,""],[130,12,""],[131,12,""],[132,12,""],[133,12,""],[134,12,"n"],[135,12,"n"],[136,12,""],[137,12,""],[138,12,""],[139,12,""],[140,12,""],[141,12,""],[142,12,""],[143,12,""],[144,12,""],[145,12,""],[146,12,""],[147,12,""],[148,12,""],[149,12,""],[150,12,""],[151,12,""],[152,12,""],[153,12,""],[154,12,""],[155,12,""],[156,12,""],[157,12,""],[158,13,""],[159,13,""],[160,13,""],[161,13,""],[162,13,""],[163,13,""],[164,13,""],[165,13,""],[166,13,""],[167,13,""],[168,13,""],[169,13,""],[170,13,"n"],[171,13,""],[172,13,""],[173,13,""],[174,13,""],[175,13,""],[176,13,""],[177,13,""],[178,13,""],[179,13,""],[180,13,""],[181,14,""],[182,14,""],[183,14,""],[184,14,""],[185,14,""],[186,14,""],[187,14,""],[188,14,""],[189,14,""],[190,15,""],[191,15,""],[192,15,""],[193,15,""],[194,15,"n"],[195,15,"n"],[196,15,"n"],[197,15,"n"],[198,15,""],[199,15,""],[200,15,""],[201,15,""],[202,15,""],[203,15,""],[204,15,""],[205,15,""],[206,15,""],[207,15,""],[208,15,""],[209,15,""],[210,15,""],[211,15,""],[212,15,""],[213,1,""],[214,1,""],[215,3,""],[216,3,""],[217,3,""],[218,5,""],[219,5,""],[220,5,""],[221,5,""],[222,5,""],[223,5,""],[224,5,""],[225,6,""],[226,6,""],[227,6,""],[228,6,""],[229,6,""],[230,7,""],[231,7,""],[232,7,""],[233,8,""],[234,8,""],[235,8,""],[236,8,""],[237,8,""],[238,8,""],[239,8,""],[240,10,""],[241,10,""],[242,10,""],[243,13,""]],"rules":{"gr01":1,"gr02":1,"gr03":1,"gr04":1,"gr05":2,"gr06":2,"gr07":2,"gr08":2,"gr09":3,"gr10":3,"gr11":3,"gr12":3,"gr13":4,"gr14":4,"gr15":4,"gr16":4,"gr17":4,"gr18":5,"gr19":5,"gr20":5,"gr21":5,"gr22":6,"gr23":6,"gr24":6,"gr25":6,"gr26":7,"gr27":7,"gr28":7,"gr29":8,"gr30":8,"gr31":9,"gr32":9,"gr33":9,"gr34":10,"gr35":10,"gr36":10,"gr37":10,"gr38":11,"gr39":11,"gr40":11,"gr41":11,"gr42":11,"gr43":12,"gr44":12,"gr45":12,"gr46":12,"gr47":12,"gr48":13,"gr49":13,"gr50":13,"gr51":13,"gr52":13,"gr53":14,"gr54":14,"gr55":14,"gr56":14,"gr57":14,"gr58":15,"gr59":15,"gr60":15,"gr61":15,"gr62":15,"gr63":1,"gr64":1,"gr65":1,"gr66":1,"gr67":2,"gr68":2,"gr69":2,"gr70":2,"gr71":3,"gr72":3,"gr73":3,"gr74":3,"gr75":4,"gr76":4,"gr77":4,"gr78":5,"gr79":5,"gr80":5,"gr81":5,"gr82":6,"gr83":6,"gr84":6,"gr85":7,"gr86":7,"gr87":7,"gr88":7,"gr89":7,"gr90":8,"gr91":8,"gr92":8,"gr93":8,"gr94":8,"gr95":8,"gr96":9,"gr97":9,"gr98":9,"gr99":9,"gr100":9,"gr101":10,"gr102":10,"gr103":10,"gr104":10,"gr105":11,"gr106":11,"gr107":11,"gr108":12,"gr109":12,"gr110":12,"gr111":13,"gr112":13,"gr113":13,"gr114":14,"gr115":14,"gr116":14,"gr117":15,"gr118":15,"gr119":15,"pn01":2,"pn02":2,"pn03":2,"pn04":2,"pn05":2,"pn06":2,"pn07":2,"pn08":2,"pn09":3,"pn10":3,"pn11":3,"pn12":3,"pn13":3,"pn14":3,"pn15":3,"pn16":4,"pn17":4,"pn18":4,"pn19":4,"pn20":4,"pn21":4,"pn22":4,"pn23":5,"pn24":6,"pn25":6,"pn26":5,"pn27":6,"pn28":5,"pn29":5,"pn30":6,"pn31":6,"pn32":6,"pn33":6,"pn34":6,"pn35":6,"pn36":6,"pn37":7,"pn38":7,"pn39":7,"pn40":7,"pn41":7,"pn42":8,"pn43":8,"pn44":8,"pn45":8,"pn46":9,"pn47":9,"pn48":9,"pn49":9,"pn50":9,"pn51":9,"pn52":10,"pn53":10,"pn54":10,"pn55":10,"pn56":10,"pn58":11,"pn59":11,"pn60":11,"pn61":12,"pn63":12,"pn64":12,"pn65":12,"pn66":13,"pn67":13,"pn68":13,"pn69":13,"pn70":14,"pn71":14,"pn72":14,"pn73":14,"pn74":15,"pn75":15,"pn76":15,"pn77":15,"pn78":15,"pn79":1,"pn80":1,"pn81":1,"pn82":1,"pn83":1,"pn84":1},"parts":[[1,5,"Давайте познакомимся","我们认识一下儿"],[6,10,"Мои друзья","我的朋友"],[11,15,"Я и моя семья","我和我的家"]],"n":{"sgu":566,"gram":119,"phon":82,"sents":179}};
 
 /* Мелкие помощники, которыми пользуются все остальные файлы. Библиотек нет. */
@@ -1231,7 +1231,7 @@ async function push(){
 function wipeLocal(uid){
   if(Object.keys(st.prog).length) lsSet('hz5bak', JSON.stringify({ uid, t: Date.now(), st }));
   Object.keys(st).forEach(k => { if(!LOCAL_ONLY.has(k)) delete st[k]; });
-  extraFields = {}; st.prog = {}; st._ts = 0; lsDel('hz5rs'); lsDel(RS_KEY);
+  extraFields = {}; favSet({}); st.prog = {}; st._ts = 0; lsDel('hz5rs'); lsDel(RS_KEY);
 }
 const stSig = () => JSON.stringify(st, (k, v) => k === '_ts' || k === 'act' || k === 'wk' ? undefined : v);   // секунды занятия идут всегда, перерисовывать из-за них нечего
 const quietRefresh = () => { if(!S && !document.body.hasAttribute('data-bare')) refresh(); };   // занятия, карточки и письмо не перерисовываем: пропал бы начатый ответ
@@ -1249,7 +1249,7 @@ async function pullMerge(){
     if(stale()) return;
     if(snap.exists()){
       const raw = JSON.parse(snap.data().data || '{}'), remote = cleanState(raw), merged = mergeState(st, remote);   // облако проходит тот же фильтр, что и память браузера
-      Object.keys(raw).forEach(k => { if(!KNOWN.has(k) && !(k in extraFields)) extraFields[k] = raw[k]; });
+      Object.keys(raw).forEach(k => { if(!KNOWN.has(k) && !(k in extraFields)) extraFields[k] = raw[k]; }); favMerge(raw.fav);
       Object.keys(st).forEach(k => { if(!(k in merged)) delete st[k]; }); Object.assign(st, merged); st._ts = Math.max(st._ts || 0, remote._ts || 0);
       if((st.reset || 0) > reset0){ lsDel('hz5rs'); lsDel(RS_KEY); }
       saveLocal(); if(stSig() !== before) changed = true;
@@ -1656,18 +1656,32 @@ function lcsMark(target, said){
   return hit;
 }
 
-/* Общие части интерфейса: адреса экранов, пиньинь с тонами, кнопка звука, сообщения, окна, поиск внизу. */
-const main = $('#main'), hitsBox = $('#hits'), find = $('#find'), cont = $('#cont');
+/* Общие части интерфейса: адреса экранов, пиньинь, кнопка звука, гравюры, сообщения, окна, шапка с разделами. */
+const main = $('#main'), wide = matchMedia('(min-width:1000px)');   // wide: горизонтальная шапка и экраны в две колонки
+const svg = (d, c, vb) => `<svg class="${c || ''}" viewBox="${vb || '0 0 24 24'}" aria-hidden="true">${d}</svg>`;
 const SVG = {
-  spk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M17.5 9q2.5 3 0 6"/></svg>',
-  slow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M18 10v4M21.5 10v4"/></svg>',
-  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>'
+  spk: svg('<path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M17 9.5q2 2.5 0 5M19.8 7q3.700 5 0 10"/>'),
+  slow: svg('<path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M18 10v4M21.5 10v4"/>'),
+  flag: svg('<path d="M6 21V4h11l-2 4 2 4H6"/>'), stop: svg('<path d="M7 7h10v10H7z"/>'),
+  ar: svg('<path d="M2 11h25M18 2l9 9-9 9"/>', 'ar', '0 0 30 22'), up: svg('<path d="M4 18 20 2M7 2h13v13"/>', 'ar', '0 0 24 20'), back: svg('<path d="M28 11H3M12 2l-9 9 9 9"/>', 'ar', '0 0 30 22'),
+  ok: svg('<path d="m4 12.5 5.5 5.5L20 6.5"/>'), find: svg('<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5.5 5.5"/>'), fav: svg('<path d="M5 3h14v22l-7-6-7 6z"/>', '', '0 0 24 28'),
+  me: svg('<circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-5 4-7 8-7s7.4 2 8 7"/>')
 };
+const circ = '<span class="circ">' + SVG.ar + '</span>', tick = '<span class="ck">' + SVG.ok + '</span>';
+/* Гравюра из src/app/art. Нет рисунка в списке — пустая строка. Телефону отдаём файл поменьше. Картинки украшают, поэтому alt пустой. */
+const bigArt = matchMedia('(min-width:700px)');
+const hasArt = n => !!FILES.art[n];
+const art = (n, cls, first) => { const a = FILES.art[n]; return a ? `<img class="art ${cls || ''}" src="${bigArt.matches ? a.f : a.m}" width="${a.w}" height="${a.h}" alt="" decoding="async" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}>` : ''; };
+/* Крупный заголовок с красной точкой. Если название кончается на «!» или «?», красным становится сам знак. Последнее слово и знак не разрываются. */
+function dotted(t){
+  const m = /^(.*?)([!?])?$/.exec(String(t).trim()), w = m[1].replace(/ —/g, '\u00a0—').replace(/(^| )(с|в|у|на|из|я|и) (?=\S)/gi, '$1$2\u00a0').split(' '), last = w.pop();
+  return (w.length ? esc(w.join(' ')) + ' ' : '') + `<span class="nb">${esc(last)}${m[2] ? `<i class="pt">${m[2]}</i>` : '<i class="dot"></i>'}</span>`;
+}
+const lenCls = t => { const n = String(t).length; return n <= 11 ? 's' : n <= 22 ? 'm' : n <= 30 ? 'l' : 'xl'; };   // длинные названия уроков набираем мельче
 /* ---- пиньинь и иероглифы ---- */
 const toneOf = s => { const d = String(s).normalize('NFD'); return /\u0304/.test(d) ? 1 : /\u0301/.test(d) ? 2 : /\u030c/.test(d) ? 3 : /\u0300/.test(d) ? 4 : 0; };
 const SYLL = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![a-zāáǎàēéěèīíǐìōóǒòūúǔù]))?/gi;
-// цвет по тону для каждого слога; буквы, которые не складываются в слог, остаются как есть
+// номер тона в классе слога (t1–t4, t0): цветом тоны не красим, на сайте три цвета; буквы, которые не складываются в слог, остаются как есть
 const py = s => esc(s).replace(SYLL, m => `<span class="t${toneOf(m)}">${m}</span>`);
 // слоги известны точно (w.syl), пробелы и дефисы берём из записи слова (w.disp): zǎoshang hǎo, а не zǎoshanghǎo
 const pyW = w => {
@@ -1726,8 +1740,11 @@ function ask(title, html, btns){
 const sw = (name, cur, opts, label) => `<div class="sw" role="group" aria-label="${esc(label || name)}" data-sw="${name}">${opts.map(([v, t, s]) => `<button type="button" aria-pressed="${String(v) === String(cur)}" data-v="${v}">${esc(t)}${s ? ` <small>${esc(s)}</small>` : ''}</button>`).join('')}</div>`;
 const tgl = (name, on, t, s) => `<button type="button" class="tgl" role="switch" aria-checked="${!!on}" data-tgl="${name}"><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span><i></i></button>`;
 const sel = (name, cur, opts, label) => `<label class="lb" for="f-${name}">${esc(label)}</label><select class="fld" id="f-${name}" data-sel="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-const back = (href, t) => `<a class="back" href="${href}">← ${esc(t)}</a>`;
-const head = (t, p, href, bt) => back(href || '#/', bt || 'Содержание') + `<header class="head"><h1 tabindex="-1">${t}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
+const back = (href, t) => `<a class="back" href="${href}">${SVG.back}${esc(t)}</a>`;
+// назад по умолчанию ведёт в корень раздела, а на самом корне кнопки нет
+const ROOT = { course: ['#/course', 'Программа'], dict: ['#/dict', 'Словарь'], practice: ['#/practice', 'Практика'], progress: ['#/report', 'Прогресс'] };
+const up = () => { const r = ROOT[SEC[location.hash.split('/')[1] || '']]; return r && r[0] !== location.hash ? back(r[0], r[1]) : ''; };
+const head = (t, p, href, bt) => (href ? back(href, bt) : up()) + `<header class="head"><h1 tabindex="-1">${t}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
 const empty = (t, p, btn) => `<div class="empty"><b>${esc(t)}</b>${p}</div>${btn || ''}`;
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const bar = (p, ok) => `<div class="bar ${ok ? 'ok' : ''}"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
@@ -1742,7 +1759,7 @@ function wire(el, on){
 }
 
 /* ---- экраны ----
-   screen('lesson/:L', { bare, course, title, view(params, el) }). course: экрану нужно содержание курса; bare: без нижней строки.
+   screen('lesson/:L', { bare, wide, course, title, view(params, el) }). course: экрану нужно содержание курса; bare: без шапки и разделов; wide: во всю ширину.
    view возвращает разметку или null (если ушли на другой экран); mount вызывается после вставки. leave — перед уходом. */
 const ROUTES = [];
 const screen = (path, o) => ROUTES.push([path.split('/'), o]);
@@ -1761,20 +1778,20 @@ async function render(keep){
   const [def, p] = m, tok = ++place.tok, same = place.hash === h;
   if(place.hash && !same){ if(place.def && place.def.leave) place.def.leave(); }
   place.at = h;                                    // чей адрес сейчас прокручивается: заглушка нового экрана не должна стереть место на прежнем
-  if(!keep) stopSound(); closeHits();
+  if(!keep) stopSound();
   if(def.course && !D){
-    main.innerHTML = skeleton; document.body.toggleAttribute('data-bare', !!def.bare); if(!keep) scrollTo(0, 0);
+    main.innerHTML = skeleton; document.body.toggleAttribute('data-bare', !!def.bare); document.body.toggleAttribute('data-wide', !!def.wide); topSync(); if(!keep) scrollTo(0, 0);
     try{ await needCourse(); }
     catch(e){ if(tok !== place.tok) return; main.innerHTML = head('Не загрузилось') + `<div class="fail"><b>Содержание урока не пришло по сети.</b><p>Прогресс цел. Проверь связь и попробуй ещё раз.</p></div><button class="go" type="button" id="retry">Повторить</button>`; place.hash = h; place.def = def; document.body.removeAttribute('data-bare'); $('#retry').onclick = () => render(); return; }
     if(tok !== place.tok) return;
   }
-  place.hash = h; place.def = def; document.body.toggleAttribute('data-bare', !!def.bare); main.onclick = null;
+  place.hash = h; place.def = def; document.body.toggleAttribute('data-bare', !!def.bare); document.body.toggleAttribute('data-wide', !!def.wide); main.onclick = null;
   const el = document.createElement('div'); el.className = def.cls || ''; const html = def.view(p, el); if(html == null) return;
   el.innerHTML = html;
   // длинный экран: первым кадром верстаем только видимое, остальное — сразу после него (отклик на касание короче). При «Назад» верстаем всё: нужна точная высота
   if(forward && !keep){ el.classList.add('cv'); requestAnimationFrame(() => setTimeout(() => el.classList.remove('cv'))); }
-  main.replaceChildren(el); if(def.mount) def.mount(p, el); contSync();
-  const t = $('h1', el); document.title = (def.title ? def.title(p) : t ? t.textContent : 'Китайский') + ' · Китайский';
+  main.replaceChildren(el); if(def.mount) def.mount(p, el); topSync();
+  const t = $('h1', el); document.title = (def.title ? def.title(p) : t ? t.textContent : 'HÀNZÌ') + ' · HÀNZÌ';
   if(keep) return;
   scrollTo(0, forward ? 0 : scrolls[h] || 0); if(!first && t){ t.tabIndex = -1; t.focus({ preventScroll: true }); } first = false; forward = false;
 }
@@ -1782,153 +1799,205 @@ let first = true;
 const refresh = () => render(true);                // перерисовать на месте (пришли данные из облака, поменялась настройка)
 addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a){ forward = true; if(a.getAttribute('href') === location.hash){ e.preventDefault(); render(); } } }, true);
 addEventListener('scroll', () => { if(!first) scrolls[place.at] = scrollY; }, { passive: true });
+// поменять адрес, не перерисовывая экран: выбран другой урок или слово в соседнем списке
+const setHash = h => { scrolls[h] = scrollY; history.replaceState(null, '', h); place.hash = place.at = h; topSync(); };
+wide.addEventListener('change', () => { if(place.def && place.def.split) refresh(); });
 if('scrollRestoration' in history) history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => render());
 $('#skip').onclick = e => { e.preventDefault(); main.focus(); };
 
 /* ---- тема ---- */
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){ const t = st.theme || 'auto', d = t === 'dark' || (t === 'auto' && darkMq.matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; $('meta[name=theme-color]').content = d ? '#14161B' : '#ffffff'; lsSet('hz5th', t); }
+function applyTheme(){ const t = st.theme || 'auto', d = t === 'dark' || (t === 'auto' && darkMq.matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; $('meta[name=theme-color]').content = d ? '#101010' : '#F8F7F2'; lsSet('hz5th', t); }
 applyTheme(); if(darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
 
-/* ---- нижняя строка: поиск по словам, урокам и разделам; рядом «Продолжить» ---- */
-const PLACES = [['Повторение', 'повторить слова срок', '#/task/0/rev'], ['Практика по видам заданий', 'упражнения тренировка слух тоны', '#/practice'], ['Словарь', 'слова знаки иероглифы', '#/dict'], ['Карточки слов', 'флеш учить', '#/cards'], ['Правила', 'грамматика теория', '#/theory'], ['Топики', 'рассказ пересказ наизусть вопросы', '#/topics'], ['Диалоги по ролям', 'роли разговор', '#/roles'],
-  ['Ситуации общения', 'приветствие знакомство фразы', '#/situations'], ['Письмо знаков', 'прописи черты писать контрольная', '#/write'], ['Произношение', 'говорить голос запись интонация', '#/speak'], ['Экзамен А1', 'устный подготовка вопросы', '#/exam'], ['Отчёт', 'статистика прогресс серия награды рейтинг', '#/report'], ['Настройки и профиль', 'голос скорость звук тема аккаунт вход семестр', '#/settings']];
-function closeHits(){ if(hitsBox.hidden) return; hitsBox.hidden = true; find.value = ''; contSync(); }
-async function showHits(){
-  const q = find.value.trim().toLowerCase(); if(!q) return closeHits();
-  hitsBox.hidden = false; cont.hidden = false; cont.textContent = 'Закрыть'; cont.dataset.x = '1';
-  const num = /^(?:урок\s*)?(\d{1,2})$/.exec(q), ls = LESSONS.filter(l => num ? l.L === +num[1] : (l.ru.toLowerCase().includes(q) || l.zh.includes(q))).slice(0, 3);
-  const pl = q.length > 1 ? PLACES.filter(x => (x[0] + ' ' + x[1]).toLowerCase().split(' ').some(w => w.startsWith(q)) || x[0].toLowerCase().includes(q)).slice(0, 4) : [];
-  if(!D){ $('div', hitsBox).innerHTML = skeleton; try{ await needCourse(); }catch(e){} if(find.value.trim().toLowerCase() !== q || hitsBox.hidden) return; }
-  const ws = D && !num ? findItems(q, 12) : [], th = D && q.length > 2 && !num ? THEORY.filter(a => a.t.toLowerCase().includes(q)).slice(0, 3) : [];
-  $('div', hitsBox).innerHTML = pl.map(x => `<a class="hit" href="${x[2]}"><span class="mut sm">Раздел</span><span>${esc(x[0])}</span><span></span></a>`).join('') + th.map(a => `<a class="hit" href="#/theory/${a.id}"><span class="mut sm">Правило</span><span>${zhWrap(a.t)}</span><small>ур. ${a.L}</small></a>`).join('')
-    + ls.map(l => `<a class="hit" href="#/lesson/${l.L}"><span>Урок ${l.L}</span><span>${esc(l.ru)}</span><span></span></a>`).join('')
-    + ws.reverse().map(w => `<a class="hit" href="#/word/${w.id}">${zh(w.hz)}<span>${esc(w.ru)}<br><small class="py">${pyW(w)}</small></span><small>ур. ${w.L}</small></a>`).join('')
-    + (ls.length + ws.length + pl.length + th.length ? '' : `<div class="empty"><b>По запросу «${esc(find.value)}» ничего нет</b>В курсе пока уроки 1–${LMAX}. Попробуй пиньинь без тонов, перевод или номер урока.</div>`);
-  hitsBox.scrollTop = hitsBox.scrollHeight;
+/* ---- шапка: активный раздел, серия дней, аватар ---- */
+const SEC = { '': 'home', course: 'course', lesson: 'course', dict: 'dict', word: 'dict', theory: 'dict', practice: 'practice', cards: 'practice', topics: 'practice', roles: 'practice', situations: 'practice', write: 'practice', speak: 'practice', exam: 'practice', report: 'progress', taskstats: 'progress' };
+function topSync(){
+  const k = (place.hash || location.hash).replace(/^#\/?/, '').split('/')[0], s = SEC[k];
+  $$('#nav a').forEach(a => { if(a.dataset.s === s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const n = streakNow(), f = $('#fire'), a = $('#ava'); f.hidden = !n; $('span', f).textContent = wide.matches ? days(n) : n; f.setAttribute('aria-label', 'Серия: ' + days(n));
+  const nm = String(st.nick || cloud.user && cloud.user.displayName || '').trim(); $('i', a).innerHTML = nm ? esc([...nm][0].toUpperCase()) : SVG.me;
+  if(k === 'settings') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
 }
-find.addEventListener('input', showHits); find.addEventListener('focus', () => { needCourse().catch(() => {}); });
-find.addEventListener('keydown', e => { if(e.key === 'Enter'){ const a = $$('.hit', hitsBox).pop(); if(a) a.click(); } if(e.key === 'Escape') closeHits(); });
-hitsBox.addEventListener('click', e => { if(e.target.closest('a')) closeHits(); });
-/* Куда ведёт «Продолжить»: много просроченного — повторение, иначе следующий раздел. На странице урока — раздел этого урока. */
-function nextStep(){
-  const m = /^#\/lesson\/(\d+)$/.exec(location.hash);
-  if(m && LMETA[m[1]]){ const L = +m[1], n = nodesOf(L).find(([x]) => !nodeStars(L, x)); if(n) return { L, n: n[0], h: `#/task/${L}/${n[0]}`, t: nodePart(L, n[0]) ? 'Продолжить' : 'Начать' }; }
-  if(dueAll(curSem()) >= 5 && Date.now() - (+lsGet('hz5rv') || 0) > 20 * 60e3) return { h: '#/task/0/rev', t: 'Повторить' };
-  const nx = nextNode() || nextNode(1); if(nx) return Object.assign(nx, { h: `#/task/${nx.L}/${nx.n}`, t: 'Продолжить' });
-  return { h: '#/task/0/rev', t: 'Повторить' };
-}
-// если на экране уже есть своя главная кнопка, вторая внизу только путает: остаётся один поиск
-function contSync(){ if(!hitsBox.hidden) return; delete cont.dataset.x; cont.hidden = !!(place.def && place.def.own) || !!$('.go', main); cont.textContent = Object.keys(st.prog).length || Object.keys(st.pt || {}).length ? nextStep().t : 'Начать'; }
-cont.onclick = () => { if(cont.dataset.x){ closeHits(); find.blur(); } else go(nextStep().h); };
+cloudSubs.add(topSync);
 
-/* Главная: что сделать сегодня и содержание курса по семестрам. */
-const MIN_PER = 12 / 60;                         // оценка: около 12 секунд на одно задание
-const mins = n => Math.max(1, Math.round(n * MIN_PER));
-const NTASK = { gram: 7, phon: 6, sent: 9, sgu: 12, test: 20, listen: 10, sign: 10, tone: 10 };   // сколько в разделе заданий, в среднем: только для оценки времени
-const nodeTime = (L, n) => { const k = isIntro(n) ? Math.min(16, 2 * Math.ceil(LMETA[L].words / Math.max(1, LMETA[L].av.filter(isIntro).length))) : NTASK[n] || 8; return Math.max(1, Math.round(mins(k) * (1 - nodePart(L, n) / 100 * 0.9))); };
-function todayPlan(){
-  const sem = curSem(), due = dueAll(sem), rp = revPlan(sem), rn = rp.w + rp.r, nx = nextNode(), out = [], doneToday = lsJson('hz5day', {}), did = doneToday.d === today() ? doneToday.k || [] : [];
-  if(due) out.push({ h: '#/task/0/rev', t: 'Повторить ' + [rp.w ? count(rp.w, 'слово', 'слова', 'слов') : '', rp.r ? count(rp.r, 'правило', 'правила', 'правил') : ''].filter(Boolean).join(' и '), s: due > rn ? 'всего к сроку ' + due + ', начнём с самых давних' : 'срок наступил', m: mins(rn) });
-  else if(did.includes('rev')) out.push({ h: '#/task/0/rev', t: 'Повторение', s: 'на сегодня всё', done: true });
-  if(nx){ const p = nodePart(nx.L, nx.n); out.push({ h: `#/task/${nx.L}/${nx.n}`, t: nodeName(nx.L, nx.n), s: `урок ${nx.L}, «${LMETA[nx.L].ru.replace(/[!?]$/, '')}»` + (p ? `, сделано ${p} %` : ''), m: nodeTime(nx.L, nx.n) }); }
-  const L = nx ? nx.L : LMAX, er = errIds().length, ln = did.includes('dlg' + L);
-  if(er >= 3) out.push({ h: '#/task/0/err', t: 'Разобрать ошибки', s: count(Math.min(er, 10), 'задание', 'задания', 'заданий') + ', где ты ошибался', m: mins(Math.min(er, 10)) });
-  else if(LMETA[L].dlg) out.push(LMETA[L].dlg === 'dialog' ? { h: '#/roles/' + L, t: 'Диалог по ролям', s: 'урок ' + L + ', читаешь одну роль вслух', m: 3, done: ln } : { h: '#/lesson/' + L, t: 'Прочитать текст урока', s: 'урок ' + L + ', вслух за диктором', m: 3, done: ln });
-  const to = nextStep().h, cur = out.find(x => x.h === to && !x.done) || out.find(x => !x.done); if(cur) cur.now = true;   // выделено то же дело, которое откроет кнопка внизу
-  return out;
+/* Курс: программа двух семестров и урок из четырёх шагов. Каждый шаг — свой экран: Слова, Правила, Диалог, Задания. */
+// чтение названий уроков; совпадение со словарём курса проверяет dev/tests/t_app_nav.js
+const TITLE_PY = { 1: 'Nǐ hǎo', 2: 'Wǒ shì Wáng Jiāmíng', 3: 'Xièxie', 4: 'Tāmen shì xuésheng ma', 5: 'Tāmen shì wǒ de péngyou', 6: 'Tā shì shéi', 7: 'Shéi shì nǐ de hǎo péngyou', 8: 'Nǐ yǒu jǐ zhāng Zhōngwén guāngpán', 9: 'Zhù nǐ shēngrì kuàilè', 10: 'Jīntiān wǒ hěn gāoxìng', 11: 'Nǐ duōdà', 12: 'Nǐ cóng nǎlǐ lái', 13: 'Wǒ zhù zài Bǎishùjiē', 14: 'Nǐ jiā yǒu jǐ kǒu rén', 15: 'Wǒ bàba shì yīshēng' };
+/* Шаги урока. Разделы с зачётом (NODES) разложены по шагам в том же порядке, в каком их предлагает «Продолжить»,
+   поэтому «пройдено» и «следующий шаг» считаются по настоящему прогрессу. */
+const STEPS = [['words', 'Слова', n => isIntro(n) || n === 'listen' || n === 'sign'], ['rules', 'Правила', n => /^(tone|phon|gram)$/.test(n)], ['dialog', 'Диалог', n => n === 'sent'], ['tasks', 'Задания', n => n === 'sgu' || n === 'test']];
+const stepName = (L, k) => k === 'dialog' && LMETA[L].dlg === 'text' ? 'Текст' : STEPS.find(s => s[0] === k)[1];
+function stepsOf(L){
+  let nx = false;
+  return STEPS.map(([k, , f], i) => { const ns = nodesOf(L).filter(([n]) => f(n)).map(([n]) => n), done = ns.filter(n => nodeStars(L, n)).length, full = done === ns.length, next = !full && !nx; if(next) nx = true; return { k, i: i + 1, t: stepName(L, k), ns, done, full, next, node: ns.find(n => !nodeStars(L, n)) }; });
 }
-function markDay(k){ const o = lsJson('hz5day', {}), a = o.d === today() ? o.k || [] : []; if(!a.includes(k)) a.push(k); lsSet('hz5day', JSON.stringify({ d: today(), k: a })); }
-const semSwitch = () => `<div class="sem" role="group" aria-label="Семестр" data-sem>${SEMS.map(s => `<button type="button" aria-pressed="${s.id === semState.cur}" data-id="${s.id}">${s.t}</button>`).join('')}</div>`;
-function semBody(){
+const nodeNote = (L, n) => { const s = nodeStars(L, n), p = nodePart(L, n); return s ? (s === 3 ? 'на отлично' : s === 2 ? 'хорошо' : 'пройдено') : p ? p + ' %' : ''; };
+const lesOf = x => /^\d{1,2}$/.test(x) && LMETA[x] || null;   // урок из адреса: только число; «constructor» и подобное не проходит
+const nextIn = L => { const s = stepsOf(L).find(x => x.next); return s ? s.node : null; };
+
+/* ---- программа ---- */
+const crs = { L: 0 };                            // выбранный урок; пока человек не выбирал, стоит текущий
+const crsPick = () => { const nx = nextNode(), ls = lessonsOf(semState.cur); return ls.some(l => l.L === crs.L) ? crs.L : nx && semOf(nx.L) === semState.cur ? nx.L : ls.length ? ls[ls.length - 1].L : 0; };
+const semSwitch = () => `<div class="seg" role="group" aria-label="Семестр" data-sem>${SEMS.map(s => `<button type="button" aria-pressed="${s.id === semState.cur}" data-id="${s.id}">${s.t}</button>`).join('')}</div>`;
+function semBody(cur){
   const s = SEMS[semState.cur - 1], ls = lessonsOf(s.id);
-  if(!ls.length) return `<div class="empty"><b>Уроки ${s.from}–${s.to} готовятся</b><p>Материалов этого семестра ещё нет: сайт составлен по учебнику, а следующая книга не добавлена. Прогресс первого семестра хранится отдельно и не изменится.</p></div>`;
-  const nx = nextNode(s.id); let h = '';
-  META.parts.filter(p => p[0] >= s.from && p[0] <= s.to).forEach(p => {
-    h += `<h2>${esc(p[2])} <span class="zh" lang="zh-CN">${esc(p[3])}</span></h2>`;
-    ls.filter(l => l.L >= p[0] && l.L <= p[1]).forEach(l => { const x = lessonState(l.L), cur = nx && nx.L === l.L; h += `<a href="#/lesson/${l.L}" class="${cur ? 'cur' : !x.started ? 'far' : ''}" ${cur ? 'aria-current="step"' : ''}><span class="k num">${l.L}</span><span class="n">${esc(l.ru)}</span><span class="p">${x.full ? 'пройден' : x.started ? x.done + ' из ' + x.total : l.words + ' сл.'}</span></a>`; });
-  });
-  return h + `<p class="sm mut" style="margin-top:12px">Пройдено ${count(lessonsFull(s.id), 'урок', 'урока', 'уроков')} из ${ls.length}.</p>`;
+  if(!ls.length) return `<div class="empty" style="padding-inline:12px"><b>Уроки ${s.from}–${s.to} готовятся</b><p>Сайт составлен по учебнику, а следующая книга ещё не добавлена. Прогресс первого семестра на месте.</p></div>`;
+  return META.parts.filter(p => p[0] >= s.from && p[0] <= s.to).map(p => `<li class="part">${esc(p[2])} ${zh(p[3])}</li>` + ls.filter(l => l.L >= p[0] && l.L <= p[1]).map(l => {
+    const x = lessonState(l.L), on = l.L === cur;
+    return `<li class="${on ? 'cur' : ''}"><button type="button" class="lb0" data-l="${l.L}" aria-pressed="${on}"><span class="n">${p2n(l.L)}</span><span class="t">${esc(l.ru)}${x.started && !x.full ? `<small>${x.done} из ${x.total}</small>` : ''}</span><span class="s">${on ? circ : x.full ? tick : ''}</span>${x.full ? '<span class="sr">пройден</span>' : ''}</button></li>`;
+  }).join('')).join('');
 }
-const EXTRA = [['#/practice', 'Практика', 'один вид заданий по любому уроку'], ['#/dict', 'Словарь', META.words.filter(w => w[2] !== 's').length + ' слов, поиск и фильтры'], ['#/cards', 'Карточки слов', 'показ и самооценка'], ['#/theory', 'Правила', 'грамматика и фонетика уроков'], ['#/topics', 'Топики', 'пять текстов наизусть'], ['#/roles', 'Диалоги по ролям', 'реплики с диктором'], ['#/situations', 'Ситуации общения', 'готовые фразы по случаю'], ['#/write', 'Письмо знаков', 'по чертам и по памяти'], ['#/speak', 'Произношение', 'запись голоса и сравнение тона'], ['#/exam', 'Экзамен А1', '30 вопросов с ответами']];
-screen('', { title: () => 'Сегодня', view(){
-  const fresh = !Object.keys(st.prog).length && !Object.keys(st.pt || {}).length, sk = streakNow(), a = Math.floor(actSec() / 60);
-  const top = fresh ? `<div class="hd"><h1 tabindex="-1">Китайский с первого урока</h1><p>Конспект и задания по учебнику Сизовой, уроки 1–${LMAX}. Все слова и фразы озвучены, ошибки возвращаются на повторение.</p></div>
-    <div class="btns"><a class="go" href="#/task/1/intro">Начать урок 1</a><a class="alt" href="#/task/0/place">Я уже учил: найти свой урок</a></div>
-    <p style="margin-top:10px"><button class="lnk" type="button" data-in>Есть прогресс на другом устройстве? Войти через Google</button></p>`
-  : (() => { const p = todayPlan(), left = p.filter(x => !x.done), t = left.reduce((n, x) => n + x.m, 0), W = ['', 'Одно дело', 'Два дела', 'Три дела'];
-    return `<div class="hd"><h1 tabindex="-1">${left.length ? `${W[left.length]}, около ${count(t, 'минуты', 'минут', 'минут')}` : 'На сегодня всё'}</h1><p>${sk > 1 ? days(sk) + ' подряд. ' : sk === 1 && actSec() >= goalSec() ? 'Сегодняшний день засчитан. ' : ''}Сегодня ${count(a, 'минута', 'минуты', 'минут')} из ${goalMin()}.</p></div>
-    <ol class="plan">${p.map(x => `<li><a href="${x.h}" class="${x.done ? 'done' : ''}"><i aria-hidden="true">${x.done ? '<svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m3 8.5 3.2 3L13 4.5"/></svg>' : ''}</i><span><b class="${x.now ? 'hl' : ''}">${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="m num">${x.done ? 'готово' : x.m + ' мин'}</span></a></li>`).join('')}</ol>`; })();
-  return `<div class="home"><div class="ha">${top}</div><div class="hb">${semSwitch()}<div class="toc" id="toc">${semBody()}</div></div><div class="hc">
-    <h2>Приложения</h2><div class="list">${EXTRA.map(x => `<a class="row" href="${x[0]}"><span>${x[1]}<small>${x[2]}</small></span></a>`).join('')}</div>
-    <div class="btns"><a class="lnk" href="#/report">Отчёт</a><a class="lnk" href="#/settings">Настройки и профиль</a></div></div></div>`;
+function lessonCard(L){
+  const l = LMETA[L], x = lessonState(L), n = nextIn(L), sc = 'les' + L, long = l.ru.length > 24;
+  return `<div class="in"><div class="sc">${hasArt(sc) ? art(sc, '', true) : `<div class="big zh" lang="zh-CN" aria-hidden="true" style="font-size:clamp(34px,${[...l.zh].length > 6 ? '3.6' : '6'}vw,${[...l.zh].length > 6 ? 58 : 96}px)">${esc(l.zh)}</div>`}</div><div class="tx"><p class="eye">Урок ${p2n(L)}</p><h2 class="${long ? 'xl' : ''}">${esc(l.ru)}</h2><p class="zp">${zh(l.zh)}<span class="py">${esc(TITLE_PY[L])}</span></p>
+    ${lessonBar(L)}${bar(pct(x.done, x.total))}<div class="btns"><a class="go" href="${n ? `#/task/${L}/${n}` : `#/lesson/${L}/tasks`}">${n ? (x.started ? 'Продолжить' : 'Начать') : 'Повторить'}${SVG.ar}</a><a class="alt" href="#/lesson/${L}">Открыть урок</a></div></div></div>`;
+}
+screen('course', { wide: true, split: true, title: () => 'Программа', view(){
+  const L = crsPick();
+  return `<div class="crs"><div class="ph"><p class="eye">2 курс&nbsp; /&nbsp; A1</p><h1 tabindex="-1">${dotted('Программа')}</h1></div><div class="cs">${semSwitch()}</div><ol class="lsn" id="toc">${semBody(L)}</ol></div>`;
 }, mount(p, el){
+  // карточка одна: на широком экране стоит справа, на телефоне раскрывается в списке под выбранным уроком
+  const card = document.createElement('article'); card.className = 'lcard'; card.setAttribute('aria-label', 'Выбранный урок');
+  const put = (L, scroll) => {
+    $('#toc').innerHTML = semBody(L); if(!L){ card.remove(); return; }
+    card.innerHTML = lessonCard(L); if(wide.matches) $('.cs', el).append(card); else { const li = $('#toc .cur', el); li.append(card); if(scroll && li.getBoundingClientRect().top < 0) li.scrollIntoView({ block: 'start' }); }
+  };
+  put(crsPick());
   el.addEventListener('click', e => {
-    const b = e.target.closest('[data-sem] button'); if(b){ setSem(+b.dataset.id); $$('[data-sem] button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); $('#toc').innerHTML = semBody(); contSync(); }
-    if(e.target.closest('[data-in]')) signIn();
+    const s = e.target.closest('[data-sem] button'), b = e.target.closest('[data-l]');
+    if(s){ setSem(+s.dataset.id); $$('[data-sem] button', el).forEach(x => x.setAttribute('aria-pressed', x === s)); crs.L = 0; put(crsPick()); }
+    if(b){ const L = +b.dataset.l; if(b.getAttribute('aria-pressed') === 'true') return go('#/lesson/' + L); crs.L = L; put(L, true); const f = $(`[data-l="${L}"]`, el); f.focus({ preventScroll: true }); live('Урок ' + L + '. ' + LMETA[L].ru); }
   });
 } });
 
-/* Урок одной страницей: правило, диалог, слова, задания. */
+/* ---- урок: обзор шагов ---- */
+const lessonTop = L => `<div class="lh">${back('#/course', 'Программа')}</div>`;
+screen('lesson/:L', { wide: true, title: p => 'Урок ' + p.L + '. ' + LMETA[p.L].ru, view(p){
+  const l = lesOf(p.L); if(!l){ go('#/course', true); return null; }
+  const L = l.L, x = lessonState(L), n = nextIn(L), prev = LMETA[L - 1], next = LMETA[L + 1]; setLastLesson(L); crs.L = L;
+  const about = { words: count(l.words, 'новое слово', 'новых слова', 'новых слов'), rules: 'грамматика и звуки', dialog: l.dlg === 'text' ? 'читать и слушать' : 'читать, слушать, по ролям', tasks: 'задания сборника и проверка' };
+  return lessonTop(L) + `<div class="lsn1"><div class="l"><p class="eye">Урок ${p2n(L)}&nbsp; /&nbsp; A1</p><h1 class="ttl ${lenCls(l.ru)}" tabindex="-1">${dotted(l.ru)}</h1><p class="zp">${zh(l.zh)}<span class="py">${esc(TITLE_PY[L])}</span></p>
+    <p class="goal" style="margin-top:16px">${zhWrap(l.goal)}</p><div style="max-width:500px;margin-top:22px">${lessonBar(L)}<div style="height:8px"></div>${bar(pct(x.done, x.total))}</div>
+    <div class="btns"><a class="go" href="${n ? `#/task/${L}/${n}` : next ? '#/lesson/' + next.L : '#/task/0/rev'}">${n ? (x.started ? 'Продолжить' : 'Начать') : next ? 'Урок ' + next.L : 'Повторить'}${SVG.ar}</a></div><p class="src" style="margin-top:18px">Учебник, ${esc(l.pg)}</p></div>
+    <div><ol class="steps">${stepsOf(L).map(s => `<li class="${s.next ? 'nx' : ''}"><a href="#/lesson/${L}/${s.k}" ${s.next ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${s.i}</span><span><b>${s.t}</b><small>${s.next ? 'Следующий шаг: ' + s.done + '\u00a0из\u00a0' + s.ns.length : s.full ? 'пройдено' : about[s.k] + (s.done ? `, ${s.done} из ${s.ns.length}` : '')}</small></span>${s.next ? circ : s.full ? tick : ''}</a></li>`).join('')}</ol>
+    <div class="btns" style="justify-content:space-between">${prev ? `<a class="lnk" href="#/lesson/${prev.L}">${SVG.back}Урок ${prev.L}</a>` : '<span></span>'}${next ? `<a class="lnk" href="#/lesson/${next.L}">Урок ${next.L}${SVG.ar}</a>` : ''}</div></div></div>`;
+} });
+
+/* ---- части урока ---- */
 // пример правила: [китайский, пиньинь, перевод, номер записи, текст для диктора]; у примеров на звуки и тоны иероглифов нет, показываем пиньинь
 // перечисление «再 / 中 / 见» берёт пиньинь из самого правила: часть этих знаков есть только в примерах
 const exRuby = x => { const a = x[0].split(/\s*\/\s*/), b = String(x[1]).split(/\s*\/\s*/); return a.length > 1 && a.length === b.length ? `<div class="zh ${noPy() ? 'nopy' : ''}" lang="zh-CN">${a.map((t, i) => `<ruby data-c="${normHz(t).length}">${esc(t)}<rt>${py(b[i])}</rt></ruby>`).join('<span class="mut"> / </span>')}</div>` : rubyBox(x[0]); };
 const exHtml = x => `<div class="ex" data-hl><div>${x[0] ? exRuby(x) : `<div class="py big-py">${py(x[1])}</div>`}${x[3] ? sayBtn({ id: x[3], text: x[4] }, { label: x[2] }) : ''}</div><small>${esc(x[2])}</small></div>`;
 const ruleHtml = (a, id, tag) => `<${tag || 'h2'} ${id ? `id="${id}"` : ''}>${zhWrap(a.t)}</${tag || 'h2'}>` + ruleBody(a);
-const ruleBody = a => `<p><b>${zhWrap(a.s)}</b></p>${(a.r || []).map(x => `<p>${zhWrap(x)}</p>`).join('')}${a.sc && a.sc.length ? schema(a.sc) : ''}${(a.ex || []).map(exHtml).join('')}${a.n ? `<p>${zhWrap(a.n)}</p>` : ''}<p class="src">${esc(a.src)}</p>`;
+const ruleBody = a => `<p><b>${zhWrap(a.s)}</b></p>${(a.r || []).map(x => `<p>${zhWrap(x)}</p>`).join('')}${a.sc && a.sc.length ? schema(a.sc) : ''}${(a.ex || []).map(exHtml).join('')}${a.n ? `<p>${zhWrap(a.n)}</p>` : ''}<p class="src" style="margin-top:12px">${esc(a.src)}</p>`;
 // схема правила: части предложения — рамками, варианты через «;» — строками
 const schema = sc => String(sc).split(/;\s+/).map(v => `<div class="sch">${(/[А-ЯЁ]{4}/.test(v) ? v.split(/\s\+\s/) : v.split(/\s+·\s+/)).map(x => `<span>${zhWrap(x)}</span>`).join('')}</div>`).join('');
 const whoName = (L, who) => { const r = (dialogOf(L).roles || []).find(x => x.who === who); return r ? r.name.replace(/\s*\(.*\)/, '') : String(who).split('、').map(x => String((wByHz[x] || {}).ru || x).replace(/\s*\(.*\)/, '')).join(', '); };   // реплику могут говорить несколько человек сразу
 const lineItem = (x, L, i) => { const s = SENTS.find(q => normHz(q.hz) === normHz(x.hz)); return { id: s ? s.id : 'd' + L + '_' + i, text: x.hz, voice: x.g, tag: 'd' + L + '_' + i }; };
 const lineHtml = (x, L, i) => `<div class="dl ${x.who ? '' : 'solo'}" data-hl data-i="${i}">${x.who ? `<b>${esc(whoName(L, x.who))}</b>` : ''}${rubyBox(x.hz)}${sayBtn(lineItem(x, L, i), { voice: x.g, tag: 'd' + L + '_' + i, label: x.ru })}<div class="ru">${esc(x.ru)}</div></div>`;
-const nodeNote = (L, n) => { const s = nodeStars(L, n), p = nodePart(L, n); return s ? (s === 3 ? 'на отлично' : s === 2 ? 'хорошо' : 'пройдено') : p ? p + ' %' : ''; };
-screen('lesson/:L', { course: true, view(p){
-  const l = LMETA[p.L]; if(!l){ go('#/', true); return null; }
-  const L = l.L, th = lessonTheory(L), dl = dialogOf(L), ws = lessonWords(L).concat(lessonNames(L)), cs = CHARS.filter(c => c.L === L), x = lessonState(L), prev = LMETA[L - 1], next = LMETA[L + 1]; setLastLesson(L);
-  const parts = [th.length && ['s1', 'Правила'], dl && ['s2', dl.kind === 'text' ? 'Текст' : 'Диалог'], ['s3', 'Слова'], ['s4', 'Задания']].filter(Boolean);
-  return back('#/', 'Содержание') + `<header><div class="lead"><h1 tabindex="-1">Урок ${L}.<br>${esc(l.ru)}</h1>${zh(l.zh)}</div><p style="margin-top:12px">${zhWrap(l.goal)}</p><p class="src">Учебник, ${esc(l.pg)}. ${x.started ? `Пройдено ${x.done} из ${x.total}.` : ''}</p></header>
-  <nav class="idx" aria-label="Части урока">${parts.map((q, i) => `<a href="#${q[0]}" class="${i ? '' : 'now'}">${q[1]}</a>`).join('')}</nav><div class="doc">
-  ${th.slice(0, 2).map((a, i) => ruleHtml(a, i ? '' : 's1')).join('')}${th.slice(2).map(a => `<details class="more"><summary><b>${zhWrap(a.t)}</b><small>${zhWrap(a.s)}</small></summary>${ruleBody(a)}</details>`).join('')}
-  ${dl ? `<h2 id="s2">${dl.kind === 'text' ? 'Текст' : 'Диалог'} урока</h2><p>${zhWrap(dl.intro)}</p><div class="sw"><button type="button" data-all aria-pressed="false">Слушать подряд</button><button type="button" data-py aria-pressed="${!noPy()}">Пиньинь</button></div><div id="dl">${dl.lines.map((q, i) => lineHtml(q, L, i)).join('')}</div>${dl.kind === 'dialog' ? `<p><a class="lnk" href="#/roles/${L}">Прочитать по ролям</a></p>` : ''}<p class="src">Учебник, с. ${dl.pg}. Перевод составлен для сайта.</p>` : ''}
-  <h2 id="s3">Слова</h2><p>Закрой столбец и проверь себя. Касание открывает одну ячейку.</p><div class="sw"><button type="button" aria-pressed="false" data-cov="py">Закрыть пиньинь</button><button type="button" aria-pressed="false" data-cov="ru">Закрыть перевод</button></div>
-  <table class="wt"><tbody>${ws.map(w => `<tr><td class="w"><a class="zh" lang="zh-CN" href="#/word/${w.id}">${esc(w.hz)}</a><button type="button" class="cell py">${pyW(w)}</button></td><td><button type="button" class="cell ru">${esc(w.ru)}</button></td><td>${sayBtn(sayOf(w), { label: w.ru })}</td></tr>`).join('')}</tbody></table>
-  ${cs.length ? `<h3>Знаки урока</h3><p class="chs" lang="zh-CN">${cs.map(c => `<a class="zh" href="#/word/${c.id}">${esc(c.hz)}</a>`).join('')}</p><p><a class="lnk" href="#/write/l/${L}">Писать эти знаки</a></p>` : ''}
-  <h2 id="s4">Задания</h2><div class="list">${L > 1 && LMETA[L - 1] ? `<a class="row" href="#/task/${L}/warm"><span>Разминка<small>слова прошлого урока, в зачёт не идёт</small></span><span class="m">2 мин</span></a>` : ''}${nodesOf(L).map(([n]) => `<a class="row" href="#/task/${L}/${n}"><span>${nodeName(L, n)}</span><span class="m">${nodeNote(L, n) || nodeTime(L, n) + ' мин'}</span></a>`).join('')}</div>
-  ${l.topic ? `<p style="margin-top:12px"><a class="lnk" href="#/topics/${l.topic}">Топик ${l.topic} к этому уроку</a></p>` : ''}
-  <div class="btns">${prev ? `<a class="lnk" href="#/lesson/${prev.L}">← Урок ${prev.L}</a>` : ''}${next ? `<a class="lnk" style="margin-left:auto" href="#/lesson/${next.L}">Урок ${next.L} →</a>` : ''}</div></div>`;
-}, title: p => 'Урок ' + p.L + '. ' + LMETA[p.L].ru, mount(p, el){
-  const L = +p.L, dl = dialogOf(L), links = $$('.idx a', el); if(!links.length) return;
-  $('.idx', el).addEventListener('click', e => { const a = e.target.closest('a'); if(a){ e.preventDefault(); $(a.getAttribute('href')).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); } });
+const nodeRow = (L, n) => `<a class="row" href="#/task/${L}/${n}"><span>${nodeName(L, n)}</span>${nodeStars(L, n) ? `<span class="m">${nodeNote(L, n)}</span>` : `<span class="m">${nodeNote(L, n) || nodeTime(L, n) + ' мин'}</span>`}</a>`;
+const STEP = {
+  words: { h: 'Слова', html(L, l){
+    const ws = lessonWords(L).concat(lessonNames(L)), cs = CHARS.filter(c => c.L === L);
+    return `<p class="sub">Закрой столбец и проверь себя. Касание открывает одну ячейку.</p><div class="sw" style="margin-top:14px"><button type="button" aria-pressed="false" data-cov="py">Закрыть пиньинь</button><button type="button" aria-pressed="false" data-cov="ru">Закрыть перевод</button></div>
+      <table class="wt"><tbody>${ws.map(w => `<tr><td class="w"><a class="zh" lang="zh-CN" href="#/word/${w.id}">${esc(w.hz)}</a><button type="button" class="cell py">${pyW(w)}</button></td><td><button type="button" class="cell ru">${esc(w.ru)}</button></td><td>${sayBtn(sayOf(w), { label: w.ru })}</td></tr>`).join('')}</tbody></table>
+      ${cs.length ? `<h2>Знаки урока</h2><p class="chs" lang="zh-CN">${cs.map(c => `<a class="zh" href="#/word/${c.id}">${esc(c.hz)}</a>`).join('')}</p><p><a class="lnk" href="#/write/l/${L}">Писать эти знаки${SVG.ar}</a></p>` : ''}`;
+  } },
+  rules: { h: 'Правила', html(L){
+    const th = lessonTheory(L);
+    return th.length ? `<div class="doc">${th.slice(0, 2).map((a, i) => ruleHtml(a)).join('')}${th.slice(2).map(a => `<details class="more"><summary><b>${zhWrap(a.t)}</b><small>${zhWrap(a.s)}</small></summary>${ruleBody(a)}</details>`).join('')}</div>` : `<p class="sub">Новых правил в этом уроке нет. Упражнения закрепляют то, что уже было.</p><p><a class="lnk" href="#/theory">Все правила курса${SVG.ar}</a></p>`;
+  } },
+  dialog: { h: 'Диалог', html(L){
+    const dl = dialogOf(L); if(!dl) return `<p class="sub">Диалога в этом уроке нет.</p>`;
+    return `<p class="sub">${zhWrap(dl.intro)}</p><div class="sw" style="margin:14px 0"><button type="button" data-all aria-pressed="false">Слушать подряд</button><button type="button" data-py aria-pressed="${!noPy()}">Пиньинь</button></div><div id="dl">${dl.lines.map((q, i) => lineHtml(q, L, i)).join('')}</div>${dl.kind === 'dialog' ? `<p style="margin-top:10px"><a class="lnk" href="#/roles/${L}">Прочитать по ролям${SVG.ar}</a></p>` : ''}<p class="src">Учебник, с. ${dl.pg}. Перевод составлен для сайта.</p>`;
+  } },
+  tasks: { h: 'Задания', html(L, l){
+    const x = lessonState(L);
+    return `<p class="sub">Пройдено ${x.done} из ${x.total}. Их можно делать в любом порядке.</p>${L > 1 && LMETA[L - 1] ? `<div class="list" style="margin-top:18px"><a class="row" href="#/task/${L}/warm"><span>Разминка<small>слова прошлого урока, в зачёт не идёт</small></span><span class="m">2 мин</span></a></div>` : ''}
+      ${STAGES.map(([t, ns]) => { const a = nodesOf(L).filter(([n]) => ns.includes(n)); return a.length ? `<h3>${t}</h3><div class="list">${a.map(([n]) => nodeRow(L, n)).join('')}</div>` : ''; }).join('')}${l.topic ? `<p style="margin-top:14px"><a class="lnk" href="#/topics/${l.topic}">Топик ${l.topic} к этому уроку${SVG.ar}</a></p>` : ''}`;
+  } }
+};
+screen('lesson/:L/:step', { wide: true, course: true, title: p => stepName(p.L, p.step) + ', урок ' + p.L, view(p){
+  const l = lesOf(p.L), def = Object.prototype.hasOwnProperty.call(STEP, p.step) ? STEP[p.step] : null; if(!l || !def){ go(l ? '#/lesson/' + l.L : '#/course', true); return null; }   // шаг берём только из списка
+  const L = l.L, all = stepsOf(L), s = all.find(x => x.k === p.step), nx = all[s.i], any = p.step === 'tasks' ? nextIn(L) : s.node; setLastLesson(L); crs.L = L;
+  const cta = any ? `<a class="go" href="#/task/${L}/${any}">Дальше: ${esc(nodeName(L, any).toLowerCase())}${SVG.ar}</a>` : nx ? `<a class="go" href="#/lesson/${L}/${nx.k}">Дальше: ${nx.t.toLowerCase()}${SVG.ar}</a>` : LMETA[L + 1] ? `<a class="go" href="#/lesson/${L + 1}">Урок ${L + 1}${SVG.ar}</a>` : `<a class="go" href="#/task/0/rev">Повторить${SVG.ar}</a>`;
+  return `<div class="lh">${back('#/lesson/' + L, `Урок ${L}. ${l.ru}`)}</div><nav class="tabs idx" aria-label="Шаги урока">${all.map(x => `<a href="#/lesson/${L}/${x.k}" ${x === s ? 'aria-current="page"' : ''}>${x.full ? SVG.ok + '<span class="sr">пройдено: </span>' : ''}${x.t}</a>`).join('')}</nav>
+    <div class="stp"><div class="mn"><h1 tabindex="-1">${dotted(s.t)}</h1>${def.html(L, l)}</div><aside class="side">${p.step === 'tasks' ? `<div class="wo"><h2>Следующее</h2>${lessonBar(L)}<div style="height:8px"></div>${bar(pct(lessonState(L).done, lessonState(L).total))}</div>` : `<div class="ls"><h2>Упражнения шага</h2><div class="list">${s.ns.map(n => nodeRow(L, n)).join('')}</div></div>`}<div class="cta">${cta}</div></aside></div>`;
+}, mount(p, el){
+  const L = +p.L, dl = dialogOf(L);
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.cov){ const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); $$('.wt .cell.' + b.dataset.cov, el).forEach(x => x.classList.toggle('cov', on)); }
     else if(b.classList.contains('cov')) b.classList.remove('cov');
     else if('py' in b.dataset){ setPinyin(noPy()); b.setAttribute('aria-pressed', !noPy()); $$('.zh', el).forEach(x => { if($('ruby', x)) x.classList.toggle('nopy', noPy()); }); }
-    else if('all' in b.dataset){ if(b.getAttribute('aria-pressed') === 'true') return stopSound(); b.setAttribute('aria-pressed', 'true'); playAll(dl.lines.map((x, i) => lineItem(x, L, i)), i => { $$('#dl .dl', el).forEach((x, k) => x.classList.toggle('now', k === i)); if(i < 0){ b.setAttribute('aria-pressed', 'false'); } else { const r = $$('#dl .dl', el)[i]; followText(r, lineItem(dl.lines[i], L, i).id); const q = r.getBoundingClientRect(); if(q.bottom > innerHeight - 90 || q.top < 60) r.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); if(i === dl.lines.length - 1) markDay('dlg' + L); } }); }
+    else if('all' in b.dataset){ seqPlay(b, dl.lines.map((x, i) => lineItem(x, L, i)), $$('#dl .dl', el), () => markDay('dlg' + L)); }
   });
-  const spy = () => { if(!el.isConnected) return removeEventListener('scroll', spy); let on = links[0]; links.forEach(a => { const t = $(a.getAttribute('href')); if(t && t.getBoundingClientRect().top < 140) on = a; }); if(innerHeight + scrollY >= document.body.scrollHeight - 4) on = links[links.length - 1]; links.forEach(a => a.classList.toggle('now', a === on)); };
-  addEventListener('scroll', spy, { passive: true });
 } });
 const setPinyin = on => { st.pm = on ? 'on' : 'off'; save(); };
+
+/* Главная: текущий урок с драконом и три карточки «На сегодня». */
+const MIN_PER = 12 / 60;                         // оценка: около 12 секунд на одно задание
+const mins = n => Math.max(1, Math.round(n * MIN_PER));
+const NTASK = { gram: 7, phon: 6, sent: 9, sgu: 12, test: 20, listen: 10, sign: 10, tone: 10 };   // сколько в разделе заданий, в среднем: только для оценки времени
+const nodeTime = (L, n) => { const k = isIntro(n) ? Math.min(16, 2 * Math.ceil(LMETA[L].words / Math.max(1, LMETA[L].av.filter(isIntro).length))) : NTASK[n] || 8; return Math.max(1, Math.round(mins(k) * (1 - nodePart(L, n) / 100 * 0.9))); };
+/* Сколько новых слов в части урока. Повторяет деление из introParts (08-tasks): группы по 4, хвост из 1–2 слов идёт к последней.
+   Считаем по номеру урока, не дожидаясь загрузки курса. Имена (они только показываются) в число не входят. */
+function partWords(L, k){
+  const n = LMETA[L].words, g = []; for(let i = 0; i < n; i += 4) g.push(Math.min(4, n - i));
+  if(g.length > 1 && g[g.length - 1] <= 2) g[g.length - 2] += g.pop();
+  const P = Math.max(1, Math.min(4, Math.ceil(g.length / 2)));
+  return g.slice(Math.round((k - 1) * g.length / P), Math.round(k * g.length / P)).reduce((a, b) => a + b, 0);
+}
+// ближайший непройденный раздел одного вида, начиная с текущего урока
+function nextOf(test){ const nx = nextNode() || nextNode(1); if(!nx) return null; for(const l of lessonsOf(semOf(nx.L))) if(l.L >= nx.L) for(const [n] of nodesOf(l.L)) if(test(n) && !nodeStars(l.L, n)) return { L: l.L, n }; return null; }
+/* Три дела на сегодня. Числа те же, что откроются в занятии: слова считает partWords, очередь повторения — revPlan. */
+function todayPlan(){
+  const w = nextOf(isIntro), a = nextOf(n => n === 'listen'), rp = revPlan(curSem()), due = dueAll(curSem()), rn = rp.w + rp.r;
+  return [
+    w ? { k: 'words', t: 'Новые слова', s: count(partWords(w.L, partNo(w.n)), 'слово', 'слова', 'слов') + ', урок ' + w.L, h: `#/task/${w.L}/${w.n}`, art: 'cup' } : { k: 'words', t: 'Новые слова', s: 'все слова пройдены', h: '#/cards', art: 'cup' },
+    a ? { k: 'listen', t: 'Аудирование', s: count(nodeTime(a.L, 'listen'), 'минута', 'минуты', 'минут') + ', урок ' + a.L, h: `#/task/${a.L}/listen`, art: 'mic' } : { k: 'listen', t: 'Аудирование', s: 'разделы пройдены, есть практика', h: '#/practice', art: 'mic' },
+    rn ? { k: 'rev', t: 'Повторение', s: [rp.w ? count(rp.w, 'слово', 'слова', 'слов') : '', rp.r ? count(rp.r, 'правило', 'правила', 'правил') : ''].filter(Boolean).join(' и ') + (due > rn ? ' из ' + due : ''), h: '#/task/0/rev', art: 'slips' } : { k: 'rev', t: 'Повторение', s: seenIds().length ? 'на сегодня всё' : 'пока нечего', h: '#/cards', art: 'slips' }
+  ];
+}
+function markDay(k){ const o = lsJson('hz5day', {}), a = o.d === today() ? o.k || [] : []; if(!a.includes(k)) a.push(k); lsSet('hz5day', JSON.stringify({ d: today(), k: a })); }
+const p2n = n => String(n).padStart(2, '0');
+// полоса урока: сколько разделов пройдено
+const lessonBar = L => { const x = lessonState(L); return `<div class="cnt"><span>${x.done} из ${count(x.total, 'задания', 'заданий', 'заданий')}</span><span>${pct(x.done, x.total)}%</span></div>`; };
+screen('', { wide: true, title: () => 'Главная', view(){
+  const nx = nextNode() || nextNode(1), L = nx ? nx.L : LMAX, l = LMETA[L], x = lessonState(L), fresh = !Object.keys(st.prog).length && !Object.keys(st.pt || {}).length, p = todayPlan(), a = Math.floor(actSec() / 60);
+  const go1 = nx ? `<a class="go" href="#/task/${L}/${nx.n}">${x.started ? 'Продолжить' : 'Начать'}${SVG.ar}</a>` : `<a class="go" href="#/task/0/rev">Повторить${SVG.ar}</a>`;
+  return `<section class="hero"><div class="pic" aria-hidden="true"><div class="mv" data-mv="-5">${art('seal', 'sealb', true)}</div><div class="mv" data-mv="9">${art('dragon', 'dragon', true)}</div></div>
+    <div class="tx"><p class="eye">Урок ${p2n(L)}&nbsp; /&nbsp; A1</p><h1 class="ttl ${lenCls(l.ru)}" tabindex="-1">${dotted(l.ru)}</h1>
+    <p class="zp">${zh(l.zh)}<span class="py">${esc(TITLE_PY[L])}</span></p>${bar(pct(x.done, x.total))}${lessonBar(L)}${go1}
+    ${fresh ? `<div class="more1"><a class="lnk" href="#/task/0/place">Уже учил: найти свой урок</a><button class="lnk" type="button" data-in>Войти через Google</button></div>` : ''}</div></section>
+    <div class="dayh"><h2>На сегодня</h2>${fresh ? '' : `<span class="mut sm">Сегодня ${count(a, 'минута', 'минуты', 'минут')} из ${goalMin()}</span>`}<a class="lnk" href="#/lesson/${L}/tasks">Все задания${SVG.up}</a></div>
+    <div class="day">${p.map(c => `<a class="tc" href="${c.h}" data-k="${c.k}">${art(c.art)}<h3>${c.t}</h3><p>${esc(c.s)}</p>${circ}</a>`).join('')}</div>`;
+}, mount(p, el){
+  el.addEventListener('click', e => { if(e.target.closest('[data-in]')) signIn(); });
+  // лёгкий параллакс: печать и дракон чуть смещаются за указателем. Только мышь и только если система не просит «меньше движения»
+  const hero = $('.hero', el), mv = $$('[data-mv]', hero); if(calm.matches || !matchMedia('(hover:hover)').matches) return;
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; mv.forEach(m => { m.style.transform = `translate(${(x * m.dataset.mv).toFixed(1)}px,${(y * m.dataset.mv).toFixed(1)}px)`; }); }, { passive: true });
+} });
 
 /* Экран занятия: один лист, ответы двух последних заданий остаются сверху, главная кнопка всегда внизу на одном месте. */
 const NODE_T = { rev: 'Повторение', err: 'Разбор ошибок', place: 'Найти свой урок', warm: 'Разминка', fix: 'Ошибки занятия', drill: 'Практика' };
 let taskEl = null, pickI = -1, chosen = [], tries = 0, checked = false, okT = 0;
 const T = () => S && S.q[0];
-const taskHome = () => S && S.L && S.node !== 'drill' ? '#/lesson/' + S.L : S && S.node === 'drill' ? '#/practice' : '#/';
+const taskHome = () => S && S.L && S.node !== 'drill' ? '#/lesson/' + S.L : S && S.node === 'drill' ? '#/practice/kinds' : '#/';
 // ближайшие записи: чтобы звук следующего задания уже был на месте
 const ahead = () => preload(S.q.slice(0, 4).map(t => t.play || t.say || (t.what === 'word' && wById[t.gid] ? sayOf(wById[t.gid]) : null)));
 
 screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.L ? nodeName(+p.L, p.node) + ', урок ' + p.L : NODE_T[p.node] || 'Занятие', view(p){
   const L = +p.L, node = p.node, keepRun = S && !S.end && S.L === L && S.node === node && (node === 'fix' || node === 'drill');
-  if((node === 'fix' || node === 'drill') && !keepRun){ go(L ? '#/lesson/' + L : '#/practice', true); return null; }
+  if((node === 'fix' || node === 'drill') && !keepRun){ go(L ? '#/lesson/' + L : '#/practice/kinds', true); return null; }
   if(!keepRun && isCourseNode(node) && !nodeAv(L, node)){ go(LMETA[L] ? '#/lesson/' + L : '#/', true); return null; }
   if(!keepRun && !openSession(L, node)){
     document.body.removeAttribute('data-bare');
-    return head(NODE_T[node] || 'Заданий нет') + (node === 'rev' ? empty('Повторять пока нечего', 'Пройди первый раздел со словами: они сами придут на повторение, когда начнут забываться.') : node === 'err' ? empty('Ошибок не осталось', 'Сюда попадают задания по правилам и сборнику, где первый ответ был неверным.') : empty('Заданий пока нет', 'Для этого раздела материалов в уроке нет.')) + '<div class="btns"><a class="go" href="#/">К содержанию</a></div>';
+    return head(NODE_T[node] || 'Заданий нет') + (node === 'rev' ? empty('Повторять пока нечего', 'Пройди первый раздел со словами: они сами придут на повторение, когда начнут забываться.') : node === 'err' ? empty('Ошибок не осталось', 'Сюда попадают задания по правилам и сборнику, где первый ответ был неверным.') : empty('Заданий пока нет', 'Для этого раздела материалов в уроке нет.')) + '<div class="btns"><a class="go" href="#/">На главную</a></div>';
   }
-  return `<div class="tb"><a class="back" href="${taskHome()}" id="quit">← ${L && node !== 'drill' ? 'Урок ' + L : 'Выйти'}</a><span><span id="tn" class="num"></span><button type="button" class="ico" id="flag" aria-label="Сообщить об ошибке в задании">${SVG.flag}</button></span></div><div class="ln"><i id="lni"></i></div>
+  return `<div class="tb"><a class="back" href="${taskHome()}" id="quit">${SVG.back}${L && node !== 'drill' ? 'Урок ' + L : 'Выйти'}</a><span><span id="tn" class="num"></span><button type="button" class="ico" id="flag" aria-label="Сообщить об ошибке в задании">${SVG.flag}</button></span></div><div class="ln"><i id="lni"></i></div>
     <div id="past" aria-label="Прошлые ответы"></div><div class="sheet" id="sheet"></div><div class="dn"><button class="go" type="button" id="ok">Проверить</button></div>`;
 }, mount(p, el){
   if(!$('#sheet', el)) return; taskEl = el;
@@ -2067,7 +2136,7 @@ screen('end', { bare: true, course: true, cls: 'end', title: () => 'Итог', v
     ${E.got.length ? `<p style="margin-top:10px"><b class="hl">${E.got.length > 1 ? 'Награды' : 'Награда'}: ${E.got.map(esc).join(', ')}</b></p>` : ''}
     ${rows ? `<h2>Ошибки: ${miss.length}</h2><p class="mut sm">Эти слова и правила вернутся в повторение раньше остальных.</p><div class="list" style="margin-top:10px">${rows}</div>` : ''}
     <div class="btns">${!E.pass && E.miss.length ? '<button class="go wide" type="button" data-fix>Повторить ошибки</button><button class="alt wide" type="button" data-again>Пройти заново</button>'
-      : (nx ? `<a class="go wide" href="${nx.h}">Дальше: ${esc(nx.t)}</a>` : node === 'drill' ? '<a class="go wide" href="#/practice">К практике</a>' : '<a class="go wide" href="#/">К содержанию</a>') + (E.miss.length ? '<button class="alt wide" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt wide" type="button" data-again>Пройти ещё раз</button>' : '')}
+      : (nx ? `<a class="go wide" href="${nx.h}">Дальше: ${esc(nx.t)}</a>` : node === 'drill' ? '<a class="go wide" href="#/practice">К практике</a>' : '<a class="go wide" href="#/">На главную</a>') + (E.miss.length ? '<button class="alt wide" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt wide" type="button" data-again>Пройти ещё раз</button>' : '')}
       ${L && node !== 'drill' ? `<a class="lnk" style="justify-content:center" href="#/lesson/${L}">К уроку ${L}</a>` : ''}</div>`;
 }, mount(p, el){
   if(S && S.end) sfx(S.end.pass ? 'win' : 'no');
@@ -2090,9 +2159,14 @@ function drillTasks(kind, scope){
   if(kind !== 'mix') return K[kind]();
   return shuffle([].concat(w(['ru', 'listen', 'hz', 'spell', 'ear'], 7), K.sent(3), K.gram(3), K.sgu(3)));
 }
-screen('practice', { course: true, view(){
+const HUB = [['Повторить', [['#/task/0/rev', 'Повторение', 'слова и правила, у которых подошёл срок'], ['#/task/0/err', 'Работа над ошибками', 'задания, где первый ответ был неверным'], ['#/cards', 'Карточки', 'вспомнить слово и оценить себя']]],
+  ['Слушать и писать', [['#/practice/kinds', 'На слух и по видам заданий', 'один вид заданий подряд по любому уроку'], ['#/write', 'Письмо по чертам', 'порядок черт, затем по памяти']]],
+  ['Говорить', [['#/speak', 'Говорение', 'запись голоса и сравнение тона'], ['#/topics', 'Топики', 'пять текстов наизусть'], ['#/roles', 'Роли', 'диалоги с диктором'], ['#/situations', 'Ситуации', 'готовые фразы по случаю']]],
+  ['Проверить себя', [['#/exam', 'Экзамен А1', '30 вопросов с ответами']]]];
+screen('practice', { title: () => 'Практика', view: () => `<div class="ph"><h1 tabindex="-1">${dotted('Практика')}</h1></div>` + HUB.map(([t, a]) => `<h2>${t}</h2><div class="list">${a.map(x => `<a class="row" href="${x[0]}"><span>${x[1]}<small>${x[2]}</small></span>${SVG.ar}</a>`).join('')}</div>`).join('') });
+screen('practice/kinds', { course: true, title: () => 'По видам заданий', view(){
   const n = errIds().length;
-  return head('Практика', 'Один вид заданий подряд, 10–16 штук. Зачёт уроков не меняется, а ошибки попадают в повторение.') + sw('kind', drill.kind, DRILL, 'Вид заданий')
+  return head('По видам заданий', 'Один вид заданий подряд, 10–16 штук. Зачёт уроков не меняется, а ошибки попадают в повторение.') + sw('kind', drill.kind, DRILL, 'Вид заданий')
     + sel('scope', drill.scope, [['done', 'Начатые уроки: ' + doneLs().join(', ')], ['all', 'Все уроки семестра']].concat(lessonsOf(curSem()).map(l => [l.L, `Урок ${l.L}. ${l.ru}`])), 'Откуда брать')
     + `<div class="btns"><button class="go wide" type="button" id="dgo">Начать</button></div><h2>Готовые занятия</h2><div class="list"><a class="row" href="#/task/0/rev"><span>Повторение<small>слова и правила, у которых подошёл срок</small></span><span class="m">${dueAll(curSem())}</span></a><a class="row" href="#/task/0/err"><span>Мои ошибки<small>задания, где первый ответ был неверным</small></span><span class="m">${n}</span></a></div>`;
 }, mount(p, el){
@@ -2100,36 +2174,112 @@ screen('practice', { course: true, view(){
   $('#dgo', el).onclick = () => { const t = drillTasks(drill.kind, drill.scope); if(t.length < 2) return toast('В этом уроке таких заданий нет. Выбери другой вид или урок.'); startExtra('drill', drill.scope > 0 ? +drill.scope : 0, t); };
 } });
 
-/* Словарь, страница слова, карточки, правила. */
+/* Словарь: слева список, справа карточка. На телефоне карточка открывается отдельным экраном. Ниже: карточки для запоминания и ситуации. */
 const MEM = { new: 'не начато', learn: 'учу', know: 'помню' };
 const memOf = id => { const m = memState(id); return m === 'new' || m === 'know' ? m : 'learn'; };
-const dictF = { kind: 'w', L: 'sem', mem: 'all' };
+const dictF = { kind: 'w', L: 'all', mem: 'all', q: '' };
 const semItems = (kind, L) => (kind === 'c' ? CHARS : WORD_DECK).filter(x => L === 'all' ? true : L === 'sem' ? semOf(x.L) === semState.cur : x.L === +L);
 const lesOpts = first => first.concat(LESSONS.map(l => [l.L, `Урок ${l.L}. ${l.ru}`]));
-function dictList(){
-  const a = semItems(dictF.kind, dictF.L).filter(x => dictF.mem === 'all' || memOf(x.id) === dictF.mem); let L = 0;
-  if(!a.length) return semItems(dictF.kind, dictF.L).length ? empty('Таких слов здесь нет', dictF.mem === 'know' ? '«Помню» появляется, когда слово удалось вспомнить через три дня и позже.' : 'Попробуй другой фильтр.') : empty('Слова этого семестра готовятся', 'Они появятся вместе с уроками 16–30. Переключи фильтр на все уроки, чтобы увидеть то, что уже есть.');
-  return `<p class="mut sm">${count(a.length, 'запись', 'записи', 'записей')}</p>` + a.map(x => (x.L !== L ? `<h3>Урок ${L = x.L}</h3>` : '') + `<a class="hit" href="#/word/${x.id}">${zh(x.hz)}<span>${esc(x.ru)}<br><small class="py">${pyW(x)}</small></span><small>${memOf(x.id) === 'new' ? '' : MEM[memOf(x.id)]}</small></a>`).join('');
-}
-screen('dict', { course: true, view(){
-  return head('Словарь', `Слова и знаки уроков 1–${LMAX}. Искать удобнее строкой внизу: по-русски, иероглифами или пиньинем без тонов.`) + sw('kind', dictF.kind, [['w', 'Слова', String(WORD_DECK.length)], ['c', 'Знаки', String(CHARS.length)]], 'Что показать')
-    + sel('L', dictF.L, lesOpts([['sem', SEMS[semState.cur - 1].full], ['all', 'Весь курс']]), 'Уроки') + `<label class="lb">Как помнишь</label>` + sw('mem', dictF.mem, [['all', 'Все'], ['new', 'Не начато'], ['learn', 'Учу'], ['know', 'Помню']], 'Как помнишь') + `<div id="dl0">${dictList()}</div>`;
-}, mount(p, el){ wire(el, (k, v) => { dictF[k] = v; $('#dl0').innerHTML = dictList(); }); } });
 
+/* Избранное: { id слова или знака: время }, отрицательное время — отметка снята. Лежит в своём ключе hz5fav: старая страница
+   незнакомые поля прогресса стирает, а чужой ключ не трогает. Копия идёт в облако вместе с прогрессом (extraFields.fav). */
+let favs = {};
+function favClean(o){ const out = {}; if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).slice(0, 2000).forEach(k => { if(/^[wc]\d{3}$/.test(k) && Number.isFinite(o[k])) out[k] = Math.round(o[k]); }); return out; }
+function favSet(o){ favs = o; if(Object.keys(o).length) lsSet('hz5fav', JSON.stringify(o)); else lsDel('hz5fav'); if(Object.keys(o).length) extraFields.fav = o; else delete extraFields.fav; }
+// две копии сливаем по времени: побеждает последнее действие
+function favMerge(o){ const a = favClean(o), m = Object.assign({}, favs); Object.keys(a).forEach(k => { if(!m[k] || Math.abs(a[k]) > Math.abs(m[k])) m[k] = a[k]; }); favSet(m); }
+favs = favClean(lsJson('hz5fav', {})); favMerge(extraFields.fav);
+const isFav = id => favs[id] > 0;
+function favToggle(id){ const m = Object.assign({}, favs); m[id] = isFav(id) ? -Date.now() : Date.now(); favSet(m); save(); return isFav(id); }
+
+/* ---- список ---- */
+const glyphs = w => [...w.hz].length;
+const wordRow = (w, cur) => `<a class="wr" href="#/word/${w.id}" data-id="${w.id}" ${w.id === cur ? 'aria-current="true"' : ''}><span class="zh ${glyphs(w) > 3 ? 'k' : ''}" lang="zh-CN">${esc(w.hz)}</span><span class="py">${pyW(w)}</span><span class="r">${esc(w.ru)}${memOf(w.id) === 'new' ? '' : `<small>${MEM[memOf(w.id)]}</small>`}</span></a>`;
+const dictItems = () => semItems(dictF.kind, dictF.L).filter(x => dictF.mem === 'all' || (dictF.mem === 'fav' ? isFav(x.id) : memOf(x.id) === dictF.mem));
+const NONE = { know: 'Слово попадает сюда, когда удалось вспомнить его через три дня и позже.', fav: 'Открой слово и нажми на закладку: оно появится здесь.' };
+/* Поиск идёт по всему курсу: слова и знаки, а ещё уроки, правила и разделы сайта. */
+const PLACES = [['Повторение', 'повторить слова срок', '#/task/0/rev'], ['Практика по видам заданий', 'упражнения тренировка слух тоны', '#/practice'], ['Карточки слов', 'флеш учить', '#/cards'], ['Правила', 'грамматика теория', '#/theory'], ['Топики', 'рассказ пересказ наизусть вопросы', '#/topics'], ['Диалоги по ролям', 'роли разговор', '#/roles'],
+  ['Ситуации общения', 'приветствие знакомство фразы', '#/situations'], ['Письмо знаков', 'прописи черты писать контрольная', '#/write'], ['Произношение', 'говорить голос запись интонация', '#/speak'], ['Экзамен А1', 'устный подготовка вопросы', '#/exam'], ['Прогресс', 'отчёт статистика серия награды рейтинг', '#/report'], ['Настройки и аккаунт', 'голос скорость звук тема профиль вход семестр', '#/settings']];
+function findHtml(q0, cur){
+  const q = q0.trim().toLowerCase(), num = /^(?:урок\s*)?(\d{1,2})$/.exec(q), ls = LESSONS.filter(l => num ? l.L === +num[1] : (l.ru.toLowerCase().includes(q) || l.zh.includes(q))).slice(0, 3);
+  const pl = q.length > 1 ? PLACES.filter(x => (x[0] + ' ' + x[1]).toLowerCase().split(' ').some(w => w.startsWith(q)) || x[0].toLowerCase().includes(q)).slice(0, 4) : [];
+  const ws = num ? [] : findItems(q, 30), th = q.length > 2 && !num ? THEORY.filter(a => a.t.toLowerCase().includes(q)).slice(0, 3) : [], more = (h, t, s) => `<a class="row" href="${h}"><span>${t}</span><span class="m">${s}</span></a>`;
+  if(!(ws.length + ls.length + pl.length + th.length)) return empty(`По запросу «${q0.trim()}» ничего нет`, `В курсе уроки 1–${LMAX}. Попробуй пиньинь без тонов, перевод или номер урока.`);
+  return ws.map(w => wordRow(w, cur)).join('') + (ls.length + pl.length + th.length ? `<h3 class="gr">На сайте</h3><div class="list">${ls.map(l => more('#/lesson/' + l.L, esc(l.ru), 'урок ' + l.L)).join('') + th.map(a => more('#/theory/' + a.id, zhWrap(a.t), 'правило')).join('') + pl.map(x => more(x[2], esc(x[0]), 'раздел')).join('')}</div>` : '');
+}
+function dictList(cur){
+  if(dictF.q.trim()) return findHtml(dictF.q, cur);
+  const a = dictItems(); let L = 0;
+  if(!a.length) return semItems(dictF.kind, dictF.L).length ? empty(dictF.mem === 'fav' ? 'В избранном пусто' : 'Таких слов здесь нет', NONE[dictF.mem] || 'Попробуй другой фильтр.') : empty('Слова этого семестра готовятся', 'Они появятся вместе с уроками 16–30.');
+  return a.map(x => (x.L !== L ? `<h3 class="gr">Урок ${L = x.L}. ${esc(LMETA[L].ru)}</h3>` : '') + wordRow(x, cur)).join('');
+}
+
+/* ---- карточка слова ---- */
 const when = ms => { const d = ms - Date.now(); return d <= 0 ? 'пора повторить' : d < 36e5 ? 'через ' + count(Math.max(1, Math.round(d / 6e4)), 'минуту', 'минуты', 'минут') : d < 864e5 ? 'через ' + count(Math.round(d / 36e5), 'час', 'часа', 'часов') : 'через ' + days(Math.round(d / 864e5)); };
-screen('word/:id', { course: true, title: p => (byId(p.id) || {}).hz || 'Слово', view(p){
-  const w = byId(p.id); if(!w || w.tokens){ return head('Такого слова нет', '', '#/dict', 'Словарь') + empty('Адрес устарел', 'Найди слово строкой внизу.'); }
-  const an = analysis(w), ex = examplesFor(w), q = st.prog[w.id], one = [...w.hz].length === 1, inW = WORD_DECK.filter(x => x.hz !== w.hz && (one ? x.hz.includes(w.hz) : false)).slice(0, 10), cs = one ? [] : [...w.hz].map(c => cByHz[c]).filter(Boolean), c = one ? cByHz[w.hz] : null, l = LIT[w.hz];
-  return back('#/dict', 'Словарь') + `<div class="wcard"><div class="q"><h1 class="zh hz" lang="zh-CN" tabindex="-1">${esc(w.hz)}</h1>${sayBtn(sayOf(w), { cls: 'big' })}${sayBtn(sayOf(w), { slow: true })}</div><p class="py">${pyW(w)}</p><p class="ru">${esc(w.ru)}</p>
-    <p class="mut sm" style="margin-top:8px">Урок ${w.L}${w.p ? ', учебник, с. ' + w.p : ''}. ${q && q.n ? `Отвечал ${count(q.n, 'раз', 'раза', 'раз')}, верно ${q.c}; повторить ${when(q.d)}.` : 'Ещё не повторял.'}</p>
-    ${an.length ? `<h2>Из чего состоит</h2><dl class="kv">${an.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${c && c.sc ? `<p class="mut sm">Черт: ${c.sc}</p>` : ''}
+const exmHtml = s => `<div class="exm"><div class="zh" lang="zh-CN">${esc(s.hz)}</div>${sayBtn(sayOf(s), { label: s.ru })}${s.py && !noPy() ? `<p class="py">${esc(s.py)}</p>` : ''}<p>${esc(s.ru)}</p></div>`;
+function wordHtml(w, h){
+  const an = analysis(w), ex = examplesFor(w), q = st.prog[w.id], n = glyphs(w), one = n === 1, inW = WORD_DECK.filter(x => x.hz !== w.hz && (one ? x.hz.includes(w.hz) : false)).slice(0, 10), cs = one ? [] : [...w.hz].map(c => cByHz[c]).filter(Boolean), c = one ? cByHz[w.hz] : null, l = LIT[w.hz], on = isFav(w.id);
+  const mini = (x, ru) => `<a class="hit" href="#/word/${x.id}" data-id="${x.id}">${zh(x.hz)}<span>${esc(ru)}<br><small class="py">${pyW(x)}</small></span><small>ур. ${x.L}</small></a>`;
+  return `<article class="wc" data-w="${w.id}"><div class="top1"><button type="button" class="fav" aria-pressed="${on}" aria-label="В избранное">${SVG.fav}</button>${hasArt('tea') ? `<div class="pic1" aria-hidden="true">${art('seal', 'sealb')}${art('tea', 'cup')}</div>` : ''}
+    <${h} class="zh hz n${Math.min(5, n)}" lang="zh-CN" ${h === 'h1' ? 'tabindex="-1"' : ''}>${esc(w.hz)}</${h}><div class="pr"><span class="py">${pyW(w)}</span>${sayBtn(sayOf(w), { cls: 'red' })}${sayBtn(sayOf(w), { slow: true })}</div><p class="ru1 ${w.ru.length > 16 ? 'l' : ''}">${esc(w.ru)}</p>
+    <p class="meta">Урок ${w.L}${w.p ? ', учебник, с. ' + w.p : ''}. ${q && q.n ? `Отвечал ${count(q.n, 'раз', 'раза', 'раз')}, верно ${q.c}; ${isDue(w.id) ? '' : 'повторить '}${when(q.d)}.` : 'Ещё не повторял.'}</p></div>
+    ${ex.length ? '<hr>' + ex.map(exmHtml).join('') : ''}<hr>
+    ${an.length ? `<h3 style="margin-top:0">Из чего состоит</h3><dl class="kv">${an.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${c && c.sc ? `<p class="mut sm">Черт: ${c.sc}</p>` : ''}
     ${l ? `<p>${zhWrap(l.m)}</p>${(l.ex || []).map(x => `<div class="ex"><div>${zh(x[0])}</div><small><span class="py">${py(x[1])}</span> ${esc(x[2])}</small></div>`).join('')}${l.inb ? `<p class="mut sm">${zhWrap(l.inb)}</p>` : ''}` : ''}
     ${w.note ? `<p>${zhWrap(w.note)}</p>` : ''}
-    ${ex.length ? `<h2>В речи</h2>${ex.map(s => phrase(s)).join('')}` : ''}
-    ${inW.length ? `<h2>Слова с этим знаком</h2><div class="list">${inW.map(x => `<a class="hit" href="#/word/${x.id}">${zh(x.hz)}<span>${esc(x.ru)}<br><small class="py">${pyW(x)}</small></span><small>ур. ${x.L}</small></a>`).join('')}</div>` : ''}
-    ${cs.length ? `<h2>Знаки слова</h2><div class="list">${cs.map(x => `<a class="hit" href="#/word/${x.id}">${zh(x.hz)}<span>${esc(LIT[x.hz] ? LIT[x.hz].m : x.ru)}<br><small class="py">${py(x.py)}</small></span><span></span></a>`).join('')}</div>` : ''}
-    <div class="btns">${[...w.hz].some(x => cByHz[x]) ? `<a class="alt" href="#/write/${encodeURIComponent(w.hz)}">Писать по чертам</a>` : ''}<a class="alt" href="#/speak/${w.id}">Сказать вслух</a></div><p style="margin-top:8px"><button type="button" class="lnk" id="wrep">Сообщить об ошибке</button></p></div>`;
-}, mount(p, el){ const b = $('#wrep', el); if(b) b.onclick = () => { const w = byId(p.id); reportDlg({ gid: w.id, hz: w.hz + ' ' + pyOf(w) + ' ' + w.ru, k: 'w' }); }; } });
+    ${inW.length ? `<h3>Слова с этим знаком</h3><div class="list">${inW.map(x => mini(x, x.ru)).join('')}</div>` : ''}
+    ${cs.length ? `<h3>Знаки слова</h3><div class="list">${cs.map(x => mini(x, LIT[x.hz] ? LIT[x.hz].m : x.ru)).join('')}</div>` : ''}
+    <div class="btns">${[...w.hz].some(x => cByHz[x]) ? `<a class="alt" href="#/write/${encodeURIComponent(w.hz)}">Писать по чертам</a>` : ''}<a class="alt" href="#/speak/${w.id}">Сказать вслух</a></div><p style="margin-top:8px"><button type="button" class="lnk" data-rep>Сообщить об ошибке</button></p></article>`;
+}
+
+/* ---- экран: одна разметка для #/dict, #/dict/chars, #/word/…, #/theory и #/theory/… ---- */
+const dictTabs = k => `<nav class="tabs" aria-label="Что показать">${[['w', '#/dict', 'Слова'], ['c', '#/dict/chars', 'Знаки'], ['t', '#/theory', 'Правила']].map(([v, h, t]) => `<a href="${h}" ${v === k ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+function dictView(k, w){
+  const one = !!w && !wide.matches; dictF.kind = k;
+  if(one) return `<div class="dct one"><div class="cd">${back(k === 'c' ? '#/dict/chars' : '#/dict', 'Словарь')}${wordHtml(w, 'h1')}</div></div>`;
+  const cur = w || (wide.matches ? dictItems()[0] : null);
+  return `<div class="dct"><div class="hd1"><div class="ph"><h1 tabindex="-1">${dotted('Словарь')}</h1></div><div class="tools"><label class="find">${SVG.find}<span class="sr">Поиск по словам, урокам и разделам</span><input class="fld" id="find" type="search" placeholder="Найти слово" value="${esc(dictF.q)}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
+    <select class="fld ink" id="f-L" data-sel="L" aria-label="Уроки">${lesOpts([['all', 'Все уроки'], ['sem', SEMS[semState.cur - 1].t]]).map(([v, t]) => `<option value="${v}" ${String(v) === String(dictF.L) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div></div>
+    <div class="sp"><div class="li">${dictTabs(k)}<div class="flt" role="group" aria-label="Как помнишь" data-sw="mem">${[['all', 'Все'], ['new', 'Новые'], ['learn', 'Учу'], ['know', 'Помню'], ['fav', 'Избранное']].map(([v, t]) => `<button type="button" aria-pressed="${v === dictF.mem}" data-v="${v}">${v === 'fav' ? `${SVG.fav}<span class="x">${t}</span>` : t}</button>`).join('')}</div><div class="wl" id="dl0">${dictList(cur && cur.id)}</div></div>
+    <section class="cd" id="wcd" aria-label="Карточка слова" ${cur ? '' : 'hidden'}>${cur && wide.matches ? wordHtml(cur, 'h2') : ''}</section></div></div>`;
+}
+function dictMount(p, el){
+  const cd = $('#wcd', el), list = $('#dl0', el), curId = () => { const a = $('.wc', el); return a ? a.dataset.w : null; };
+  const show = id => {                             // широкий экран: меняем только карточку, список и прокрутка на месте
+    const w = byId(id); if(!w) return; cd.hidden = false; cd.innerHTML = wordHtml(w, 'h2'); cd.scrollTop = 0; setHash('#/word/' + id);
+    $$('.wr', list).forEach(a => { if(a.dataset.id === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); live(w.hz + ', ' + w.ru); preload([sayOf(w)]);
+  };
+  const redraw = () => { if(!list) return; list.innerHTML = dictList(curId()); const f = $('.wr', list); if(wide.matches && f && !$('.wr[aria-current]', list)){ const h = place.hash; show(f.dataset.id); if(!/^#\/word/.test(h)) setHash(h); } else if(wide.matches && !f) cd.hidden = true; else if(wide.matches) cd.hidden = false; };
+  el.addEventListener('click', e => {
+    const a = e.target.closest('a[data-id]'), f = e.target.closest('.fav'), r = e.target.closest('[data-rep]'), id = curId();
+    if(a && wide.matches && cd && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.button){ e.preventDefault(); e.stopPropagation(); show(a.dataset.id); }
+    if(f){ const on = favToggle(id); f.setAttribute('aria-pressed', on); toast(on ? 'Слово в избранном' : 'Убрано из избранного'); if(dictF.mem === 'fav') redraw(); }
+    if(r){ const w = byId(id); reportDlg({ gid: w.id, hz: w.hz + ' ' + pyOf(w) + ' ' + w.ru, k: 'w' }); }
+  });
+  if(!list) return;
+  const sel = $('[aria-current]', list); if(sel && wide.matches) list.scrollTop = sel.offsetTop - list.clientHeight / 3;
+  wire(el, (k, v) => { dictF[k] = v; dictF.q = $('#find', el).value = ''; redraw(); });
+  $$('.flt button', el).forEach(b => b.addEventListener('click', () => { $$('.flt button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); dictF.mem = b.dataset.v; dictF.q = $('#find', el).value = ''; redraw(); }));
+  const f = $('#find', el); f.addEventListener('input', () => { dictF.q = f.value; redraw(); });
+  f.addEventListener('keydown', e => { if(e.key === 'Enter'){ const a = $('a', list); if(a){ f.blur(); a.click(); } } if(e.key === 'Escape'){ dictF.q = f.value = ''; redraw(); } });
+}
+screen('dict', { course: true, wide: true, split: true, title: () => 'Словарь', view: () => dictView('w'), mount: dictMount });
+screen('dict/:k', { course: true, wide: true, split: true, title: () => 'Знаки', view(p){ if(p.k !== 'chars'){ go('#/dict', true); return null; } return dictView('c'); }, mount: dictMount });
+screen('word/:id', { course: true, wide: true, split: true, title: p => (byId(p.id) || {}).hz || 'Слово', view(p){
+  const w = byId(p.id); if(!w || w.tokens) return `<div class="dct">${head('Такого слова нет', '', '#/dict', 'Словарь')}${empty('Адрес устарел', 'Найди слово в словаре.')}</div>`;
+  return dictView(/^c/.test(w.id) ? 'c' : 'w', w);
+}, mount: dictMount });
+
+/* Правила: тот же экран, слева список, справа правило */
+const ruleRow = (x, cur) => `<a class="tr" href="#/theory/${x.id}" ${x.id === cur ? 'aria-current="true"' : ''}><b>${zhWrap(x.t)}</b><small>${zhWrap(x.s)}</small></a>`;
+function theoryView(a){
+  const all = THEORY.slice().sort((x, y) => x.L - y.L), one = !!a && !wide.matches, cur = a || (wide.matches ? all[0] : null); let L = 0;
+  const card = (x, h) => { const i = all.indexOf(x), n = all[i + 1], g = GRAM.concat(PHON).filter(e => e.L === x.L).length; return `<article class="doc">${ruleHtml(x, '', h).replace('<h2 ', '<h2 style="margin-top:0" ')}<div class="btns"><a class="alt" href="#/lesson/${x.L}">Урок ${x.L}</a>${g && !nodeHid('gram') && nodeAv(x.L, 'gram') ? `<a class="alt" href="#/task/${x.L}/gram">Задания по правилам урока</a>` : ''}</div>${n ? `<p style="margin-top:12px"><a class="lnk" href="#/theory/${n.id}"><span>${zhWrap(n.t)}</span>${SVG.ar}</a></p>` : ''}</article>`; };
+  if(one) return `<div class="dct one"><div class="cd">${back('#/theory', 'Правила')}${card(a, 'h1')}</div></div>`;
+  return `<div class="dct"><div class="hd1 nos"><div class="ph"><h1 tabindex="-1">${dotted('Словарь')}</h1></div></div><div class="sp"><div class="li">${dictTabs('t')}<div class="wl">${all.map(x => (x.L !== L ? `<h3 class="gr">Урок ${L = x.L}. ${esc(LMETA[L].ru)}</h3>` : '') + ruleRow(x, cur && cur.id)).join('')}</div></div>${cur ? `<section class="cd" aria-label="Правило">${card(cur, 'h2')}</section>` : ''}</div></div>`;
+}
+screen('theory', { course: true, wide: true, split: true, title: () => 'Правила', view: () => theoryView() });
+screen('theory/:id', { course: true, wide: true, split: true, title: p => (THEORY.find(x => x.id === p.id) || {}).t || 'Правила', view(p){ const a = THEORY.find(x => x.id === p.id); if(!a){ go('#/theory', true); return null; } return theoryView(a); } });
 
 /* Карточки: вспомни, открой, оцени. Порядок: просроченные, затем новые. Оценка задаёт срок следующего показа. */
 const deck = { kind: 'w', L: 'started', side: 'hz', q: [], open: false, n: 0, left: null };
@@ -2149,7 +2299,7 @@ screen('cards/run', { bare: true, course: true, cls: 'task', title: () => 'Ка�
 }, mount(p, el){
   const draw = () => {
     const it = byId(deck.q[0]);
-    if(!it){ $('#tn').textContent = ''; $('#fl').innerHTML = `<div class="flash"><h1>${count(deck.n, 'карточка', 'карточки', 'карточек')} на сегодня</h1><p class="mut">Следующие покажем, когда подойдёт срок.</p></div>`; $('#fd').innerHTML = '<a class="go" href="#/">К содержанию</a>'; return; }
+    if(!it){ $('#tn').textContent = ''; $('#fl').innerHTML = `<div class="flash"><h1>${count(deck.n, 'карточка', 'карточки', 'карточек')} на сегодня</h1><p class="mut">Следующие покажем, когда подойдёт срок.</p></div>`; $('#fd').innerHTML = '<a class="go" href="#/practice">К практике</a>'; return; }
     $('#tn').textContent = 'осталось ' + deck.q.length; const s = deck.side, o = deck.open;
     $('#fl').innerHTML = `<div class="flash ${s === 'ru' && !o ? 'ruq' : ''}"><div>${o || s === 'hz' ? `<h1 class="zh hz" lang="zh-CN">${esc(it.hz)}</h1>` : s === 'ru' ? `<h1 class="hz">${esc(it.ru)}</h1>` : sayBtn(sayOf(it), { cls: 'big' })}</div>${o ? `<p class="py" style="font-size:24px">${pyW(it)}</p><p style="font-size:20px">${esc(it.ru)}</p><p>${sayBtn(sayOf(it))}${sayBtn(sayOf(it), { slow: true })}</p>${analysis(it).slice(0, 3).map(([a, b]) => `<p class="sm mut">${a}: ${b}</p>`).join('')}` : ''}</div>`;
     const pv = r => { const p0 = st.prog[it.id] || { b: 0, d: 0, n: 0, c: 0 }; return fmtIv(fsReview(cardOf(Object.assign({}, p0)), r, Date.now()).due - Date.now()); };
@@ -2161,16 +2311,6 @@ screen('cards/run', { bare: true, course: true, cls: 'task', title: () => 'Ка�
   const key = e => { if(!el.isConnected) return document.removeEventListener('keydown', key); if(!deck.q.length || e.target.closest('a,[data-say]')) return; if(!deck.open && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); deck.open = true; draw(); } else if(deck.open && /^[1-4]$/.test(e.key)) rate(+e.key); };
   document.addEventListener('keydown', key); draw();       // обработчик снимает себя сам, когда экрана уже нет
 }, leave(){ deck.q = []; } });
-
-/* Правила */
-screen('theory', { course: true, view(){
-  let L = 0; const a = THEORY.slice().sort((x, y) => x.L - y.L);
-  return head('Правила', 'Грамматика, фонетика и письмо. В уроке правило стоит перед заданиями, здесь они собраны все.') + '<div class="list">' + a.map(x => (x.L !== L ? `<h3>Урок ${L = x.L}</h3>` : '') + `<a class="row" href="#/theory/${x.id}"><span>${zhWrap(x.t)}<small>${zhWrap(x.s)}</small></span></a>`).join('') + '</div>';
-} });
-screen('theory/:id', { course: true, view(p){
-  const a = THEORY.find(x => x.id === p.id); if(!a){ go('#/theory', true); return null; } const i = THEORY.indexOf(a), n = THEORY[i + 1], g = GRAM.concat(PHON).filter(e => e.L === a.L).length;
-  return back('#/theory', 'Правила') + `<div class="doc">${ruleHtml(a, '', 'h1')}</div><div class="btns"><a class="alt" href="#/lesson/${a.L}">Урок ${a.L}</a>${g && !nodeHid('gram') && nodeAv(a.L, 'gram') ? `<a class="alt" href="#/task/${a.L}/gram">Задания по правилам урока</a>` : ''}</div>${n ? `<p style="margin-top:12px"><a class="lnk" href="#/theory/${n.id}"><span>${zhWrap(n.t)} →</span></a></p>` : ''}`;
-} });
 
 /* Ситуации: фразы учебника по случаю; отдельно — по персонажам. */
 screen('situations', { course: true, view(){
@@ -2186,7 +2326,7 @@ screen('situations/:k', { course: true, view(p){
   b.onclick = () => seqPlay(b, a.map(sayOf), $$('#sl .dl', el)); $('#sgo', el).onclick = () => startExtra('drill', 0, a.slice(0, 12).map(x => sentTask(x, poolUpTo(LMAX))));
 } });
 // «Слушать подряд»: одна кнопка, повторное нажатие останавливает
-function seqPlay(b, list, rows){ if(b.getAttribute('aria-pressed') === 'true') return stopSound(); b.setAttribute('aria-pressed', 'true'); playAll(list, i => { rows.forEach((r, k) => r.classList.toggle('now', k === i)); if(i < 0) b.setAttribute('aria-pressed', 'false'); else if(rows[i]){ followText(rows[i], list[i].id); const q = rows[i].getBoundingClientRect(); if(q.bottom > innerHeight - 90 || q.top < 60) rows[i].scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); } }); }
+function seqPlay(b, list, rows, done){ if(b.getAttribute('aria-pressed') === 'true') return stopSound(); b.setAttribute('aria-pressed', 'true'); playAll(list, i => { rows.forEach((r, k) => r.classList.toggle('now', k === i)); if(i < 0) b.setAttribute('aria-pressed', 'false'); else if(rows[i]){ if(done && i === rows.length - 1) done(); followText(rows[i], list[i].id); const q = rows[i].getBoundingClientRect(); if(q.bottom > innerHeight - 90 || q.top < 60) rows[i].scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); } }); }
 
 /* Топики (тексты наизусть) и диалоги по ролям. Прогресс топика — st.tl: s — пройденные шаги, d — когда выучен, p — лучший результат рассказа, %. */
 const TNAME = { 1: 'Я и мои друзья', 2: 'Друг и его семья', 3: 'Друзья и вещи', 4: 'Одноклассники и учитель', 5: 'День рождения' };
@@ -2327,7 +2467,7 @@ screen('write/:hz', { bare: true, course: true, cls: 'task', title: p => 'Пис
     $$('#ws button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === W1.step)); $('#wn').textContent = W1.step < 3 ? ['', 'Теперь обвести', 'Теперь по памяти'][W1.step] : W1.i + 1 < W1.cs.length ? 'Следующий знак' : 'Готово';
     try{ await needStrokes(); }catch(e){ return msg('Черты не загрузились. Проверь связь и открой знак ещё раз.'); } if(!pad.isConnected) return;
     if(w){ try{ w.cancelQuiz(); w.pauseAnimation(); }catch(e){} } pad.innerHTML = ''; const W = pad.clientWidth, cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
-    w = window.HanziWriter.create(pad, c.hz, { width: W, height: W, padding: Math.round(W * 0.07), showCharacter: false, showOutline: W1.step === 2, strokeColor: col('--ink'), outlineColor: col('--rule'), highlightColor: col('--blue'), drawingColor: col('--ink'), drawingWidth: Math.round(W / 22), strokeAnimationSpeed: calm.matches ? 4 : 1.1, delayBetweenStrokes: 250, charDataLoader: (ch, done) => done(strokes[ch]) });
+    w = window.HanziWriter.create(pad, c.hz, { width: W, height: W, padding: Math.round(W * 0.07), showCharacter: false, showOutline: W1.step === 2, strokeColor: col('--ink'), outlineColor: col('--rule'), highlightColor: col('--acc'), drawingColor: col('--ink'), drawingWidth: Math.round(W / 22), strokeAnimationSpeed: calm.matches ? 4 : 1.1, delayBetweenStrokes: 250, charDataLoader: (ch, done) => done(strokes[ch]) });
     if(W1.step === 1){ const run = () => { msg('Черты идут по порядку. Коснись поля, чтобы повторить.'); w.hideCharacter({ duration: 0 }); w.animateCharacter(); }; pad.onclick = run; return run(); }
     pad.onclick = null; msg(W1.step === 2 ? 'Обведи по контуру, черта 1 из ' + c.sc : 'Контура нет: пиши сам, черта 1 из ' + c.sc); const step = W1.step;
     w.quiz({ showHintAfterMisses: step === 2 ? 2 : 3, highlightOnComplete: true, leniency: 1.15,
@@ -2350,7 +2490,7 @@ function inkPad(box, onChange){
   S0.undo = () => { S0.list.pop(); redraw(); onChange(S0.list.length); }; S0.clear = () => { S0.list = []; redraw(); onChange(0); }; return S0;
 }
 // образец и рисунок на одном поле: чего не хватает — красным, лишнее — пунктиром
-const cmpSvg = (c, r) => { const P = a => 'M' + a.map(q => q.map(Math.round).join(' ')).join('L'), miss = new Set(r.missing); return `<svg viewBox="0 0 1024 1024" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${wlRef(c).map((s, i) => `<path d="${P(s)}" stroke="var(${miss.has(i) ? '--bad' : '--off-bg'})" stroke-width="${miss.has(i) ? 50 : 76}"/>`).join('')}${r.strokes.map((s, i) => `<path d="${P(s)}" stroke="var(${r.extra.includes(i) ? '--t2' : '--ink'})" stroke-width="22" ${r.extra.includes(i) ? 'stroke-dasharray="40 40"' : ''}/>`).join('')}</svg>`; };
+const cmpSvg = (c, r) => { const P = a => 'M' + a.map(q => q.map(Math.round).join(' ')).join('L'), miss = new Set(r.missing); return `<svg viewBox="0 0 1024 1024" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${wlRef(c).map((s, i) => `<path d="${P(s)}" stroke="var(${miss.has(i) ? '--bad' : '--off-bg'})" stroke-width="${miss.has(i) ? 50 : 76}"/>`).join('')}${r.strokes.map((s, i) => `<path d="${P(s)}" stroke="var(${r.extra.includes(i) ? '--acc' : '--ink'})" stroke-width="22" ${r.extra.includes(i) ? 'stroke-dasharray="40 40"' : ''}/>`).join('')}</svg>`; };
 const gridCls = () => { const g = st.wlg || 'mi'; return g === 'none' || g === 'cell' ? 'background:none' : g === 'mi' ? 'background:linear-gradient(var(--rule),var(--rule)) 50%/1px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) 50%/100% 1px no-repeat,linear-gradient(to top right,transparent calc(50% - .5px),var(--rule) 0 calc(50% + .5px),transparent 0),linear-gradient(to bottom right,transparent calc(50% - .5px),var(--rule) 0 calc(50% + .5px),transparent 0)' : ''; };
 function listFor(k){
   const all = wlAll(), pool = wPool(), m = /^L(\d+)$/.exec(k);
@@ -2409,7 +2549,7 @@ async function record(it){
       const me = await dec(await blob.arrayBuffer()), ref = await dec(await rawClip(v[2] + speedNow(), it.id)); ac.close(); const a = f0Contour(f0Track(me.getChannelData(0), me.sampleRate)), r = f0Contour(f0Track(ref.getChannelData(0), ref.sampleRate));
       if(!a) return sayFail('Голоса почти не слышно. Говори ближе к микрофону.'); if(!r) return sayFail('У этой записи слишком мало звонких звуков для сравнения.');
       const s = dtwScore(r, a, 12), all = r.concat(a), lo = Math.min(...all), hi = Math.max(...all), P = c => c.map((y, i) => (i ? 'L' : 'M') + (8 + i * 304 / (c.length - 1)).toFixed(1) + ' ' + (112 - (y - lo) / Math.max(0.5, hi - lo) * 104).toFixed(1)).join(''), u = URL.createObjectURL(blob);
-      box.innerHTML = `<h2 style="margin-top:0">${s.pct >= 70 ? 'Интонация близка' : s.pct >= 40 ? 'Местами расходится' : 'Интонация другая'}: ${s.pct} %</h2><svg class="pitch" viewBox="0 0 320 120" fill="none" role="img" aria-label="Кривые высоты голоса: диктор и ты"><path d="${P(r)}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><path d="${P(a)}" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/></svg><p class="sm"><b class="mut">Толстая серая</b> — диктор, <b style="color:var(--blue)">синяя</b> — ты.</p><p><button type="button" class="lnk" id="mine">Послушать себя</button></p>`;
+      box.innerHTML = `<h2 style="margin-top:0">${s.pct >= 70 ? 'Интонация близка' : s.pct >= 40 ? 'Местами расходится' : 'Интонация другая'}: ${s.pct} %</h2><svg class="pitch" viewBox="0 0 320 120" fill="none" role="img" aria-label="Кривые высоты голоса: диктор и ты"><path d="${P(r)}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><path d="${P(a)}" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/></svg><p class="sm"><b class="mut">Толстая серая</b> — диктор, <b style="color:var(--acc)">синяя</b> — ты.</p><p><button type="button" class="lnk" id="mine">Послушать себя</button></p>`;
       $('#mine').onclick = () => { stopSound(); player.onended = player.onerror = null; player.src = u; player.playbackRate = 1; player.play().catch(() => {}); };
     }catch(e){ sayFail(e && e.message === 'noclip' ? 'Для этой фразы нет записи диктора.' : 'Не удалось обработать запись.'); }
   };
@@ -2429,7 +2569,7 @@ const tipHtml = t => esc(t).replace(/[\u3400-\u9fff][\u3400-\u9fff，。！？�
 const exam = { rate: 1 }, examRate = () => { const r = +lsGet('a1-rate'); return r >= 0.75 && r <= 1.15 ? r : { s: 0.75, m: 0.8, n: 1 }[speedNow()]; };
 screen('exam', { course: true, own: true, title: () => 'Экзамен А1', view(){
   let tp = ''; const tps = [...new Set(D.a1.map(c => c.topic))]; exam.rate = examRate(); return head('Экзамен А1', 'Устная часть: 30 вопросов и полные ответы на них. Прочитай вопрос, ответь вслух, потом сверь.')
-    + `<label class="lb" for="xr">Темп речи: <output id="xo">${String(exam.rate.toFixed(2)).replace('.', ',')}×</output></label><input type="range" id="xr" min="0.75" max="1.15" step="0.05" value="${exam.rate}" style="width:100%;height:44px;accent-color:var(--blue)">`
+    + `<label class="lb" for="xr">Темп речи: <output id="xo">${String(exam.rate.toFixed(2)).replace('.', ',')}×</output></label><input type="range" id="xr" min="0.75" max="1.15" step="0.05" value="${exam.rate}" style="width:100%;height:44px;accent-color:var(--acc)">`
     + `<label class="lb">Голос</label>` + sw('ev', st.voice === 'f' ? 'f' : 'm', [['m', 'Мужской'], ['f', 'Женский']], 'Голос') + `<div class="sw"><button type="button" id="xh" aria-pressed="false">Показать все ответы</button></div><nav class="idx" aria-label="Темы вопросов">${tps.map((t, i) => `<a href="#xt${i}">${esc(t)}</a>`).join('')}</nav>` + D.a1.map(c => (c.topic !== tp ? `<h2 id="xt${tps.indexOf(c.topic)}">${esc(tp = c.topic)}</h2>` : '') + `<article class="ex exq" id="x${c.id}"><p class="mut sm">Вопрос ${+c.id}</p><div class="q">${zh(c.question)}${exBtn(c.id + 'q', c.question)}</div><p class="py">${py(c.pinyin)}</p><p>${esc(c.translation)}</p><button type="button" class="lnk xo" aria-expanded="false">Показать ответ</button><div class="xa" style="margin-top:12px" hidden><p class="mut sm">Ответ</p><div class="q">${zh(c.answer)}${exBtn(c.id + 'a', c.answer)}</div><p class="py">${py(c.reading)}</p><p>${esc(c.meaning)}</p><p class="mut" style="margin-top:8px">${tipHtml(c.tip)}</p></div></article>`).join('');
 }, mount(p, el){
   const r = $('#xr', el); r.oninput = () => { exam.rate = +r.value; $('#xo').textContent = exam.rate.toFixed(2).replace('.', ',') + '×'; lsSet('a1-rate', String(exam.rate)); $$('[data-say]', el).forEach(b => { sayReg[b.dataset.say][1].rate = exam.rate; }); if(sound.state === 'playing') player.playbackRate = exam.rate; };
@@ -2447,7 +2587,7 @@ function lastWeeks(n){ const d = new Date(weekKey() + 'T12:00:00'), out = []; fo
 const wkLabel = x => x.getDate() + '.' + p2(x.getMonth() + 1);
 function weekFig(){
   const a = lastWeeks(6), top = Math.max(600, ...a.map(x => x.s)); if(!a.some(x => x.s)) return '';
-  return `<h2>Недели</h2><p>Минуты занятий, неделя начинается в понедельник.</p><svg class="fig" viewBox="0 0 360 150" role="img" aria-label="${a.map(x => 'с ' + wkLabel(x.x) + ' — ' + Math.round(x.s / 60) + ' мин').join(', ')}"><path d="M0 120.5H360" stroke="var(--line)"/>${a.map((x, i) => { const h = Math.round(x.s / top * 92), l = 14 + i * 60; return (h > 2 ? `<path d="M${l} 120V${120 - h + 4}q0-4 4-4h24q4 0 4 4V120z" fill="var(${i === 5 ? '--blue' : '--ink'})"/>` : '') + `<text x="${l + 16}" y="${112 - h}" text-anchor="middle" style="fill:var(--ink)">${Math.round(x.s / 60)}</text><text x="${l + 16}" y="140" text-anchor="middle">${i === 5 ? 'сейчас' : wkLabel(x.x)}</text>`; }).join('')}</svg>`;
+  return `<h2>Недели</h2><p>Минуты занятий, неделя начинается в понедельник.</p><svg class="fig" viewBox="0 0 360 150" role="img" aria-label="${a.map(x => 'с ' + wkLabel(x.x) + ' — ' + Math.round(x.s / 60) + ' мин').join(', ')}"><path d="M0 120.5H360" stroke="var(--line)"/>${a.map((x, i) => { const h = Math.round(x.s / top * 92), l = 14 + i * 60; return (h > 2 ? `<path d="M${l} 120V${120 - h + 4}q0-4 4-4h24q4 0 4 4V120z" fill="var(${i === 5 ? '--acc' : '--ink'})"/>` : '') + `<text x="${l + 16}" y="${112 - h}" text-anchor="middle" style="fill:var(--ink)">${Math.round(x.s / 60)}</text><text x="${l + 16}" y="140" text-anchor="middle">${i === 5 ? 'сейчас' : wkLabel(x.x)}</text>`; }).join('')}</svg>`;
 }
 // вероятность вспомнить по модели FSRS: средняя по начатым словам сегодня и в следующие 14 дней, если не повторять
 const recall = (id, ms) => { const p = st.prog[id]; return p && p.lr && p.s ? fsR(p, ms) : null; };
@@ -2455,7 +2595,7 @@ function memFig(ids){
   const a = ids.filter(id => recall(id, Date.now()) != null); if(a.length < 5) return '';
   const pts = Array.from({ length: 15 }, (_, d) => a.reduce((n, id) => n + recall(id, Date.now() + d * 864e5), 0) / a.length * 100), X = d => 34 + d * 22, Y = v => 10 + (100 - v) * 1.1, n7 = Math.round(pts[7] / 100 * a.length), n0 = Math.round(pts[0] / 100 * a.length);
   return `<h2>Если перестать повторять</h2><p>Из ${count(a.length, 'слова', 'слов', 'слов')} сейчас вспомнишь примерно ${n0}, через неделю без повторения — ${n7}.</p>
-    <svg class="fig" viewBox="0 0 360 150" role="img" aria-label="Доля слов, которые вспомнишь: сегодня ${Math.round(pts[0])} процентов, через 7 дней ${Math.round(pts[7])}, через 14 дней ${Math.round(pts[14])}">${[100, 50, 0].map(v => `<path d="M34 ${Y(v)}H342" stroke="var(--rule)"/><text x="28" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<path d="${pts.map((v, d) => (d ? 'L' : 'M') + X(d) + ' ' + Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${[0, 7, 14].map(d => `<circle cx="${X(d)}" cy="${Y(pts[d]).toFixed(1)}" r="4.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/><text x="${X(d) + (d ? 0 : 6)}" y="${Y(pts[d]) + (pts[d] > 88 ? 22 : -10)}" text-anchor="${d ? d > 7 ? 'end' : 'middle' : 'start'}" style="fill:var(--ink)">${Math.round(pts[d])} %</text><text x="${X(d)}" y="142" text-anchor="${d ? d > 7 ? 'end' : 'middle' : 'start'}">${d ? 'через ' + d + ' дн.' : 'сегодня'}</text>`).join('')}</svg><p class="mut sm">Расчёт по модели FSRS: она оценивает память по твоим прошлым ответам. Это прогноз, а не измерение.</p>`;
+    <svg class="fig" viewBox="0 0 360 150" role="img" aria-label="Доля слов, которые вспомнишь: сегодня ${Math.round(pts[0])} процентов, через 7 дней ${Math.round(pts[7])}, через 14 дней ${Math.round(pts[14])}">${[100, 50, 0].map(v => `<path d="M34 ${Y(v)}H342" stroke="var(--rule)"/><text x="28" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<path d="${pts.map((v, d) => (d ? 'L' : 'M') + X(d) + ' ' + Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${[0, 7, 14].map(d => `<circle cx="${X(d)}" cy="${Y(pts[d]).toFixed(1)}" r="4.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${X(d) + (d ? 0 : 6)}" y="${Y(pts[d]) + (pts[d] > 88 ? 22 : -10)}" text-anchor="${d ? d > 7 ? 'end' : 'middle' : 'start'}" style="fill:var(--ink)">${Math.round(pts[d])} %</text><text x="${X(d)}" y="142" text-anchor="${d ? d > 7 ? 'end' : 'middle' : 'start'}">${d ? 'через ' + d + ' дн.' : 'сегодня'}</text>`).join('')}</svg><p class="mut sm">Расчёт по модели FSRS: она оценивает память по твоим прошлым ответам. Это прогноз, а не измерение.</p>`;
 }
 const repF = { sem: 0, board: 'w' };
 function repBody(){
@@ -2574,6 +2714,6 @@ addEventListener('offline', () => toast('Нет интернета. Заняти
   }catch(e){}
 })();
 // автотесты задают window.__KT до загрузки и получают доступ к внутренним функциям; на сайте этой переменной нет
-if(typeof window.__KT === 'function') window.__KT({ st, get S(){ return S; }, get D(){ return D; }, needCourse, save, flushSave, cleanState, mergeState, fsReview, grade, memState, buildTasks, reviewTasks, placeStart, checkPy, checkSyl, checkHzIn, wmCompare, dtwScore, lcsMark, lessonState, nodesOf, LESSONS, get WORD_DECK(){ return WORD_DECK; }, sound, play, player, FILES, needIndex, clipId, sayOf, byId, dueAll, knownCount, streakNow, semState, setSem, mp3Gain, extra: () => extraFields });
+if(typeof window.__KT === 'function') window.__KT({ st, get S(){ return S; }, get D(){ return D; }, needCourse, save, flushSave, cleanState, mergeState, fsReview, grade, memState, buildTasks, reviewTasks, placeStart, checkPy, checkSyl, checkHzIn, wmCompare, dtwScore, lcsMark, lessonState, nodesOf, LESSONS, get WORD_DECK(){ return WORD_DECK; }, sound, play, player, FILES, needIndex, clipId, sayOf, byId, dueAll, knownCount, streakNow, semState, setSem, mp3Gain, extra: () => extraFields, TITLE_PY, LMETA, segHz, normHz, isFav, favMerge, partWords });
 
 })();
