@@ -1,8 +1,9 @@
 /* Контраст WCAG AA на настоящих экранах, в светлой и тёмной теме: каждая видимая надпись сравнивается со своим фоном.
    Мелкий текст от 4,5:1, крупный (от 24 px или жирный от 18,66 px) от 3:1. Заодно: зоны нажатия от 44 px на телефоне и нет горизонтальной прокрутки. */
 const { chromium } = require('playwright'), L = require('./app_lib.js');
-const PAGES = ['', 'course', 'lesson/3', 'lesson/3/words', 'lesson/3/rules', 'lesson/3/dialog', 'lesson/3/tasks', 'dict', 'dict/chars', 'word/w033', 'theory', 'practice', 'practice/kinds', 'cards', 'topics', 'roles', 'situations', 'write', 'speak', 'exam', 'report', 'settings'];
+const PAGES = ['', 'course', 'lesson/3', 'lesson/3/words', 'lesson/3/rules', 'lesson/3/dialog', 'lesson/3/tasks', 'dict', 'dict/chars', 'word/w033', 'theory', 'practice', 'practice/kinds', 'cards', 'topics', 'roles', 'situations', 'write', 'speak', 'exam', 'report', 'report/lessons', 'report/awards', 'report/rating', 'settings', 'settings/sound', 'settings/study', 'settings/data', 'topics/1', 'cards/run', 'roles/2', 'task/3/listen', 'task/3/sent', 'task/6/sgu', 'write/run/1'];
 const check = tap => {
+  document.querySelectorAll('details').forEach(d => { d.open = true; });   // свёрнутое проверяем раскрытым
   const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   const lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
   const rgb = s => { const m = (s.match(/[\d.]+/g) || []).map(Number); return m.length < 3 ? null : [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };

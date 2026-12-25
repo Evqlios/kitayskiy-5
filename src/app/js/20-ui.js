@@ -53,7 +53,7 @@ let sayN = 0;
 const sayReg = {};
 function sayBtn(it, o){
   o = o || {}; const n = ++sayN; sayReg[n] = [it, o]; if(n > 900) delete sayReg[n - 900];
-  return `<button type="button" class="ico ${o.cls || ''}" data-say="${n}" data-tag="${esc(o.tag || it.id)}${o.slow ? '~s' : ''}" aria-label="${o.slow ? 'Послушать медленно' : 'Послушать'}${o.label ? ': ' + esc(o.label) : ''}">${o.slow ? SVG.slow : SVG.spk}</button>`;
+  return `<button type="button" class="ico ${o.cls || ''}" data-say="${n}" data-tag="${esc(o.tag || it.id)}${o.slow ? '~s' : ''}" aria-label="${o.slow ? 'Послушать медленно' : 'Послушать'}${o.label ? ': ' + esc(o.label) : ''}">${o.icon || (o.slow ? SVG.slow : SVG.spk)}</button>`;
 }
 function saySync(){ $$('[data-say]').forEach(b => { const on = b.dataset.tag === sound.id && sound.state !== 'idle'; ['loading', 'playing', 'error'].forEach(c => b.classList.toggle(c, on && sound.state === c)); if(on && sound.state === 'loading') b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); }); }
 soundSubs.add(saySync);
@@ -86,7 +86,9 @@ const back = (href, t) => `<a class="back" href="${href}">${SVG.back}${esc(t)}</
 // назад по умолчанию ведёт в корень раздела, а на самом корне кнопки нет
 const ROOT = { course: ['#/course', 'Программа'], dict: ['#/dict', 'Словарь'], practice: ['#/practice', 'Практика'], progress: ['#/report', 'Прогресс'] };
 const up = () => { const r = ROOT[SEC[location.hash.split('/')[1] || '']]; return r && r[0] !== location.hash ? back(r[0], r[1]) : ''; };
-const head = (t, p, href, bt) => (href ? back(href, bt) : up()) + `<header class="head"><h1 tabindex="-1">${t}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
+const head = (t, p, href, bt) => (href ? back(href, bt) : up()) + `<header class="head"><h1 tabindex="-1">${redDot(t)}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
+// готовая разметка заголовка: к последнему слову добавляем красную точку, если в конце нет своего знака
+const redDot = t => /[.!?>]$/.test(t) ? t : t.replace(/(\S+)$/, '<span class="nb">$1<i class="dot"></i></span>');
 const empty = (t, p, btn) => `<div class="empty"><b>${esc(t)}</b>${p}</div>${btn || ''}`;
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const bar = (p, ok) => `<div class="bar ${ok ? 'ok' : ''}"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;

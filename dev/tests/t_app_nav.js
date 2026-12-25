@@ -1,12 +1,12 @@
 /* Разделы и переходы новой страницы: до любого раздела не больше двух нажатий; активный раздел отмечен; внутри занятия навигации нет;
    чтение названий уроков; избранное переживает перезагрузку, старую страницу и слияние с облаком; неизвестные адреса не ломают страницу. */
 const { chromium } = require('playwright'), L = require('./app_lib.js');
-const GOALS = ['course', 'dict', 'dict/chars', 'theory', 'practice', 'practice/kinds', 'task/0/rev', 'task/0/err', 'cards', 'write', 'speak', 'topics', 'roles', 'situations', 'exam', 'report', 'settings'].map(x => '#/' + x);
-const WRONG = ['#/lesson/99', '#/lesson/constructor', '#/lesson/1e1', '#/lesson/__proto__/words', '#/lesson/3/constructor', '#/lesson/3/__proto__', '#/dict/x', '#/word/<img src=x onerror=alert(1)>', '#/theory/zzz', '#/nope'];
+const GOALS = ['course', 'dict', 'dict/chars', 'theory', 'practice', 'practice/kinds', 'task/0/rev', 'task/0/err', 'cards', 'write', 'speak', 'topics', 'roles', 'situations', 'exam', 'report', 'settings', 'practice/kinds/listen', 'practice/kinds/dict', 'practice/kinds/sent', 'report/lessons', 'report/awards', 'report/rating', 'settings/sound', 'settings/study', 'settings/data'].map(x => '#/' + x);
+const WRONG = ['#/lesson/99', '#/lesson/constructor', '#/lesson/1e1', '#/lesson/__proto__/words', '#/lesson/3/constructor', '#/lesson/3/__proto__', '#/dict/x', '#/word/<img src=x onerror=alert(1)>', '#/theory/zzz', '#/nope', '#/report/constructor', '#/report/__proto__', '#/settings/__proto__', '#/settings/toString', '#/practice/kinds/constructor', '#/speak/zzz', '#/speak/<img src=x onerror=alert(1)>'];
 (async () => {
   const bad = [], srv = await L.serve(L.ROOT), b = await chromium.launch(), url = srv.url + 'next.html';
   const walk = async w => {
-    const c = await b.newContext({ viewport: { width: w, height: 844 } }), p = await L.open(c, url);
+    const c = await b.newContext({ viewport: { width: w, height: 844 } }), p = await L.open(c, url, { hz5v1: { prog: { w001: { b: 1, d: Date.now() - 1e6, n: 2, c: 1, s: 1, df: 5, st: 2, sp: 0, lr: Date.now() - 2e8 } }, _ts: 1 } });   // одно слово к сроку: у «Повторения» появляется занятие
     const links = () => p.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].filter(a => a.getBoundingClientRect().width && getComputedStyle(a).visibility !== 'hidden').map(a => a.getAttribute('href')));
     const one = await links(), two = new Set(one), nav = await p.evaluate(() => [...document.querySelectorAll('#nav a')].map(a => a.textContent.trim()).join());
     if(nav !== 'Главная,Курс,Словарь,Практика,Прогресс') bad.push(w + ': разделы ' + nav);

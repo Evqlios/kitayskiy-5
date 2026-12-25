@@ -110,22 +110,21 @@ const deck = { kind: 'w', L: 'started', side: 'hz', q: [], open: false, n: 0, le
 const RATE = [[1, 'Забыл'], [2, 'Трудно'], [3, 'Помню'], [4, 'Легко']];
 const deckItems = () => { const a = deck.L === 'started' ? (() => { const Ls = doneLs(); return semItems(deck.kind, 'all').filter(x => Ls.includes(x.L)); })() : semItems(deck.kind, deck.L); return deck.kind === 'w' ? a.filter(isPlain) : a; };
 function deckFill(){ const a = deckItems(), due = a.filter(x => isDue(x.id)).sort((x, y) => st.prog[x.id].d - st.prog[y.id].d), nw = a.filter(x => !st.prog[x.id]); deck.q = due.concat(nw.slice(0, 10)).slice(0, 30).map(x => x.id); deck.n = 0; deck.open = false; }
-screen('cards', { course: true, view(){
+screen('cards', { wide: true, course: true, view(){
   const a = deckItems(), due = a.filter(x => isDue(x.id)).length, nw = a.filter(x => !st.prog[x.id]).length;
-  return head('Карточки слов', 'Вспомни слово, открой ответ и честно оцени. От оценки зависит, когда карточка вернётся.') + sw('kind', deck.kind, [['w', 'Слова'], ['c', 'Знаки']], 'Что учить') + sw('side', deck.side, [['hz', 'Знаки → перевод'], ['ru', 'Перевод → знаки'], ['ear', 'На слух']], 'Сторона карточки')
-    + sel('L', deck.L, lesOpts([['started', 'Начатые уроки'], ['sem', SEMS[curSem() - 1].full]]), 'Уроки')
-    + `<p style="margin-top:20px" id="dkn">${deckNote(due, nw)}</p><div class="btns"><a class="go wide" href="#/cards/run" id="dkgo" ${due + nw ? '' : 'hidden'}>Начать</a></div>`;
-}, mount(p, el){ wire(el, (k, v) => { deck[k] = v; const a = deckItems(), due = a.filter(x => isDue(x.id)).length, nw = a.filter(x => !st.prog[x.id]).length; $('#dkn').textContent = deckNote(due, nw); $('#dkgo').hidden = !(due + nw); }); deck.q = []; } });
-const deckNote = (due, nw) => due + nw ? `К сроку ${due}, новых ${nw}. За раз покажем до 30: все просроченные и не больше 10 новых.` : 'Сейчас повторять нечего: у всех карточек срок ещё не подошёл.';
-screen('cards/run', { bare: true, course: true, cls: 'task', title: () => 'Карточки', view(){
+  return head('Карточки', 'Вспомни слово, открой ответ и честно оцени. От оценки зависит, когда карточка вернётся.') + `<div class="pg"><div class="mn"><h2>Что учить</h2>${sw('kind', deck.kind, [['w', 'Слова'], ['c', 'Знаки']], 'Что учить')}<h2>Сторона карточки</h2>${sw('side', deck.side, [['hz', 'Знаки → перевод'], ['ru', 'Перевод → знаки'], ['ear', 'На слух']], 'Сторона карточки')}<h2>Уроки</h2>${sel('L', deck.L, lesOpts([['started', 'Начатые уроки'], ['sem', SEMS[curSem() - 1].full]]), 'Откуда брать')}</div>
+    <aside class="sd blk stk"><div class="nums"><p class="nn" id="dkd">${due}</p><p class="nn" id="dkw">${nw}</p><span>к сроку</span><span>новых</span></div><p class="ds" id="dkn">${deckNote(due, nw)}</p><a class="go wide" href="#/cards/run" id="dkgo" ${due + nw ? '' : 'hidden'}>Начать${SVG.ar}</a></aside></div>`;
+}, mount(p, el){ wire(el, (k, v) => { deck[k] = v; const a = deckItems(), due = a.filter(x => isDue(x.id)).length, nw = a.filter(x => !st.prog[x.id]).length; $('#dkd').textContent = due; $('#dkw').textContent = nw; $('#dkn').textContent = deckNote(due, nw); $('#dkgo').hidden = !(due + nw); }); deck.q = []; } });
+const deckNote = (due, nw) => due + nw ? 'За раз покажем до 30: сначала те, у которых подошёл срок, и не больше 10 новых.' : 'Сейчас повторять нечего: у всех карточек срок ещё не подошёл.';
+screen('cards/run', { bare: true, wide: true, course: true, cls: 'task', title: () => 'Карточки', view(){
   if(!deck.q.length) deckFill(); if(!deck.q.length){ go('#/cards', true); return null; }
-  return '<div class="tb"><a class="back" href="#/cards">← Карточки</a><span id="tn" class="num"></span></div><div id="fl" style="display:flex;flex:1"></div><div class="dn" id="fd"></div>';
+  return topBar('#/cards', 'Карточки') + '<div id="fl" class="sheet"></div><div class="dn" id="fd"></div>' + scene(0);
 }, mount(p, el){
   const draw = () => {
     const it = byId(deck.q[0]);
-    if(!it){ $('#tn').textContent = ''; $('#fl').innerHTML = `<div class="flash"><h1>${count(deck.n, 'карточка', 'карточки', 'карточек')} на сегодня</h1><p class="mut">Следующие покажем, когда подойдёт срок.</p></div>`; $('#fd').innerHTML = '<a class="go" href="#/practice">К практике</a>'; return; }
-    $('#tn').textContent = 'осталось ' + deck.q.length; const s = deck.side, o = deck.open;
-    $('#fl').innerHTML = `<div class="flash ${s === 'ru' && !o ? 'ruq' : ''}"><div>${o || s === 'hz' ? `<h1 class="zh hz" lang="zh-CN">${esc(it.hz)}</h1>` : s === 'ru' ? `<h1 class="hz">${esc(it.ru)}</h1>` : sayBtn(sayOf(it), { cls: 'big' })}</div>${o ? `<p class="py" style="font-size:24px">${pyW(it)}</p><p style="font-size:20px">${esc(it.ru)}</p><p>${sayBtn(sayOf(it))}${sayBtn(sayOf(it), { slow: true })}</p>${analysis(it).slice(0, 3).map(([a, b]) => `<p class="sm mut">${a}: ${b}</p>`).join('')}` : ''}</div>`;
+    if(!it){ $('#tn').textContent = ''; $('#fl').innerHTML = `<div class="cond"><h1 class="ask s">${dotted(count(deck.n, 'карточка', 'карточки', 'карточек') + ' на сегодня')}</h1><p class="fr">Следующие покажем, когда подойдёт срок.</p></div>`; segs(1, 1); $('#fd').innerHTML = `<a class="go" href="#/practice">К практике${SVG.ar}</a>`; return; }
+    $('#tn').textContent = 'осталось ' + deck.q.length; segs(deck.n, deck.n + deck.q.length); const s = deck.side, o = deck.open;
+    $('#fl').innerHTML = `<div class="flash" data-hl>${o || s === 'hz' ? bigZh(it.hz, 'h1') : s === 'ru' ? `<h1 class="ask s">${esc(it.ru)}</h1>` : `<h1 class="ask s">${dotted('Что ты слышишь?')}</h1>`}${o ? `<p class="py fp">${pyW(it)}</p><p class="fr">${esc(it.ru)}</p>` : ''}${o || s === 'ear' ? player1(sayOf(it)) : ''}${o ? analysis(it).slice(0, 3).map(([a, b]) => `<p class="sm mut">${a}: ${b}</p>`).join('') : ''}</div>`; plrInit(el);
     const pv = r => { const p0 = st.prog[it.id] || { b: 0, d: 0, n: 0, c: 0 }; return fmtIv(fsReview(cardOf(Object.assign({}, p0)), r, Date.now()).due - Date.now()); };
     $('#fd').innerHTML = o ? `<div class="rate">${RATE.map(([r, t]) => `<button type="button" data-r="${r}">${t}<small>${pv(r)}</small></button>`).join('')}</div>` : '<button type="button" class="go" id="fo">Показать ответ</button>';
     if(autoOn() && (o ? s !== 'ear' : s === 'ear')) play(sayOf(it)); else if(!o) stopSound(); saySync(); preload(deck.q.slice(1, 4).map(id => sayOf(byId(id))));
@@ -137,14 +136,14 @@ screen('cards/run', { bare: true, course: true, cls: 'task', title: () => 'Ка�
 }, leave(){ deck.q = []; } });
 
 /* Ситуации: фразы учебника по случаю; отдельно — по персонажам. */
-screen('situations', { course: true, view(){
-  return head('Ситуации общения', 'Готовые фразы из учебника и сборника, собранные по случаю.') + `<div class="list">${D.sit.map(s => `<a class="row" href="#/situations/${s.k}"><span>${esc(s.t)}<small>${esc(s.d)}</small></span><span class="m">${s.ids.length}</span></a>`).join('')}</div><h2>Кто есть кто</h2><p>Все фразы курса о персонаже.</p><div class="list">${D.who.map(c => `<a class="row" href="#/situations/${encodeURIComponent(c.hz)}"><span>${esc(c.n)} ${zh(c.hz)}</span><span class="m">${whoSents(c).length}</span></a>`).join('')}</div>`;
+screen('situations', { wide: true, course: true, view(){
+  return head('Ситуации', 'Готовые фразы из учебника и сборника, собранные по случаю.') + `<div class="pg"><ol class="steps mn">${D.sit.map((s, i) => numRow('#/situations/' + s.k, i + 1, esc(s.t), esc(s.d), count(s.ids.length, 'фраза', 'фразы', 'фраз'))).join('')}</ol><aside class="sd"><h2>Кто есть кто</h2><p class="mut sm">Все фразы курса о персонаже.</p><div class="list">${D.who.map(c => `<a class="row" href="#/situations/${encodeURIComponent(c.hz)}"><span>${esc(c.n)} ${zh(c.hz)}</span><span class="m">${whoSents(c).length}</span></a>`).join('')}</div></aside></div>`;
 } });
 const whoSents = c => SENTS.filter(s => !s.dup && c.m.some(m => s.hz.includes(m)));
-screen('situations/:k', { course: true, view(p){
+screen('situations/:k', { wide: true, course: true, view(p){
   const s = D.sit.find(x => x.k === p.k), c = D.who.find(x => x.hz === p.k); if(!s && !c){ go('#/situations', true); return null; }
   const a = s ? s.ids.map(id => sById[id]).filter(Boolean) : whoSents(c);
-  return head(esc(s ? s.t : c.n), esc(s ? s.d : 'Фразы курса, где есть этот персонаж.'), '#/situations', 'Ситуации') + `<div class="sw"><button type="button" id="sall" aria-pressed="false">Слушать подряд</button></div><div id="sl">${a.map(x => phrase(x)).join('')}</div><div class="btns"><button class="go" type="button" id="sgo">Собрать эти фразы</button></div>`;
+  return head(esc(s ? s.t : c.n), esc(s ? s.d : 'Фразы курса, где есть этот персонаж.'), '#/situations', 'Ситуации') + `<div class="pg"><div class="mn" id="sl">${a.map(x => phrase(x)).join('')}</div><aside class="sd blk"><p class="nn">${a.length}</p><p class="ds">${plural(a.length, 'фраза', 'фразы', 'фраз')}: послушай, повтори, потом собери из слов</p><button class="go wide" type="button" id="sgo">Собрать фразы${SVG.ar}</button><button type="button" class="alt wide" id="sall" aria-pressed="false">Слушать подряд</button></aside></div>`;
 }, mount(p, el){
   const s = D.sit.find(x => x.k === p.k), c = D.who.find(x => x.hz === p.k), a = s ? s.ids.map(id => sById[id]).filter(Boolean) : whoSents(c || { m: [] }), b = $('#sall', el); if(!b) return;
   b.onclick = () => seqPlay(b, a.map(sayOf), $$('#sl .dl', el)); $('#sgo', el).onclick = () => startExtra('drill', 0, a.slice(0, 12).map(x => sentTask(x, poolUpTo(LMAX))));

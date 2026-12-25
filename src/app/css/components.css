@@ -55,6 +55,18 @@ nav.idx:not(.tabs) a{display:inline-flex;align-items:center;min-height:44px;padd
 .art{pointer-events:none;user-select:none;-webkit-user-select:none}
 @keyframes art{from{opacity:0;transform:translateY(14px)}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
+/* Чёрная карточка. Внутри неё переопределены цвета, поэтому поля, кнопки и списки сами становятся светлыми по тёмному. .g — серая */
+.blk{--bg:var(--dark);--ink:#fff;--mut:#B8B5B0;--rule:#4A4844;--line:#85827D;--bg2:#2B2A27;--sel:#fff;--on-sel:#090909;--acc-t:#FF7A66;--bad:#FF7A66;--ok:#fff;--off-bg:#2B2A27;--off-ink:#A5A29C;background:var(--dark);color:#fff;border-radius:var(--r-c);padding:22px 20px}
+[data-theme=dark] .blk{box-shadow:inset 0 0 0 1px #3B3935}
+.blk h2{margin:0}.blk h2+*{margin-top:12px}.blk .alt:hover:not(:disabled){background:#fff;color:#090909}
+.nn{font-size:clamp(72px,20vw,96px);font-weight:900;letter-spacing:-.05em;line-height:.95}.nn small{margin-left:.1em;font-size:.42em;letter-spacing:-.02em;font-weight:700}
+.ds{line-height:1.35}
+/* крупные числа без рамок, между ними тонкие линии */
+.n3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
+.n3>p{padding:0 14px;border-left:1px solid var(--ink)}.n3>p:first-child{padding-left:0;border:0}.n3>p:last-child{padding-right:0}
+.n3 b{display:block;font-size:clamp(38px,12vw,60px);font-weight:900;letter-spacing:-.05em;line-height:1;white-space:nowrap}.n3 b small{margin-left:.12em;font-size:.45em;letter-spacing:-.02em;font-weight:800}
+.n3 span{display:block;margin-top:8px;font-weight:700;line-height:1.2}.n3>p>small{display:block;font-size:var(--fx);color:var(--mut);line-height:1.3;margin-top:2px}
+@media(min-width:1000px){.blk{padding:30px 32px 32px}.nn{font-size:clamp(96px,9vw,140px)}.n3{justify-content:start}.n3>p{padding:0 clamp(24px,2.8vw,44px)}.n3 b{font-size:clamp(68px,7vw,110px)}.n3 span{font-size:21px;margin-top:14px}.n3>p>small{font-size:16px;margin-top:4px}}
 /* звук */
 .ico{width:44px;height:44px;flex:none;display:inline-grid;place-items:center;border-radius:50%;vertical-align:middle;transition:background var(--t-hover),color var(--t-hover),transform var(--t-press)}
 .ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -116,8 +128,8 @@ dialog::backdrop{background:rgb(9 9 9/.6)}dialog h2{margin:0 0 10px;font-size:28
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:40;background:var(--bg);padding:12px}
 /* шапка внутренней страницы */
 .back{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);font-weight:600;font-size:var(--fs);text-decoration:none}
-.head{padding:8px 0 6px}.head h1{font-size:clamp(38px,8vw,64px)}.head p{color:var(--mut);margin-top:12px;max-width:60ch}
+.head{padding:8px 0 6px}.head h1{font-size:clamp(40px,11vw,60px)}.head p{color:var(--mut);margin-top:12px;max-width:60ch}
 .big-py{font-size:22px;line-height:1.4}.btns+.tgl,.btns+p+.tgl,p+.tgl{margin-top:16px}
 .more{border-top:1px solid var(--rule);margin-top:24px}.more+.more{margin-top:0}.more summary{min-height:var(--tap);padding:16px 0;cursor:pointer}.more summary b{font-size:var(--f3);font-weight:800}.more summary small{display:block;color:var(--mut);font-size:var(--fs)}.more[open]{padding-bottom:16px}
-.head+.list,.head+.sw{margin-top:16px}
+@media(min-width:1000px){.head{padding:20px 0 14px}.head h1{font-size:clamp(60px,6.2vw,96px)}.head p{font-size:20px;margin-top:18px}}
 }

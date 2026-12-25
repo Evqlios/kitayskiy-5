@@ -1,32 +1,37 @@
-/* Настройки и профиль. Всё применяется сразу, кнопки «Сохранить» нет. */
+/* Настройки и аккаунт, четыре вкладки. Всё применяется сразу, кнопки «Сохранить» нет. */
 const CLOUD_T = { off: '', loading: 'Открываю вход…', sync: 'Сверяю прогресс с облаком…', ok: 'Прогресс сохранён в облаке.', offline: 'Нет связи: прогресс на устройстве, отправлю позже.', error: 'Облако не ответило. Прогресс на устройстве, попробую ещё раз.' };
-const accHtml = () => cloud.user ? `<p>${esc(cloud.user.displayName || 'Вход выполнен')}<br><span class="mut sm">${CLOUD_T[cloud.state] || ''}</span></p><div class="btns"><button type="button" class="alt" id="out">Выйти</button></div>`
-  : `<p>Войди через Google, чтобы прогресс был на всех устройствах и не пропал вместе с браузером. Без входа всё хранится только здесь.</p><div class="btns"><button type="button" class="go" id="in" ${cloud.state === 'loading' ? 'disabled' : ''}>${cloud.state === 'loading' ? 'Открываю вход…' : 'Войти через Google'}</button></div>`;
+const accHtml = () => { const u = cloud.user, nm = String(st.nick || u && u.displayName || '').trim(), lv = level(st.xp || 0);
+  return u ? `<div class="acc"><i class="av">${nm ? esc([...nm][0].toUpperCase()) : SVG.me}</i><div><h2>${esc(u.displayName || 'Вход выполнен')}</h2><p class="ds">${CLOUD_T[cloud.state] || ''}</p></div></div><button type="button" class="alt" id="out">Выйти</button>`
+    : `<div class="acc"><i class="av">${nm ? esc([...nm][0].toUpperCase()) : SVG.me}</i><div><h2>Ты занимаешься без входа</h2><p class="ds">Прогресс хранится только в этом браузере</p></div></div><p>Войди через Google, чтобы прогресс был на всех устройствах и не пропал вместе с браузером.</p><button type="button" class="go" id="in" ${cloud.state === 'loading' ? 'disabled' : ''}>${cloud.state === 'loading' ? 'Открываю вход…' : 'Войти через Google'}</button>`; };
 const voiceList = g => VOICES.filter(v => v[0] === g).map(v => [v[1], v[3]]);
 const undoGet = () => { const u = lsJson('hz5undo', null); return u && Date.now() - u.t < 600000 && (u.u || '') === ((cloud.user || {}).uid || '') ? u : null; };
 const undoHtml = () => undoGet() ? '<div class="note f"><b>Прогресс сброшен</b><p>Десять минут его можно вернуть.</p><button type="button" class="alt" id="und">Вернуть прогресс</button></div>' : '';
 const KEEP = ['prog', 'pt', 'pp', 'xp', 'sk', 'wr', 'wl', 'tp', 'tl'];
 const codeOf = () => btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({ v: 2 }, ...KEEP.map(k => ({ [k]: st[k] === undefined ? (k === 'xp' ? 0 : k === 'sk' ? null : {}) : st[k] })))))));
-screen('settings', { course: true, own: true, title: () => 'Настройки', view(){
-  const g = st.voice === 'f' ? 'f' : 'm', v = voiceNow(), hlo = +lsGet('hz5hlo') || 0;
-  return head('Настройки и профиль') + `<h2>Аккаунт</h2><div id="acc">${accHtml()}</div>
-  <h2>Звук</h2><label class="lb">Голос</label>${sw('voice', g, [['m', 'Мужской'], ['f', 'Женский']], 'Голос')}<label class="lb">Диктор</label><div id="vl">${sw('vc', v[1], voiceList(g), 'Диктор')}</div>
-  <label class="lb">Скорость</label>${sw('speed', speedNow(), SPEEDS, 'Скорость')}<label class="lb">Громкость</label>${sw('vol', soundPrefs.vol, [[25, '25 %'], [50, '50 %'], [75, '75 %'], [100, '100 %']], 'Громкость')}<label class="lb">Сколько раз читать</label>${sw('rep', soundPrefs.rep, [[1, 'Один'], [2, 'Два'], [3, 'Три']], 'Повторы')}
-  <div class="btns"><button type="button" class="alt" id="smp">Послушать пример</button></div><p id="smr" class="mut sm" role="status"></p>
-  ${tgl('auto', autoOn(), 'Читать автоматически', 'слово — при показе, фразу — после ответа')}${tgl('sfx', st.sfx !== false, 'Звуки ответа', 'короткий сигнал «верно» и «неверно»')}
-  <label class="lb">Подсветка слов при чтении</label>${sw('hlo', hlo, [[-150, 'Раньше'], [0, 'Вовремя'], [150, 'Позже'], [300, 'Ещё позже']], 'Подсветка')}<p class="mut sm">Если наушники запаздывают, выбери «Позже».</p>
-  <div class="row"><span>Звук без интернета<small id="pkt">Проверяю…</small></span><button type="button" class="alt" id="pk" disabled>Скачать</button></div>
-  <h2>Чтение</h2>${tgl('pm', !noPy(), 'Пиньинь над знаками', 'в диалогах, фразах и вариантах ответа')}<label class="lb">Тема</label>${sw('theme', st.theme || 'auto', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']], 'Тема')}
-  <h2>Занятия</h2><label class="lb">Норма на день</label>${sw('gm', goalMin(), [[3, '3 мин'], [5, '5 мин'], [6, '6 мин'], [10, '10 мин'], [15, '15 мин']], 'Норма на день')}
-  <label class="lb">Задания на тоны</label>${sw('nt', toneOff(), [[0, 'Как в учебнике'], [1, 'Без раздела «Тоны»'], [2, 'Без тонов и фонетики']], 'Задания на тоны')}
-  <label class="lb">Семестр</label>${sw('sem', semState.cur, SEMS.map(s => [s.id, s.t, lessonsOf(s.id).length ? '' : 'готовится']), 'Семестр')}<p class="mut sm">Выбор семестра хранится на этом устройстве. Прогресс уроков общий для всех устройств.</p><div class="btns"><a class="alt" href="#/task/0/place">Найти свой урок заново</a></div>
-  <h2>Данные</h2><div id="und0">${undoHtml()}</div><p>Код прогресса — копия на случай, если браузер очистит память.</p><label class="lb" for="code">Код</label><textarea class="fld" id="code" rows="3" style="padding-top:12px" spellcheck="false" autocomplete="off"></textarea><div class="btns"><button type="button" class="alt" id="cx">Показать мой код</button><button type="button" class="alt" id="ci">Загрузить из поля</button></div>
-  ${tgl('er', !!st.er, 'Сообщать автору о сбоях', 'текст ошибки браузера без твоих ответов; только после входа')}
-  <div class="btns"><button type="button" class="lnk" id="ej">Скопировать журнал ошибок</button><button type="button" class="lnk bad" id="rs">Сбросить прогресс</button></div>
-  <h2>О сайте</h2><p>Задания составлены по учебнику «Время учить китайский!» для 5 класса (А. А. Сизова и др.) и сборнику вуза. Читают синтезированные голоса. Порядок черт — данные Make Me a Hanzi. Повторение — алгоритм FSRS.</p><p class="mut sm">Сборка ${FILES.page}, ${FILES.ver}</p>`;
+const SET = {
+  '': ['Аккаунт', () => { const lv = level(st.xp || 0), sk = streakNow(); return `<section class="blk" id="acc">${accHtml()}</section>
+    <section><h2>Коротко о тебе</h2><div class="list"><a class="row" href="#/report/awards"><span>Уровень ${lv.n}. ${esc(lv.name)}</span><span class="m">${count(st.xp || 0, 'очко', 'очка', 'очков')}</span></a><a class="row" href="#/report"><span>Серия</span><span class="m">${days(sk)}</span></a><a class="row" href="#/report/lessons"><span>Уроки</span><span class="m">${lessonsFull(curSem())} из ${lessonsOf(curSem()).length}</span></a></div>
+    <h2>О сайте</h2><p>Задания составлены по учебнику «Время учить китайский!» для 5 класса (А. А. Сизова и др.) и сборнику вуза. Читают синтезированные голоса. Порядок черт: данные Make Me a Hanzi. Повторение: алгоритм FSRS. Гравюры сгенерированы для сайта.</p><p class="mut sm">Сборка ${FILES.page}, ${FILES.ver}</p></section>`; }],
+  sound: ['Звук', () => { const g = st.voice === 'f' ? 'f' : 'm', v = voiceNow(), hlo = +lsGet('hz5hlo') || 0; return `<section><h2>Диктор</h2><label class="lb">Голос</label>${sw('voice', g, [['m', 'Мужской'], ['f', 'Женский']], 'Голос')}<label class="lb">Имя</label><div id="vl">${sw('vc', v[1], voiceList(g), 'Диктор')}</div>
+    <label class="lb">Скорость</label>${sw('speed', speedNow(), SPEEDS, 'Скорость')}<label class="lb">Громкость</label>${sw('vol', soundPrefs.vol, [[25, '25%'], [50, '50%'], [75, '75%'], [100, '100%']], 'Громкость')}<label class="lb">Сколько раз читать</label>${sw('rep', soundPrefs.rep, [[1, 'Один'], [2, 'Два'], [3, 'Три']], 'Повторы')}
+    <div class="btns"><button type="button" class="alt" id="smp">Послушать пример</button></div><p id="smr" class="mut sm" role="status"></p></section>
+    <section><h2>Поведение</h2>${tgl('auto', autoOn(), 'Читать автоматически', 'слово при показе, фразу после ответа')}${tgl('sfx', st.sfx !== false, 'Звуки ответа', 'короткий сигнал «верно» и «неверно»')}
+    <div class="row"><span>Звук без интернета<small id="pkt">Проверяю…</small></span><button type="button" class="alt" id="pk" disabled>Скачать</button></div>
+    <label class="lb">Подсветка слов при чтении</label>${sw('hlo', hlo, [[-150, 'Раньше'], [0, 'Вовремя'], [150, 'Позже'], [300, 'Ещё позже']], 'Подсветка')}<p class="mut sm">Если наушники запаздывают, выбери «Позже».</p></section>`; }],
+  study: ['Занятия', () => `<section><h2>Экран</h2><label class="lb">Тема</label>${sw('theme', st.theme || 'auto', [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']], 'Тема')}${tgl('pm', !noPy(), 'Пиньинь', 'в диалогах, фразах и вариантах ответа')}</section>
+    <section><h2>Программа</h2><label class="lb">Норма на день</label>${sw('gm', goalMin(), [[3, '3 мин'], [5, '5 мин'], [6, '6 мин'], [10, '10 мин'], [15, '15 мин']], 'Норма на день')}
+    <label class="lb">Задания на тоны</label>${sw('nt', toneOff(), [[0, 'Как в учебнике'], [1, 'Без раздела «Тоны»'], [2, 'Без тонов и фонетики']], 'Задания на тоны')}
+    <label class="lb">Семестр</label>${sw('sem', semState.cur, SEMS.map(s => [s.id, s.t, lessonsOf(s.id).length ? '' : 'готовится']), 'Семестр')}<p class="mut sm">Выбор семестра хранится на этом устройстве. Прогресс уроков общий для всех устройств.</p><div class="btns"><a class="alt" href="#/task/0/place">Найти свой урок заново</a></div></section>`],
+  data: ['Данные', () => `<section><div id="und0">${undoHtml()}</div><h2>Копия прогресса</h2><p>Код на случай, если браузер очистит память.</p><label class="lb" for="code">Код</label><textarea class="fld" id="code" rows="4" spellcheck="false" autocomplete="off"></textarea><div class="btns"><button type="button" class="alt" id="cx">Показать мой код</button><button type="button" class="alt" id="ci">Загрузить из поля</button></div></section>
+    <section><h2>Сбои и сброс</h2>${tgl('er', !!st.er, 'Сообщать автору о сбоях', 'текст ошибки браузера без твоих ответов; только после входа')}<div class="row"><span>Журнал ошибок<small>скопировать и переслать автору</small></span><button type="button" class="alt" id="ej">Скопировать</button></div>
+    <div class="row"><span>Весь прогресс<small>десять минут сброс можно отменить</small></span><button type="button" class="alt bad" id="rs">Сбросить</button></div></section>`]
+};
+const settingsScreen = { wide: true, course: true, own: true, title: () => 'Настройки', view(p){
+  const k = p.t || ''; if(!Object.prototype.hasOwnProperty.call(SET, k)){ go('#/settings', true); return null; }   // вкладку берём только из списка
+  return `<nav class="tabs" aria-label="Настройки">${Object.keys(SET).map(x => `<a href="#/settings${x ? '/' + x : ''}" ${x === k ? 'aria-current="page"' : ''}>${SET[x][0]}</a>`).join('')}</nav><div class="ph"><h1 tabindex="-1">${dotted(SET[k][0])}</h1></div><div class="duo set">${SET[k][1]()}</div>`;
 }, mount(p, el){
   const pack = async () => { const v = voiceNow(), t = $('#pkt'), b = $('#pk'); if(!t) return; const s = await packSaved(v); if(!t.isConnected || b.dataset.busy) return; t.textContent = s ? `голос «${v[3]}» скачан, работает без сети` : `голос «${v[3]}», ${v[5]} МБ, лучше по Wi-Fi`; b.textContent = s ? 'Удалить' : 'Скачать'; b.dataset.s = s ? '1' : ''; b.disabled = !window.caches; };
-  pack();
+  if($('#pk', el)) pack();
   const sample = () => { const it = sayOf(SENTS.find(s => !s.dup)); $('#smr').textContent = 'Загружаю…'; play(it, { tag: it.id }).then(ok => { const r = $('#smr'); if(r) r.textContent = ok ? (sound.sys ? 'Запись не загрузилась, прочитал голос телефона.' : '') : sound.state === 'error' ? 'Звук не загрузился. Проверь связь.' : ''; }); };
   wire(el, (k, v) => {
     if(k === 'voice'){ st.voice = v; $('#vl').innerHTML = sw('vc', voiceNow()[1], voiceList(v), 'Диктор'); pack(); sample(); } else if(k === 'vc'){ st[st.voice === 'f' ? 'vf' : 'vm'] = v; pack(); sample(); }
@@ -50,4 +55,5 @@ screen('settings', { course: true, own: true, title: () => 'Настройки',
     }
     if(id === 'und'){ const u = undoGet(); if(!u) return; const d = u.d || {}; Object.keys(d.prog || {}).forEach(k => { const c = st.prog[k]; if(!c || (d.prog[k].lr || 0) > (c.lr || 0)) st.prog[k] = d.prog[k]; }); ['pt', 'pp', 'wr', 'wl', 'tp', 'tl'].forEach(k => { st[k] = Object.assign({}, d[k] || {}, st[k] || {}); }); st.xp = (st.xp || 0) + (d.xp || 0); { const x = cleanErr(d.err); if(Object.keys(x).length) st.err = trimErr(Object.assign(x, st.err || {})); } if(d.sl > 1) st.sl = d.sl; if(d.sk && (!st.sk || (st.sk.n || 0) <= (d.sk.n || 0))) st.sk = d.sk; st.reset = Date.now(); lsDel('hz5undo'); save(); $('#und0').innerHTML = ''; toast('Прогресс возвращён'); }
   });
-} });
+} };
+screen('settings', settingsScreen); screen('settings/:t', settingsScreen);

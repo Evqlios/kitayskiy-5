@@ -43,7 +43,7 @@ const sans = font('inter'), noto = font('notosc');
    Рисунка, которого ещё нет, нет и в списке: экран тогда просто не показывает картинку. */
 const AR = path.join(APP, 'art'), arts = JSON.parse(fs.readFileSync(path.join(AR, 'art.json'), 'utf8'));
 F.art = {}; Object.keys(arts).forEach(n => { F.art[n] = { w: arts[n].w, h: arts[n].h, f: put('art-' + n + '.webp', fs.readFileSync(path.join(AR, n + '.webp'))), m: put('art-' + n + '-m.webp', fs.readFileSync(path.join(AR, n + '-m.webp'))) }; });
-const css = ['tokens', 'base', 'components', 'screens'].map(n => rd('css/' + n + '.css')).join('\n').replace('%SANS%', sans).replace('%NOTO%', noto).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s+/g, '\n').replace(/\n+/g, '\n').trim();
+const css = ['tokens', 'base', 'components', 'screens', 'practice', 'pages'].map(n => rd('css/' + n + '.css')).join('\n').replace('%SANS%', sans).replace('%NOTO%', noto).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s+/g, '\n').replace(/\n+/g, '\n').trim();
 F.ver = hash(JSON.stringify(course) + src);        // версия содержания и кода: снимок занятия другой версии не продолжаем
 F.page = PAGE;
 const code = "/* Собрано build/app.js из src/app/js. Править исходники, не этот файл. */\n(function(){\n'use strict';\nconst FILES = " + JSON.stringify(F) + ',\nMETA = ' + JSON.stringify(meta) + ';\n' + src.replace(/^'use strict';$/m, '') + '\n})();\n';
