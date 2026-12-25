@@ -1,6 +1,6 @@
 /* Общее для тестов новой страницы (t_app_*.js): сервер как GitHub Pages (Range, gzip), запуск страницы с доступом к внутренним функциям (window.KT). */
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), ROOT = path.resolve(__dirname, '..', '..');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 // где лежат звуковые пакеты: корень (в CI их туда копируют) или соседний репозиторий kitayskiy-audio; нет — null, такие проверки пропускаются с пометкой
 const AUDIO = [process.env.AUDIO_DIR, ROOT, path.join(ROOT, 'audio'), path.join(ROOT, '..', 'evqlios', 'kitayskiy-audio'), path.join(ROOT, '..', 'kitayskiy-audio')].filter(Boolean).find(d => fs.existsSync(path.join(d, 'pack2_ym.mp3'))) || null;
 function serve(root, o){
