@@ -46,7 +46,7 @@ function dictWrite(s, host, onDone){
     host.innerHTML = '<div class="card" style="margin-top:8px"><div class="lbl">Знак ' + (k + 1) + ' из ' + chars.length + ' · пиши по памяти</div><div id="dbn" class="banner write">✍️ Пиши первую черту</div><div class="pad write" style="width:' + W + 'px;height:' + W + 'px;margin:6px auto"><div id="dhwc"></div></div><div class="row"><button class="b" id="dsk">Не знаю — показать</button></div></div>';
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000';
     const w = HanziWriter.create($('#dhwc'), chars[k], { width: W, height: W, padding: Math.round(W * .07), showOutline: false, showCharacter: false, strokeColor: ink, drawingColor: ink, highlightColor: '#c23a2e', drawingWidth: Math.round(W / 22), charDataLoader: (c, ok) => ok(HWDATA[c]) });
-    const next = good => { if(good) clean++; k++; setTimeout(one, 700); };
+    const pad = $('#dhwc'), next = good => { if(good) clean++; k++; setTimeout(() => { if(pad.isConnected) one(); }, 700); };   // ушли с экрана раньше — рисовать уже негде
     w.quiz({ showHintAfterMisses: 3, leniency: 1.15, highlightOnComplete: true,
       onMistake: st2 => { $('#dbn').className = 'banner bad'; $('#dbn').textContent = '❌ Не та черта (промахов: ' + st2.totalMistakes + ')'; },
       onCorrectStroke: () => { $('#dbn').className = 'banner write'; $('#dbn').textContent = '✅ Верно, дальше'; },

@@ -9,6 +9,8 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   await Promise.all(CORE.map(async p => { const u = new URL(p, SCOPE).href; if(!await caches.match(u)) await c.add(u); else await c.put(u, await caches.match(u)); }));
   await self.skipWaiting(); hurry(200);
 })()));
+// Второй способ на случай, когда сам новый воркер уже остановлен браузером и напоминать некому: просьбу присылает открытая страница (js/99-start.js, swNudge)
+self.addEventListener('message', e => { if(e.data === 'activate') e.waitUntil(self.skipWaiting()); });
 // Одного skipWaiting() мало. Chromium останавливает старый воркер, но запрос открытой страницы (картинка, шрифт) может тут же запустить его снова;
 // этот второй запуск о смене не знает, и новый воркер застревает в waiting до следующего открытия страницы. Поэтому напоминаем каждые 0,1 с, не дольше 20 с.
 const hurry = n => setTimeout(() => { const g = self.registration; if(n && (g.installing || g.waiting)){ self.skipWaiting(); hurry(n - 1); } }, 100);

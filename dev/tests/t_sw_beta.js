@@ -6,15 +6,15 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const audioRequests = new Map();
 let rolledBack = false;
 let offlineOrigin = false;
-const previous = fs.readdirSync(cur.ROOT).filter(f => /^site\d+\.html$/.test(f) && f !== cur.NAME).sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4))).pop();
+const previous = fs.readdirSync(cur.ROOT).filter(f => /^site\d+\.html$/.test(f) && parseInt(f.slice(4)) < parseInt(cur.NAME.slice(4))).sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4))).pop();
 const previousWorker = 'sw-'+previous.replace(/\.html$/,'')+'.js';
 const srv = http.createServer((q, r) => {
   if (/^\/assets\/a1\/mandarin-v8-(?:female|male)\.mp3$/.test(q.url)) audioRequests.set(q.url,(audioRequests.get(q.url)||0)+1);
   const pathname = q.url.split('?')[0];
   if (offlineOrigin) { r.writeHead(503); return r.end('offline fixture'); }
-  if(rolledBack && (pathname === '/' || pathname === '/index.html')){
+  if(pathname === '/' || pathname === '/index.html'){
     r.writeHead(200,{'Content-Type':types['.html']});
-    return r.end('<meta http-equiv="refresh" content="0;url='+previous+'">');
+    return r.end(rolledBack ? '<meta http-equiv="refresh" content="0;url='+previous+'">' : cur.INDEX);
   }
   if(rolledBack && pathname === '/sw-'+cur.NAME.replace(/\.html$/,'')+'.js'){
     const script = fs.readFileSync(path.join(cur.ROOT,previousWorker),'utf8').replace(/^const CACHE = .*$/m, "const CACHE = 'hz5-rollback-prev';");

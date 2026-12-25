@@ -13,11 +13,13 @@ if(st.ach) later(awards); else awards();
 addEventListener('load', () => setTimeout(() => later(() => needCourse().catch(() => {})), 300));
 addEventListener('offline', () => toast('Нет интернета. Занятия работают, прогресс сохраняется на устройстве.'));
 // Service worker — только у боевой страницы siteNNNN: в папке может быть один воркер, тестовая next.html вытеснила бы его
+// Новый worker установлен, но не включился: напоминаем ему, пока не включится (без этого он ждал дольше 15 с; см. sw.js)
+const swNudge = reg => { if(!reg) return; let n = 0; const t = setInterval(() => { if(reg.waiting) reg.waiting.postMessage('activate'); if(++n > 60 || (reg.active && !reg.waiting && !reg.installing)) clearInterval(t); }, 250); };
 (async () => {
   const me = +(/^site(\d+)$/.exec(FILES.page) || [])[1]; if(!me || !navigator.serviceWorker || !(location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
   try{
     const scope = new URL('./', location.href).pathname, reg = await navigator.serviceWorker.getRegistration(scope), act = reg && (reg.active || reg.waiting || reg.installing), was = act && /sw-site(\d+)\.js/.exec(act.scriptURL);
-    if(!(was && +was[1] > me)) await navigator.serviceWorker.register('sw-' + FILES.page + '.js', { scope });   // старая страница из закладок не откатывает более новый воркер
+    if(!(was && +was[1] > me)) swNudge(await navigator.serviceWorker.register('sw-' + FILES.page + '.js', { scope }));   // старая страница из закладок не откатывает более новый воркер
     const t = await (await fetch('index.html', { cache: 'no-store' })).text(), m = /url=(site(\d+)\.html)/.exec(t);
     if(m && +m[2] > me && !S && await ask('Вышла новая версия сайта', '<p>Прогресс перейдёт сам.</p>', [['y', 'Открыть новую', 'go'], ['n', 'Позже']]) === 'y') location.href = m[1] + location.hash;
   }catch(e){}
