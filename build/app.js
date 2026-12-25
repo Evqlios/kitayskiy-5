@@ -54,15 +54,18 @@ if(rel){
   const core = [app, F.course, sans, noto, F.art.dragon.m, F.art.seal.m, F.strokes, F.writer, ...['fm', 'ym'].map(k => audio[k])];
   pages['sw-' + PAGE + '.js'] = Buffer.from(rd('sw.js').replace(/%PAGE%/g, PAGE).replace('%CORE%', JSON.stringify(core)));
 }
+// файлы app/, которые нужны выпущенным страницам siteNNNN.html (они могут быть старше исходников): не удаляем их и проверяем, что все на месте
+const keep = {}; fs.readdirSync(OUT).filter(n => /^site\d+\.html$/.test(n)).forEach(n => { const refs = t => t.match(/app\/[\w-]+\.[0-9a-f]{10}\.\w+/g) || [], add = f => { if(keep[f]) return; keep[f] = n; if(/^app\/app\./.test(f) && fs.existsSync(path.join(OUT, f))) refs(fs.readFileSync(path.join(OUT, f), 'utf8')).forEach(add); }; refs(fs.readFileSync(path.join(OUT, n), 'utf8')).forEach(add); });
 const all = Object.assign({}, files, pages), size = b => (b.length / 1024).toFixed(0) + ' КБ';
 if(has('--check')){
   const bad = Object.keys(all).filter(n => { try{ return !fs.readFileSync(path.join(OUT, n)).equals(all[n]); }catch(e){ return true; } });
-  const old = fs.existsSync(path.join(OUT, 'app')) ? fs.readdirSync(path.join(OUT, 'app')).filter(n => !files['app/' + n]) : [];
+  const old = fs.existsSync(path.join(OUT, 'app')) ? fs.readdirSync(path.join(OUT, 'app')).filter(n => !files['app/' + n] && !keep['app/' + n]) : [], lost = Object.keys(keep).filter(f => !fs.existsSync(path.join(OUT, f)));
+  if(lost.length){ console.error('Нет файлов выпущенной страницы: ' + lost.slice(0, 6).map(f => f + ' (' + keep[f] + ')').join(', ')); process.exit(1); }
   if(bad.length || old.length){ console.error('НЕ совпадает с src/app: ' + bad.concat(old.map(n => 'лишний app/' + n)).slice(0, 6).join(', ') + '. Запусти node build/app.js'); process.exit(1); }
   console.log('ok: ' + PAGE + '.html и app/ совпадают с исходниками (' + Object.keys(files).length + ' файлов)');
 } else {
   fs.mkdirSync(path.join(OUT, 'app'), { recursive: true });
-  if(!rel) fs.readdirSync(path.join(OUT, 'app')).forEach(n => { if(!files['app/' + n]) fs.unlinkSync(path.join(OUT, 'app', n)); });   // при выпуске старые файлы оставляем: их могут дочитывать открытые вкладки
+  if(!rel) fs.readdirSync(path.join(OUT, 'app')).forEach(n => { if(!files['app/' + n] && !keep['app/' + n]) fs.unlinkSync(path.join(OUT, 'app', n)); });   // при выпуске старые файлы оставляем: их могут дочитывать открытые вкладки
   Object.entries(all).forEach(([n, b]) => { const p = path.join(OUT, n); if(!fs.existsSync(p) || !fs.readFileSync(p).equals(b)) fs.writeFileSync(p, b); });
   console.log('собрано: ' + PAGE + '.html ' + size(pages[PAGE + '.html']) + ', app.js ' + size(files[app]) + ', курс ' + size(files[F.course]) + ', файлов в app/: ' + Object.keys(files).length);
 }

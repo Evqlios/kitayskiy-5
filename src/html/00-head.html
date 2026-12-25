@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>/* Сохранённая ссылка на старую страницу: если index.html ведёт на версию новее, сразу открываем её. Без сети и с ?old остаёмся здесь. */
+if(location.protocol==='https:'&&!/[?&]old\b/.test(location.search))fetch('index.html',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/url=(site(\d+)\.html)/.exec(t),me=/site(\d+)\.html$/.exec(location.pathname);if(m&&me&&+m[2]>+me[1])location.replace(m[1])}).catch(function(){});</script>
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">

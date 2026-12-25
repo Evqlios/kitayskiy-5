@@ -9,6 +9,9 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   await Promise.all(CORE.map(async p => { const u = new URL(p, SCOPE).href; if(!await caches.match(u)) await c.add(u); else await c.put(u, await caches.match(u)); }));
   await self.skipWaiting();
 })()));
+// Браузер иногда «забывает» включить новый worker, если старый в этот миг был занят: новый висит в ожидании, а страницы, открытые через старый,
+// остаются пустыми. Страница замечает это и повторяет просьбу (src/app/js/99-start.js, swNudge)
+self.addEventListener('message', e => { if(e.data === 'activate') e.waitUntil(self.skipWaiting()); });
 // кеши прошлых версий новой страницы больше не нужны; кеши старых страниц (site1004 и раньше) оставляем: к ним возможен откат
 self.addEventListener('activate', e => e.waitUntil((async () => { for(const k of await caches.keys()){ const m = /^hz5-site(\d+)$/.exec(k); if(m && +m[1] >= 1005 && k !== PAGE_CACHE) await caches.delete(k); } await self.clients.claim(); })()));
 const slice = async (res, range) => {

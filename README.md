@@ -4,8 +4,9 @@
 
 | Страница | Что это | Исходники | Сборка |
 |---|---|---|---|
-| `site1004.html` | **Боевая**: её открывает `index.html` на https://evqlios.github.io/kitayskiy-5/ | `src/` кроме `src/app` | `python3 build/build.py` |
-| `next.html` + папка `app/` | **Тестовая**: редизайн 2027 «Конспект» | `src/app/` и общие данные `src/data` | `node build/app.js` |
+| `site1005.html` + `sw-site1005.js` + `app/` | **Боевая**, дизайн HÀNZÌ: её открывает `index.html` на https://evqlios.github.io/kitayskiy-5/ | `src/app/` и общие данные `src/data` | `node build/app.js --release 1005` |
+| `site1004.html` | Прежняя страница. Сохранённая ссылка на неё сама открывает новую; посмотреть старую: `site1004.html?old` | `src/` кроме `src/app` | `python3 build/build.py` |
+| `next.html` + папка `app/` | **Тестовая**: то же, что боевая, но без офлайн-копии; сюда сначала попадают правки | `src/app/` и общие данные `src/data` | `node build/app.js` |
 | `siteNNNN.html`, `beta.html` | старые версии для отката | — | не собираются |
 
 Прогресс у боевой и тестовой страниц общий (одно устройство и один аккаунт), формат данных прежний.

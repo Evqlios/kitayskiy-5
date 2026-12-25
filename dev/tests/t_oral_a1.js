@@ -20,6 +20,7 @@ const pollPage = require('./poll_page.cjs');
     }
     if (!['index.html',cur.NAME].includes(name)) { res.writeHead(404).end(); return; }
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+    if (name === 'index.html') { res.end(cur.INDEX); return; }
     fs.createReadStream(path.join(cur.ROOT,name)).pipe(res);
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
