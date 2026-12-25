@@ -15,11 +15,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{var t=localStorage.getItem('hz5th')||'auto';if(t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}
-if(!location.hash||location.hash==='#/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=matchMedia('(min-width:700px)').matches?'app/art-dragon.978f156e7f.webp':'app/art-dragon-m.2fb5e776cb.webp';document.head.appendChild(l)}</script>
+<script>try{var t=localStorage.getItem('hz5th')||'auto';if(t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="preload" href="app/inter.bc89a8b61f.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app/notosc.6ac567d251.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="app/app.975e6d85a1.js"></script>
+<script defer src="app/app.8d86e65fe1.js"></script>
 <style>
 @layer tokens, base, components, screens;
 @font-face{font-family:"Inter Tight";src:url(app/inter.bc89a8b61f.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -87,7 +85,8 @@ rt{font:500 15px/1.3 var(--sans);color:var(--mut);user-select:none;-webkit-user-
 .top{position:relative;z-index:9;background:var(--bg);border-bottom:1px solid var(--ink)}
 .top>div{max-width:var(--wide);height:var(--top);margin:auto;padding:0 var(--pad);display:flex;align-items:center;gap:var(--s4)}
 .logo{display:flex;align-items:center;gap:10px;min-height:var(--tap);text-decoration:none;font-size:25px;font-weight:900;letter-spacing:-.045em}
-.seal{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--acc);color:#fff;font-size:27px;line-height:1;font-weight:700}
+.seal{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--acc);}
+.seal svg{width:72%;height:72%;fill:#fff}
 .me{margin-left:auto;display:flex;align-items:center;gap:4px}
 .fire{display:flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 8px;font-weight:600;font-size:var(--fs);text-decoration:none;white-space:nowrap}
 .fire svg{width:21px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
@@ -104,7 +103,7 @@ rt{font:500 15px/1.3 var(--sans);color:var(--mut);user-select:none;-webkit-user-
 [data-bare] .top{display:none}[data-bare] main{padding-bottom:0;min-height:100dvh}
 @media(min-width:1000px){
 .top{position:sticky;top:0}
-.logo{font-size:36px;gap:14px}.seal{width:52px;height:52px;border-radius:10px;font-size:38px}
+.logo{font-size:36px;gap:14px}.seal{width:52px;height:52px;border-radius:10px}
 .nav{position:static;display:flex;gap:clamp(20px,3.6vw,56px);margin:0 auto;border:0;padding:0;height:100%}
 .nav a{height:100%;min-width:44px;font-size:clamp(17px,1.43vw,22px);font-weight:700;letter-spacing:0;color:var(--ink)}.nav svg{display:none}
 .nav a::after{left:0;right:0;top:auto;bottom:13px;height:5px;border-radius:2px}
@@ -208,6 +207,7 @@ dialog::backdrop{background:rgb(9 9 9/.6)}dialog h2{margin:0 0 10px;font-size:28
 .pic .sealb{position:absolute;left:13%;top:5%;height:90%;width:auto;animation:art var(--t-art) var(--ease) backwards}
 .pic .dragon{position:absolute;left:10%;top:1%;height:112%;width:auto;max-width:none;animation:art var(--t-art) var(--ease) .06s backwards}
 .pic .mv{position:absolute;inset:0;transition:transform .5s var(--ease)}
+.pic.still .mv>.art{animation:none}
 .sky .art{position:absolute;height:auto}.sky .c1{width:38%;left:-6%;top:7%;animation:drift 46s ease-in-out infinite alternate}.sky .c2{width:30%;right:-4%;bottom:12%;animation:drift 62s ease-in-out -20s infinite alternate-reverse}
 @keyframes drift{to{transform:translateX(34%)}}
 .hero .tx{position:relative;z-index:1}
@@ -525,7 +525,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <body>
 <a class="skip" href="#main" id="skip">К содержанию</a>
 <header class="top"><div>
-<a class="logo" href="#/" aria-label="HÀNZÌ, на главную"><span class="seal zh" lang="zh-CN" aria-hidden="true">汉</span><span>HÀNZÌ</span></a>
+<a class="logo" href="#/" aria-label="HÀNZÌ, на главную"><span class="seal" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d="M362 94H843V208H362ZM502 196Q536 351 597 482Q658 614 752 713Q846 811 978 866Q964 877 949 895Q933 912 920 931Q907 950 898 965Q756 900 658 792Q560 685 496 540Q432 396 390 219ZM816 94H835L854 89L931 114Q909 294 861 433Q813 572 741 674Q670 777 574 849Q479 921 363 968Q352 943 332 914Q313 884 295 867Q401 830 488 767Q576 703 642 610Q709 517 753 395Q798 272 816 118ZM84 136 147 48Q179 61 215 79Q250 97 283 117Q315 136 336 154L269 251Q251 233 219 212Q188 191 153 171Q117 151 84 136ZM35 407 94 316Q126 329 162 346Q199 363 233 382Q267 400 289 417L226 518Q206 501 173 480Q140 460 104 440Q67 421 35 407ZM60 877Q87 839 119 788Q152 736 185 677Q218 618 248 561L331 641Q305 693 276 748Q247 803 217 856Q187 910 157 958Z"/></svg></span><span>HÀNZÌ</span></a>
 <nav class="nav" id="nav" aria-label="Разделы">
 <a href="#/" data-s="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg><span>Главная</span></a>
 <a href="#/course" data-s="course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.8 7 4.5 3.5 4.5v14c3.500 0 6.500.3 8.500 2 2-1.700 5-2 8.500-2v-14C17 4.500 14 4.800 12 6.500zM12 6.500v14"/></svg><span>Курс</span></a>
@@ -536,6 +536,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="me"><a class="fire" id="fire" href="#/report" hidden><svg viewBox="0 0 24 27" aria-hidden="true"><path d="M12.500 2c.6 4.600 7.500 7.300 7.500 14.500A8 8 0 0 1 12 25a8 8 0 0 1-8-8.500c0-3.300 1.700-5.500 3.200-7.200.3 2 1.200 3.200 2.300 3.700C9.200 8.500 10 4.500 12.500 2z"/></svg><span></span></a><a class="ava" id="ava" href="#/settings" aria-label="Настройки и аккаунт"><i></i></a></div>
 </div></header>
 <main id="main" tabindex="-1"><noscript>Тренажёр работает на JavaScript. Включи его в настройках браузера.</noscript></main>
+<script>if(!location.hash||location.hash==='#/'){var b=matchMedia('(min-width:700px)').matches,i=function(c,s,w,h){return '<div class="mv" data-mv="'+(c==='dragon'?9:-5)+'"><img class="art '+c+'" src="'+s+'" width="'+w+'" height="'+h+'" alt="" decoding="sync" fetchpriority="high"></div>'};document.getElementById('main').insertAdjacentHTML('beforeend','<section class="hero" id="pre"><div class="pic still" aria-hidden="true">'+i('sealb','app/art-seal-m.02368cba89.webp',900,900)+i('dragon',b?'app/art-dragon.978f156e7f.webp':'app/art-dragon-m.bf274514f4.webp',1521,997)+'</div></section>')}</script>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <div class="sr" id="live" aria-live="assertive"></div>

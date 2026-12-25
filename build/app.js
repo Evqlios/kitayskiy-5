@@ -48,7 +48,7 @@ F.ver = hash(JSON.stringify(course) + src);        // версия содерж�
 F.page = PAGE;
 const code = "/* Собрано build/app.js из src/app/js. Править исходники, не этот файл. */\n(function(){\n'use strict';\nconst FILES = " + JSON.stringify(F) + ',\nMETA = ' + JSON.stringify(meta) + ';\n' + src.replace(/^'use strict';$/m, '') + '\n})();\n';
 const app = put('app.js', code);
-const html = rd('shell.html').replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '').replace('%CSS%', () => css).replace(/%APP%/g, app).replace(/%SANS%/g, sans).replace(/%NOTO%/g, noto).replace('%HERO%', F.art.dragon.f).replace('%HEROM%', F.art.dragon.m).replace('%ROBOTS%', rel ? '' : '<meta name="robots" content="noindex">\n');
+const html = rd('shell.html').replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '').replace('%CSS%', () => css).replace(/%APP%/g, app).replace(/%SANS%/g, sans).replace(/%NOTO%/g, noto).replace('%HERO%', F.art.dragon.f).replace('%HEROM%', F.art.dragon.m).replace('%SEAL%', F.art.seal.m).replace('%HW%', F.art.dragon.w).replace('%HH%', F.art.dragon.h).replace('%ROBOTS%', rel ? '' : '<meta name="robots" content="noindex">\n');
 const pages = { [PAGE + '.html']: Buffer.from(html) };
 if(rel){
   const core = [app, F.course, sans, noto, F.art.dragon.m, F.art.seal.m, F.strokes, F.writer, ...['fm', 'ym'].map(k => audio[k])];
