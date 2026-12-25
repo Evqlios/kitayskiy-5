@@ -30,7 +30,7 @@ function stCloze(box){
       if(btn.dataset.t === b.t){
         const w = wByHz[b.t]; if(w) playItem(w);
         pos++; const lineDone = !blanks[pos] || blanks[pos].si !== b.si;
-        if(!lineDone){ setTimeout(draw, 450); return; }
+        if(!lineDone){ setTimeout(() => { if(btn.isConnected) draw(); }, 450); return; }   // ушли с экрана раньше — рисовать уже негде
         // строка закончена: показываем целиком с пиньинем и переводом, звучит вся строка
         box.innerHTML = '<div class="lbl">Строка готова</div><div class="card">' + sentHP(s) + '<div class="py" style="font-size:18px">' + esc(s.py) + '</div><div class="ru">' + esc(s.ru) + '</div></div>' +
           '<div class="row"><button class="b" id="rp8">Ещё раз послушать</button><button class="b pri" id="nx8">Дальше</button></div>';
