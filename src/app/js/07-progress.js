@@ -80,7 +80,7 @@ let lastInput = Date.now();
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
 setInterval(() => {
   if(document.hidden || Date.now() - lastInput > 20000) return;
-  st.act = { d: today(), s: actSec() + 1 }; weekTick();
+  st.act = { d: today(), s: actSec() + 1 }; weekTick(); daySecond();
   if(actSec() >= goalSec() && !(st.sk && st.sk.d === today())){
     const saved = streakNow() > 0 && skGap(st.sk) === 2; bumpStreak(); weekKnown(); save(); awards();
     toast('Норма на сегодня есть. ' + (streakNow() > 1 ? days(streakNow()) + ' подряд' : 'Серия началась') + (saved ? ': вчерашний пропуск закрыт' : ''));

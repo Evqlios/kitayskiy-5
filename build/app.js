@@ -38,16 +38,20 @@ if(miss.length){ console.error('Нет записей: ' + miss.length + ' (' + 
 
 const font = n => put(n + '.woff2', fs.readFileSync(path.join(APP, 'fonts', n + '.woff2')));
 const F = { course: put('course.json', JSON.stringify(course)), strokes: put('strokes.json', JSON.stringify(hw)), writer: put('hanzi-writer.js', fs.readFileSync(path.join(SRC, 'vendor/hanzi-writer.js'))), firebase: put('firebase.js', fs.readFileSync(path.join(SRC, 'vendor/firebase-sdk.js'))), audio, extra };
-const golos = font('golos'), noto = font('notosc');
-const css = ['tokens', 'base', 'components', 'screens'].map(n => rd('css/' + n + '.css')).join('\n').replace('%GOLOS%', golos).replace('%NOTO%', noto).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s+/g, '\n').replace(/\n+/g, '\n').trim();
+const sans = font('inter'), noto = font('notosc');
+/* Гравюры: src/app/art/art.json перечисляет рисунки (размер и источник), у каждого два файла: имя.webp и имя-m.webp для телефона.
+   Рисунка, которого ещё нет, нет и в списке: экран тогда просто не показывает картинку. */
+const AR = path.join(APP, 'art'), arts = JSON.parse(fs.readFileSync(path.join(AR, 'art.json'), 'utf8'));
+F.art = {}; Object.keys(arts).forEach(n => { F.art[n] = { w: arts[n].w, h: arts[n].h, f: put('art-' + n + '.webp', fs.readFileSync(path.join(AR, n + '.webp'))), m: put('art-' + n + '-m.webp', fs.readFileSync(path.join(AR, n + '-m.webp'))) }; });
+const css = ['tokens', 'base', 'components', 'screens', 'practice', 'pages'].map(n => rd('css/' + n + '.css')).join('\n').replace('%SANS%', sans).replace('%NOTO%', noto).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s+/g, '\n').replace(/\n+/g, '\n').trim();
 F.ver = hash(JSON.stringify(course) + src);        // версия содержания и кода: снимок занятия другой версии не продолжаем
 F.page = PAGE;
 const code = "/* Собрано build/app.js из src/app/js. Править исходники, не этот файл. */\n(function(){\n'use strict';\nconst FILES = " + JSON.stringify(F) + ',\nMETA = ' + JSON.stringify(meta) + ';\n' + src.replace(/^'use strict';$/m, '') + '\n})();\n';
 const app = put('app.js', code);
-const html = rd('shell.html').replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '').replace('%CSS%', () => css).replace(/%APP%/g, app).replace(/%GOLOS%/g, golos).replace(/%NOTO%/g, noto).replace('%ROBOTS%', rel ? '' : '<meta name="robots" content="noindex">\n');
+const html = rd('shell.html').replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '').replace('%CSS%', () => css).replace(/%APP%/g, app).replace(/%SANS%/g, sans).replace(/%NOTO%/g, noto).replace('%HERO%', F.art.dragon.f).replace('%HEROM%', F.art.dragon.m).replace('%SEAL%', F.art.seal.m).replace('%HW%', F.art.dragon.w).replace('%HH%', F.art.dragon.h).replace('%ROBOTS%', rel ? '' : '<meta name="robots" content="noindex">\n');
 const pages = { [PAGE + '.html']: Buffer.from(html) };
 if(rel){
-  const core = [app, F.course, golos, noto, F.strokes, F.writer, ...['fm', 'ym'].map(k => audio[k])];
+  const core = [app, F.course, sans, noto, F.art.dragon.m, F.art.seal.m, F.strokes, F.writer, ...['fm', 'ym'].map(k => audio[k])];
   pages['sw-' + PAGE + '.js'] = Buffer.from(rd('sw.js').replace(/%PAGE%/g, PAGE).replace('%CORE%', JSON.stringify(core)));
 }
 const all = Object.assign({}, files, pages), size = b => (b.length / 1024).toFixed(0) + ' КБ';

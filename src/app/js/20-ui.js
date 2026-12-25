@@ -1,15 +1,29 @@
-/* Общие части интерфейса: адреса экранов, пиньинь с тонами, кнопка звука, сообщения, окна, поиск внизу. */
-const main = $('#main'), hitsBox = $('#hits'), find = $('#find'), cont = $('#cont');
+/* Общие части интерфейса: адреса экранов, пиньинь, кнопка звука, гравюры, сообщения, окна, шапка с разделами. */
+const main = $('#main'), wide = matchMedia('(min-width:1000px)');   // wide: горизонтальная шапка и экраны в две колонки
+const svg = (d, c, vb) => `<svg class="${c || ''}" viewBox="${vb || '0 0 24 24'}" aria-hidden="true">${d}</svg>`;
 const SVG = {
-  spk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M17.5 9q2.5 3 0 6"/></svg>',
-  slow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M18 10v4M21.5 10v4"/></svg>',
-  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>'
+  spk: svg('<path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M17 9.5q2 2.5 0 5M19.8 7q3.700 5 0 10"/>'),
+  slow: svg('<path d="M4 9v6h4l6 4V5L8 9z"/><path class="w" d="M18 10v4M21.5 10v4"/>'),
+  flag: svg('<path d="M6 21V4h11l-2 4 2 4H6"/>'), stop: svg('<path d="M7 7h10v10H7z"/>'),
+  ar: svg('<path d="M2 11h25M18 2l9 9-9 9"/>', 'ar', '0 0 30 22'), up: svg('<path d="M4 18 20 2M7 2h13v13"/>', 'ar', '0 0 24 20'), back: svg('<path d="M28 11H3M12 2l-9 9 9 9"/>', 'ar', '0 0 30 22'),
+  ok: svg('<path d="m4 12.5 5.5 5.5L20 6.5"/>'), find: svg('<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5.5 5.5"/>'), fav: svg('<path d="M5 3h14v22l-7-6-7 6z"/>', '', '0 0 24 28'),
+  me: svg('<circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-5 4-7 8-7s7.4 2 8 7"/>')
 };
+const circ = '<span class="circ">' + SVG.ar + '</span>', tick = '<span class="ck">' + SVG.ok + '</span>';
+/* Гравюра из src/app/art. Нет рисунка в списке — пустая строка. Телефону отдаём файл поменьше. Картинки украшают, поэтому alt пустой. */
+const bigArt = matchMedia('(min-width:700px)');
+const hasArt = n => !!FILES.art[n];
+const art = (n, cls, first) => { const a = FILES.art[n]; return a ? `<img class="art ${cls || ''}" src="${bigArt.matches ? a.f : a.m}" width="${a.w}" height="${a.h}" alt="" decoding="async" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}>` : ''; };
+/* Крупный заголовок с красной точкой. Если название кончается на «!» или «?», красным становится сам знак. Последнее слово и знак не разрываются. */
+function dotted(t){
+  const m = /^(.*?)([!?])?$/.exec(String(t).trim()), w = m[1].replace(/ —/g, '\u00a0—').replace(/(^| )(с|в|у|на|из|я|и) (?=\S)/gi, '$1$2\u00a0').split(' '), last = w.pop();
+  return (w.length ? esc(w.join(' ')) + ' ' : '') + `<span class="nb">${esc(last)}${m[2] ? `<i class="pt">${m[2]}</i>` : '<i class="dot"></i>'}</span>`;
+}
+const lenCls = t => { const n = String(t).length; return n <= 11 ? 's' : n <= 22 ? 'm' : n <= 30 ? 'l' : 'xl'; };   // длинные названия уроков набираем мельче
 /* ---- пиньинь и иероглифы ---- */
 const toneOf = s => { const d = String(s).normalize('NFD'); return /\u0304/.test(d) ? 1 : /\u0301/.test(d) ? 2 : /\u030c/.test(d) ? 3 : /\u0300/.test(d) ? 4 : 0; };
 const SYLL = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![a-zāáǎàēéěèīíǐìōóǒòūúǔù]))?/gi;
-// цвет по тону для каждого слога; буквы, которые не складываются в слог, остаются как есть
+// номер тона в классе слога (t1–t4, t0): цветом тоны не красим, на сайте три цвета; буквы, которые не складываются в слог, остаются как есть
 const py = s => esc(s).replace(SYLL, m => `<span class="t${toneOf(m)}">${m}</span>`);
 // слоги известны точно (w.syl), пробелы и дефисы берём из записи слова (w.disp): zǎoshang hǎo, а не zǎoshanghǎo
 const pyW = w => {
@@ -39,7 +53,7 @@ let sayN = 0;
 const sayReg = {};
 function sayBtn(it, o){
   o = o || {}; const n = ++sayN; sayReg[n] = [it, o]; if(n > 900) delete sayReg[n - 900];
-  return `<button type="button" class="ico ${o.cls || ''}" data-say="${n}" data-tag="${esc(o.tag || it.id)}${o.slow ? '~s' : ''}" aria-label="${o.slow ? 'Послушать медленно' : 'Послушать'}${o.label ? ': ' + esc(o.label) : ''}">${o.slow ? SVG.slow : SVG.spk}</button>`;
+  return `<button type="button" class="ico ${o.cls || ''}" data-say="${n}" data-tag="${esc(o.tag || it.id)}${o.slow ? '~s' : ''}" aria-label="${o.slow ? 'Послушать медленно' : 'Послушать'}${o.label ? ': ' + esc(o.label) : ''}">${o.icon || (o.slow ? SVG.slow : SVG.spk)}</button>`;
 }
 function saySync(){ $$('[data-say]').forEach(b => { const on = b.dataset.tag === sound.id && sound.state !== 'idle'; ['loading', 'playing', 'error'].forEach(c => b.classList.toggle(c, on && sound.state === c)); if(on && sound.state === 'loading') b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); }); }
 soundSubs.add(saySync);
@@ -68,8 +82,13 @@ function ask(title, html, btns){
 const sw = (name, cur, opts, label) => `<div class="sw" role="group" aria-label="${esc(label || name)}" data-sw="${name}">${opts.map(([v, t, s]) => `<button type="button" aria-pressed="${String(v) === String(cur)}" data-v="${v}">${esc(t)}${s ? ` <small>${esc(s)}</small>` : ''}</button>`).join('')}</div>`;
 const tgl = (name, on, t, s) => `<button type="button" class="tgl" role="switch" aria-checked="${!!on}" data-tgl="${name}"><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span><i></i></button>`;
 const sel = (name, cur, opts, label) => `<label class="lb" for="f-${name}">${esc(label)}</label><select class="fld" id="f-${name}" data-sel="${name}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-const back = (href, t) => `<a class="back" href="${href}">← ${esc(t)}</a>`;
-const head = (t, p, href, bt) => back(href || '#/', bt || 'Содержание') + `<header class="head"><h1 tabindex="-1">${t}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
+const back = (href, t) => `<a class="back" href="${href}">${SVG.back}${esc(t)}</a>`;
+// назад по умолчанию ведёт в корень раздела, а на самом корне кнопки нет
+const ROOT = { course: ['#/course', 'Программа'], dict: ['#/dict', 'Словарь'], practice: ['#/practice', 'Практика'], progress: ['#/report', 'Прогресс'] };
+const up = () => { const r = ROOT[SEC[location.hash.split('/')[1] || '']]; return r && r[0] !== location.hash ? back(r[0], r[1]) : ''; };
+const head = (t, p, href, bt) => (href ? back(href, bt) : up()) + `<header class="head"><h1 tabindex="-1">${redDot(t)}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
+// готовая разметка заголовка: к последнему слову добавляем красную точку, если в конце нет своего знака
+const redDot = t => /[.!?>]$/.test(t) ? t : t.replace(/(\S+)$/, '<span class="nb">$1<i class="dot"></i></span>');
 const empty = (t, p, btn) => `<div class="empty"><b>${esc(t)}</b>${p}</div>${btn || ''}`;
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const bar = (p, ok) => `<div class="bar ${ok ? 'ok' : ''}"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
@@ -84,7 +103,7 @@ function wire(el, on){
 }
 
 /* ---- экраны ----
-   screen('lesson/:L', { bare, course, title, view(params, el) }). course: экрану нужно содержание курса; bare: без нижней строки.
+   screen('lesson/:L', { bare, wide, course, title, view(params, el) }). course: экрану нужно содержание курса; bare: без шапки и разделов; wide: во всю ширину.
    view возвращает разметку или null (если ушли на другой экран); mount вызывается после вставки. leave — перед уходом. */
 const ROUTES = [];
 const screen = (path, o) => ROUTES.push([path.split('/'), o]);
@@ -103,20 +122,20 @@ async function render(keep){
   const [def, p] = m, tok = ++place.tok, same = place.hash === h;
   if(place.hash && !same){ if(place.def && place.def.leave) place.def.leave(); }
   place.at = h;                                    // чей адрес сейчас прокручивается: заглушка нового экрана не должна стереть место на прежнем
-  if(!keep) stopSound(); closeHits();
+  if(!keep) stopSound();
   if(def.course && !D){
-    main.innerHTML = skeleton; document.body.toggleAttribute('data-bare', !!def.bare); if(!keep) scrollTo(0, 0);
+    main.innerHTML = skeleton; document.body.toggleAttribute('data-bare', !!def.bare); document.body.toggleAttribute('data-wide', !!def.wide); topSync(); if(!keep) scrollTo(0, 0);
     try{ await needCourse(); }
     catch(e){ if(tok !== place.tok) return; main.innerHTML = head('Не загрузилось') + `<div class="fail"><b>Содержание урока не пришло по сети.</b><p>Прогресс цел. Проверь связь и попробуй ещё раз.</p></div><button class="go" type="button" id="retry">Повторить</button>`; place.hash = h; place.def = def; document.body.removeAttribute('data-bare'); $('#retry').onclick = () => render(); return; }
     if(tok !== place.tok) return;
   }
-  place.hash = h; place.def = def; document.body.toggleAttribute('data-bare', !!def.bare); main.onclick = null;
+  place.hash = h; place.def = def; document.body.toggleAttribute('data-bare', !!def.bare); document.body.toggleAttribute('data-wide', !!def.wide); main.onclick = null;
   const el = document.createElement('div'); el.className = def.cls || ''; const html = def.view(p, el); if(html == null) return;
   el.innerHTML = html;
   // длинный экран: первым кадром верстаем только видимое, остальное — сразу после него (отклик на касание короче). При «Назад» верстаем всё: нужна точная высота
   if(forward && !keep){ el.classList.add('cv'); requestAnimationFrame(() => setTimeout(() => el.classList.remove('cv'))); }
-  main.replaceChildren(el); if(def.mount) def.mount(p, el); contSync();
-  const t = $('h1', el); document.title = (def.title ? def.title(p) : t ? t.textContent : 'Китайский') + ' · Китайский';
+  main.replaceChildren(el); if(def.mount) def.mount(p, el); topSync();
+  const t = $('h1', el); document.title = (def.title ? def.title(p) : t ? t.textContent : 'HÀNZÌ') + ' · HÀNZÌ';
   if(keep) return;
   scrollTo(0, forward ? 0 : scrolls[h] || 0); if(!first && t){ t.tabIndex = -1; t.focus({ preventScroll: true }); } first = false; forward = false;
 }
@@ -124,43 +143,25 @@ let first = true;
 const refresh = () => render(true);                // перерисовать на месте (пришли данные из облака, поменялась настройка)
 addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a){ forward = true; if(a.getAttribute('href') === location.hash){ e.preventDefault(); render(); } } }, true);
 addEventListener('scroll', () => { if(!first) scrolls[place.at] = scrollY; }, { passive: true });
+// поменять адрес, не перерисовывая экран: выбран другой урок или слово в соседнем списке
+const setHash = h => { scrolls[h] = scrollY; history.replaceState(null, '', h); place.hash = place.at = h; topSync(); };
+wide.addEventListener('change', () => { if(place.def && place.def.split) refresh(); });
 if('scrollRestoration' in history) history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => render());
 $('#skip').onclick = e => { e.preventDefault(); main.focus(); };
 
 /* ---- тема ---- */
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){ const t = st.theme || 'auto', d = t === 'dark' || (t === 'auto' && darkMq.matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; $('meta[name=theme-color]').content = d ? '#14161B' : '#ffffff'; lsSet('hz5th', t); }
+function applyTheme(){ const t = st.theme || 'auto', d = t === 'dark' || (t === 'auto' && darkMq.matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; $('meta[name=theme-color]').content = d ? '#101010' : '#F8F7F2'; lsSet('hz5th', t); }
 applyTheme(); if(darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
 
-/* ---- нижняя строка: поиск по словам, урокам и разделам; рядом «Продолжить» ---- */
-const PLACES = [['Повторение', 'повторить слова срок', '#/task/0/rev'], ['Практика по видам заданий', 'упражнения тренировка слух тоны', '#/practice'], ['Словарь', 'слова знаки иероглифы', '#/dict'], ['Карточки слов', 'флеш учить', '#/cards'], ['Правила', 'грамматика теория', '#/theory'], ['Топики', 'рассказ пересказ наизусть вопросы', '#/topics'], ['Диалоги по ролям', 'роли разговор', '#/roles'],
-  ['Ситуации общения', 'приветствие знакомство фразы', '#/situations'], ['Письмо знаков', 'прописи черты писать контрольная', '#/write'], ['Произношение', 'говорить голос запись интонация', '#/speak'], ['Экзамен А1', 'устный подготовка вопросы', '#/exam'], ['Отчёт', 'статистика прогресс серия награды рейтинг', '#/report'], ['Настройки и профиль', 'голос скорость звук тема аккаунт вход семестр', '#/settings']];
-function closeHits(){ if(hitsBox.hidden) return; hitsBox.hidden = true; find.value = ''; contSync(); }
-async function showHits(){
-  const q = find.value.trim().toLowerCase(); if(!q) return closeHits();
-  hitsBox.hidden = false; cont.hidden = false; cont.textContent = 'Закрыть'; cont.dataset.x = '1';
-  const num = /^(?:урок\s*)?(\d{1,2})$/.exec(q), ls = LESSONS.filter(l => num ? l.L === +num[1] : (l.ru.toLowerCase().includes(q) || l.zh.includes(q))).slice(0, 3);
-  const pl = q.length > 1 ? PLACES.filter(x => (x[0] + ' ' + x[1]).toLowerCase().split(' ').some(w => w.startsWith(q)) || x[0].toLowerCase().includes(q)).slice(0, 4) : [];
-  if(!D){ $('div', hitsBox).innerHTML = skeleton; try{ await needCourse(); }catch(e){} if(find.value.trim().toLowerCase() !== q || hitsBox.hidden) return; }
-  const ws = D && !num ? findItems(q, 12) : [], th = D && q.length > 2 && !num ? THEORY.filter(a => a.t.toLowerCase().includes(q)).slice(0, 3) : [];
-  $('div', hitsBox).innerHTML = pl.map(x => `<a class="hit" href="${x[2]}"><span class="mut sm">Раздел</span><span>${esc(x[0])}</span><span></span></a>`).join('') + th.map(a => `<a class="hit" href="#/theory/${a.id}"><span class="mut sm">Правило</span><span>${zhWrap(a.t)}</span><small>ур. ${a.L}</small></a>`).join('')
-    + ls.map(l => `<a class="hit" href="#/lesson/${l.L}"><span>Урок ${l.L}</span><span>${esc(l.ru)}</span><span></span></a>`).join('')
-    + ws.reverse().map(w => `<a class="hit" href="#/word/${w.id}">${zh(w.hz)}<span>${esc(w.ru)}<br><small class="py">${pyW(w)}</small></span><small>ур. ${w.L}</small></a>`).join('')
-    + (ls.length + ws.length + pl.length + th.length ? '' : `<div class="empty"><b>По запросу «${esc(find.value)}» ничего нет</b>В курсе пока уроки 1–${LMAX}. Попробуй пиньинь без тонов, перевод или номер урока.</div>`);
-  hitsBox.scrollTop = hitsBox.scrollHeight;
+/* ---- шапка: активный раздел, серия дней, аватар ---- */
+const SEC = { '': 'home', course: 'course', lesson: 'course', dict: 'dict', word: 'dict', theory: 'dict', practice: 'practice', cards: 'practice', topics: 'practice', roles: 'practice', situations: 'practice', write: 'practice', speak: 'practice', exam: 'practice', report: 'progress', taskstats: 'progress' };
+function topSync(){
+  const k = (place.hash || location.hash).replace(/^#\/?/, '').split('/')[0], s = SEC[k];
+  $$('#nav a').forEach(a => { if(a.dataset.s === s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const n = streakNow(), f = $('#fire'), a = $('#ava'); f.hidden = !n; $('span', f).textContent = wide.matches ? days(n) : n; f.setAttribute('aria-label', 'Серия: ' + days(n));
+  const nm = String(st.nick || cloud.user && cloud.user.displayName || '').trim(); $('i', a).innerHTML = nm ? esc([...nm][0].toUpperCase()) : SVG.me;
+  if(k === 'settings') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
 }
-find.addEventListener('input', showHits); find.addEventListener('focus', () => { needCourse().catch(() => {}); });
-find.addEventListener('keydown', e => { if(e.key === 'Enter'){ const a = $$('.hit', hitsBox).pop(); if(a) a.click(); } if(e.key === 'Escape') closeHits(); });
-hitsBox.addEventListener('click', e => { if(e.target.closest('a')) closeHits(); });
-/* Куда ведёт «Продолжить»: много просроченного — повторение, иначе следующий раздел. На странице урока — раздел этого урока. */
-function nextStep(){
-  const m = /^#\/lesson\/(\d+)$/.exec(location.hash);
-  if(m && LMETA[m[1]]){ const L = +m[1], n = nodesOf(L).find(([x]) => !nodeStars(L, x)); if(n) return { L, n: n[0], h: `#/task/${L}/${n[0]}`, t: nodePart(L, n[0]) ? 'Продолжить' : 'Начать' }; }
-  if(dueAll(curSem()) >= 5 && Date.now() - (+lsGet('hz5rv') || 0) > 20 * 60e3) return { h: '#/task/0/rev', t: 'Повторить' };
-  const nx = nextNode() || nextNode(1); if(nx) return Object.assign(nx, { h: `#/task/${nx.L}/${nx.n}`, t: 'Продолжить' });
-  return { h: '#/task/0/rev', t: 'Повторить' };
-}
-// если на экране уже есть своя главная кнопка, вторая внизу только путает: остаётся один поиск
-function contSync(){ if(!hitsBox.hidden) return; delete cont.dataset.x; cont.hidden = !!(place.def && place.def.own) || !!$('.go', main); cont.textContent = Object.keys(st.prog).length || Object.keys(st.pt || {}).length ? nextStep().t : 'Начать'; }
-cont.onclick = () => { if(cont.dataset.x){ closeHits(); find.blur(); } else go(nextStep().h); };
+cloudSubs.add(topSync);

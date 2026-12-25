@@ -107,20 +107,28 @@ let seenRaw = lsGet('hz5v1');                      // что лежало в п�
 function flushSave(){
   clearTimeout(saveT); saveT = null;
   const raw = lsGet('hz5v1'); if(raw && raw !== seenRaw) adopt(raw);   // за это время записала другая вкладка: сначала вливаем её прогресс
+  let was = {}; try{ was = cleanState(JSON.parse(seenRaw)); }catch(e){}
+  Object.keys(st).forEach(k => { if(plainSet(k, st[k]) && st[k] !== was[k]) mySet[k] = { was: was[k], t: Date.now() }; });
   seenRaw = JSON.stringify(Object.assign({}, extraFields, st)); lsSet('hz5v1', seenRaw);
 }
+/* Память браузера доходит до соседней вкладки не мгновенно: та может записать прогресс, ещё не увидев новую настройку.
+   Поэтому 3 секунды помним, что было до нашей смены: если пришло именно старое значение, это опоздавшая запись, а не чужой выбор. */
+const mySet = {}, plainSet = (k, v) => k !== 'xp' && k !== 'reset' && k !== '_ts' && !isObj(v);
 /* Прогресс, записанный другой вкладкой этого же браузера. Слова, разделы и очки сливаем по тем же правилам, что и с облаком (12-merge.js);
-   настройки берём от той стороны, которая менялась позже. Возвращает true, если здесь было что-то, чего нет в той записи. */
+   настройку берём у той вкладки, которая её изменила с последней общей записи (seenRaw); если изменили обе — у более поздней. Возвращает true, если здесь было что-то, чего нет в той записи. */
 function adopt(raw){
-  let o, src; try{ src = JSON.parse(raw); o = cleanState(src); }catch(e){ return false; } seenRaw = raw;
+  let o, src, base = {}; try{ src = JSON.parse(raw); o = cleanState(src); }catch(e){ return false; } try{ base = cleanState(JSON.parse(seenRaw)); }catch(e){} seenRaw = raw;
+  let again = false;                              // пришла опоздавшая запись: нашу настройку нужно записать ещё раз
   const who = lsGet('hz5uid'), alien = !!(owner && who && who !== owner), newer = (o._ts || 0) > (st._ts || 0);   // alien: в другой вкладке вошёл другой человек
   const mine = JSON.stringify(st), ahead = (st._ts || 0) > (o._ts || 0), m = alien ? o : mergeState(st, o); if(alien) owner = who;
-  if(newer || alien) new Set(Object.keys(st).concat(Object.keys(o))).forEach(k => { if(k === 'xp' || k === 'reset' || k === '_ts' || isObj(st[k]) || isObj(o[k])) return; if(k in o) m[k] = o[k]; else delete m[k]; });
+  new Set(Object.keys(st).concat(Object.keys(o))).forEach(k => { if(!plainSet(k, st[k]) || isObj(o[k])) return;
+    const p = mySet[k], late = !alien && p && o[k] === p.was && o[k] !== st[k] && Date.now() - p.t < 3000; if(late) again = true;
+    const from = alien || (!late && o[k] !== base[k] && (st[k] === base[k] || newer)) ? o : st; if(k in from) m[k] = from[k]; else delete m[k]; });
   Object.keys(st).forEach(k => { if(!(k in m)) delete st[k]; }); Object.assign(st, m); st.prog = st.prog || {}; st._ts = Math.max(st._ts || 0, o._ts || 0);
   Object.keys(src).forEach(k => { if(!KNOWN.has(k) && (alien || !(k in extraFields))) extraFields[k] = src[k]; });
   if(JSON.stringify(st) !== mine && adopted) adopted();
   const sig = x => JSON.stringify(Object.keys(x).filter(k => k !== '_ts' && (ahead || k === 'xp' || isObj(x[k]))).sort().map(k => [k, isObj(x[k]) ? Object.keys(x[k]).sort().map(i => [i, x[k][i]]) : x[k]]));
-  return sig(cleanState(JSON.parse(JSON.stringify(st)))) !== sig(o);
+  return again || sig(cleanState(JSON.parse(JSON.stringify(st)))) !== sig(o);
 }
 let adopted = null;                               // экран ставит сюда перерисовку
 function saveLocal(){ if(!saveT) saveT = setTimeout(flushSave, 300); }

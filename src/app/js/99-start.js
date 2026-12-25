@@ -1,5 +1,13 @@
 /* Запуск: первый экран, затем в свободное время — содержание курса, облако, офлайн-копия. */
-render();
+// Гравюра главной уже скачалась: даём браузеру показать её и только потом занимаем процессор первым экраном. О показе сообщает
+// сам браузер (largest-contentful-paint); где он этого не умеет, хватает двух кадров. Больше 0,25 с не ждём никогда.
+if(prePic && $('.dragon', prePic).complete && !document.hidden){
+  const pic = $('.dragon', prePic); let po = null; const first = () => { if(!first.on){ first.on = true; if(po) po.disconnect(); if(!place.def) render(); } };
+  if(window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).includes('largest-contentful-paint')){ po = new PerformanceObserver(l => { if(l.getEntries().some(x => x.element === pic)) first(); }); po.observe({ type: 'largest-contentful-paint', buffered: true }); }
+  else requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(first)));
+  setTimeout(first, 250);
+}
+else render();
 notes.splice(0).forEach((t, i) => setTimeout(() => toast(t), 600 + i * 4500));
 if(st.ach) later(awards); else awards();
 addEventListener('load', () => setTimeout(() => later(() => needCourse().catch(() => {})), 300));
@@ -15,4 +23,4 @@ addEventListener('offline', () => toast('Нет интернета. Заняти
   }catch(e){}
 })();
 // автотесты задают window.__KT до загрузки и получают доступ к внутренним функциям; на сайте этой переменной нет
-if(typeof window.__KT === 'function') window.__KT({ st, get S(){ return S; }, get D(){ return D; }, needCourse, save, flushSave, cleanState, mergeState, fsReview, grade, memState, buildTasks, reviewTasks, placeStart, checkPy, checkSyl, checkHzIn, wmCompare, dtwScore, lcsMark, lessonState, nodesOf, LESSONS, get WORD_DECK(){ return WORD_DECK; }, sound, play, player, FILES, needIndex, clipId, sayOf, byId, dueAll, knownCount, streakNow, semState, setSem, mp3Gain, extra: () => extraFields });
+if(typeof window.__KT === 'function') window.__KT({ st, get S(){ return S; }, get D(){ return D; }, needCourse, save, flushSave, cleanState, mergeState, fsReview, grade, memState, buildTasks, reviewTasks, placeStart, checkPy, checkSyl, checkHzIn, wmCompare, dtwScore, lcsMark, lessonState, nodesOf, LESSONS, get WORD_DECK(){ return WORD_DECK; }, sound, play, player, FILES, needIndex, clipId, sayOf, byId, dueAll, knownCount, streakNow, semState, setSem, mp3Gain, extra: () => extraFields, TITLE_PY, LMETA, segHz, normHz, isFav, favMerge, dayMerge, get dayLog(){ return dayLog; }, weakIds, accuracy, partWords });

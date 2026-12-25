@@ -1,21 +1,21 @@
-/* Экран занятия: один лист, ответы двух последних заданий остаются сверху, главная кнопка всегда внизу на одном месте. */
+/* Экран занятия: сверху возврат, отрезки прогресса и пиньинь, в центре название задания и крупная фраза, внизу главная кнопка. Разделов сайта здесь нет. */
 const NODE_T = { rev: 'Повторение', err: 'Разбор ошибок', place: 'Найти свой урок', warm: 'Разминка', fix: 'Ошибки занятия', drill: 'Практика' };
 let taskEl = null, pickI = -1, chosen = [], tries = 0, checked = false, okT = 0;
 const T = () => S && S.q[0];
-const taskHome = () => S && S.L && S.node !== 'drill' ? '#/lesson/' + S.L : S && S.node === 'drill' ? '#/practice' : '#/';
+const taskHome = () => S && S.L && S.node !== 'drill' ? '#/lesson/' + S.L : S && S.node === 'drill' ? '#/practice/kinds' : '#/';
 // ближайшие записи: чтобы звук следующего задания уже был на месте
 const ahead = () => preload(S.q.slice(0, 4).map(t => t.play || t.say || (t.what === 'word' && wById[t.gid] ? sayOf(wById[t.gid]) : null)));
 
-screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.L ? nodeName(+p.L, p.node) + ', урок ' + p.L : NODE_T[p.node] || 'Занятие', view(p){
+screen('task/:L/:node', { bare: true, wide: true, course: true, cls: 'task', title: p => +p.L ? nodeName(+p.L, p.node) + ', урок ' + p.L : NODE_T[p.node] || 'Занятие', view(p){
   const L = +p.L, node = p.node, keepRun = S && !S.end && S.L === L && S.node === node && (node === 'fix' || node === 'drill');
-  if((node === 'fix' || node === 'drill') && !keepRun){ go(L ? '#/lesson/' + L : '#/practice', true); return null; }
+  if((node === 'fix' || node === 'drill') && !keepRun){ go(L ? '#/lesson/' + L : '#/practice/kinds', true); return null; }
   if(!keepRun && isCourseNode(node) && !nodeAv(L, node)){ go(LMETA[L] ? '#/lesson/' + L : '#/', true); return null; }
   if(!keepRun && !openSession(L, node)){
     document.body.removeAttribute('data-bare');
-    return head(NODE_T[node] || 'Заданий нет') + (node === 'rev' ? empty('Повторять пока нечего', 'Пройди первый раздел со словами: они сами придут на повторение, когда начнут забываться.') : node === 'err' ? empty('Ошибок не осталось', 'Сюда попадают задания по правилам и сборнику, где первый ответ был неверным.') : empty('Заданий пока нет', 'Для этого раздела материалов в уроке нет.')) + '<div class="btns"><a class="go" href="#/">К содержанию</a></div>';
+    return head(NODE_T[node] || 'Заданий нет') + (node === 'rev' ? empty('Повторять пока нечего', 'Пройди первый раздел со словами: они сами придут на повторение, когда начнут забываться.') : node === 'err' ? empty('Ошибок не осталось', 'Сюда попадают задания по правилам и сборнику, где первый ответ был неверным.') : empty('Заданий пока нет', 'Для этого раздела материалов в уроке нет.')) + '<div class="btns"><a class="go" href="#/">На главную</a></div>';
   }
-  return `<div class="tb"><a class="back" href="${taskHome()}" id="quit">← ${L && node !== 'drill' ? 'Урок ' + L : 'Выйти'}</a><span><span id="tn" class="num"></span><button type="button" class="ico" id="flag" aria-label="Сообщить об ошибке в задании">${SVG.flag}</button></span></div><div class="ln"><i id="lni"></i></div>
-    <div id="past" aria-label="Прошлые ответы"></div><div class="sheet" id="sheet"></div><div class="dn"><button class="go" type="button" id="ok">Проверить</button></div>`;
+  return topBar(taskHome(), L && node !== 'drill' ? 'Урок ' + L : 'Выйти', { id: 'quit', py: true, right: `<button type="button" class="ico" id="flag" aria-label="Сообщить об ошибке в задании">${SVG.flag}</button>` })
+    + `<p id="past" role="status"></p><div class="sheet pyx" id="sheet"></div><div class="dn"><button class="go" type="button" id="ok">Проверить</button></div>${scene(L)}`;
 }, mount(p, el){
   if(!$('#sheet', el)) return; taskEl = el;
   $('#ok', el).onclick = okClick; $('#flag', el).onclick = () => reportDlg(T());
@@ -27,30 +27,36 @@ screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.
 const up1 = s => String(s).replace(/^[а-яё]/, c => c.toUpperCase()).replace(/[,;]$/, '');   // фразы вырезаны из диалогов: с большой буквы и без запятой в конце
 const okState = (on, t) => { const b = $('#ok', taskEl); b.disabled = !on; if(t) b.textContent = t; };
 const optHtml = o => o.zh ? `<span class="zh" lang="zh-CN">${esc(o.t)}</span>` : /[a-zü]/i.test(o.t) && !/[а-яё\u3400-\u9fff]/i.test(o.t) ? `<span class="py">${esc(o.t)}</span>` : zhWrap(o.t);
+// кегль названия задания: короткое крупно, вопрос из учебника мельче
+const askCls = t => { const n = String(t).length; return n <= 24 ? 's' : n <= 48 ? 'm' : 'l'; };
+const askH = t => `<h1 class="ask ${askCls(t)}">${/[\u3400-\u9fff_]/.test(t) ? zhWrap(t) : dotted(t.replace(/\.$/, ''))}</h1>`;
+// варианты из одного-двух знаков стоят плитками по два, остальные строкой
+const optCls = o => o.every(x => (x.zh || !/[а-яё]/i.test(x.t)) && [...x.t].length <= 4) ? o.some(x => [...x.t].length === 4) ? 'sq w4' : 'sq' : '';   // w4: четыре знака в ряд, на телефоне мельче
 function drawTask(){
   const t = T(); if(!t) return go('#/end', true);
   pickI = -1; chosen = []; tries = 0; checked = false;
-  const wide = !t.bare && !noPy(), seen = S.answered + 1;
-  $('#tn', taskEl).textContent = t.again ? 'ещё раз' : Math.min(seen, S.total) + ' из ' + S.total; $('#lni', taskEl).style.transform = `scaleX(${S.answered / S.total})`;
-  $('#past', taskEl).innerHTML = S.past.map(([x, ok]) => `<div class="pst"><span>${x}</span><span class="${ok ? 'o' : 'f'}">${ok ? 'верно' : 'повторим'}</span></div>`).join('') + (S.note ? `<div class="pst"><span>${S.note}</span></div>` : ''); S.note = '';
-  const box = $('#sheet', taskEl); box.classList.remove('held');
+  const hp = !t.bare;                             // в задании спрашивают сам пиньинь: подсказку не показываем и переключатель убираем
+  $('#tn', taskEl).textContent = t.again ? 'ещё раз' : Math.min(S.answered + 1, S.total) + ' из ' + S.total; segs(S.answered, S.total);
+  $('#past', taskEl).textContent = S.note || ''; S.note = '';
+  const box = $('#sheet', taskEl); box.classList.remove('held'); box.classList.toggle('show', t.k === 'show'); $('.pyt', taskEl).style.visibility = hp ? '' : 'hidden';
   if(t.k === 'show'){ box.innerHTML = '<div>' + showHtml(t) + '</div>'; okState(true, 'Дальше'); }
   else {
-    const cond = (t.ctx ? `<p class="ctx">${zhWrap(t.ctx)}</p>${t.cpy && wide ? `<p class="py mut sm">${esc(t.cpy)}</p>` : ''}` : '')
-      + (t.ask ? (t.q || t.hz && t.k !== 'build' ? `<p class="do">${esc(t.ask)}</p>` : `<h1 class="do">${esc(t.ask)}</h1>`) : '')
-      + (t.ear ? `<div class="q">${sayBtn(t.play, { cls: 'big' })}${sayBtn(t.play, { slow: true })}${noSoundLink(t)}</div>` : '')
-      + (t.hz && t.k !== 'build' ? `<div class="q"><h1 class="zh hz ${[...t.hz].length === 1 ? 'one' : ''}" lang="zh-CN">${esc(t.hz)}</h1>${t.play && !t.ear ? sayBtn(t.play) : ''}</div>` + (t.py && wide ? `<p class="py">${py(t.py)}</p>` : '') : '')
-      + (t.q ? `<h1>${zhWrap(up1(t.q))}</h1>` : '') + (t.ru && t.k !== 'build' ? `<p>${esc(t.ru)}</p>` : '');
-    const ans = t.k === 'mc' ? `<ol class="ch">${t.opts.map((o, i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><em>${i + 1}</em><span><span class="o">${optHtml(o)}</span>${o.py && wide && o.zh ? `<small class="py">${esc(o.py)}</small>` : ''}</span></button></li>`).join('')}</ol>`
-      : t.k === 'build' ? `<div class="lineup" id="lineup" aria-label="Твой ответ"></div><div class="pool" id="pool">${t.tiles.map((x, i) => `<button type="button" class="tl ${HZ_RE.test(x.t) ? 'zh' : 'lat'}" data-p="${i}" ${HZ_RE.test(x.t) ? 'lang="zh-CN"' : ''}>${esc(x.t)}${x.py && wide ? `<small>${esc(x.py)}</small>` : ''}</button>`).join('')}</div>`
+    const card = t.hz && t.k !== 'build', plays = t.play && (t.ear || wide.matches);
+    const cond = (t.ask ? askH(t.ask) : '')
+      + (t.ctx ? `<p class="ctx">${zhWrap(t.ctx)}</p>${t.cpy && hp ? `<p class="py mut sm hp">${esc(t.cpy)}</p>` : ''}` : '')
+      + (card ? bigZh(t.hz) + (t.py && hp ? `<p class="py fp hp">${py(t.py)}</p>` : '') : '')
+      + (t.q ? (t.ask ? `<p class="qq">${zhWrap(up1(t.q))}</p>` : askH(up1(t.q))) : '') + (t.ru && t.k !== 'build' ? `<p class="fr">${esc(t.ru)}</p>` : '')
+      + (plays ? player1(t.play) : t.play && card ? `<p>${sayBtn(t.play, { cls: 'red' })}</p>` : '') + (t.ear ? noSoundLink(t) : '');
+    const ans = t.k === 'mc' ? `<ol class="ch ${optCls(t.opts)}">${t.opts.map((o, i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><em>${i + 1}</em><span><span class="o">${optHtml(o)}</span>${o.py && hp && o.zh ? `<small class="py hp">${esc(o.py)}</small>` : ''}</span></button></li>`).join('')}</ol>`
+      : t.k === 'build' ? `<div class="lineup" id="lineup" aria-label="Твой ответ"></div><div class="pool" id="pool">${t.tiles.map((x, i) => `<button type="button" class="tl ${HZ_RE.test(x.t) ? 'zh' : 'lat'}" data-p="${i}" ${HZ_RE.test(x.t) ? 'lang="zh-CN"' : ''}>${esc(x.t)}${x.py && hp ? `<small class="hp">${esc(x.py)}</small>` : ''}</button>`).join('')}</div>`
       : `<div><label class="sr" for="tw">Пиньинь</label><input class="tw" id="tw" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${/ma/.test(t.exp) ? 'например, shu4' : 'например, ma1'}"></div>`;
-    box.innerHTML = `<div>${cond}</div><div id="ans">${ans}</div>`; okState(false, 'Проверить'); reserve();
+    box.innerHTML = `<div class="cond" data-hl>${cond}</div><div id="ans">${ans}</div>`; okState(false, 'Проверить'); reserve();
     if(t.k === 'type') $('#tw').focus({ preventScroll: true });
   }
-  scrollTo(0, 0); saySync();
+  pySync(taskEl); scrollTo(0, 0); saySync();
   const a = t.k === 'show' ? (t.what === 'word' ? sayOf(wById[t.gid]) : t.what === 'char' ? sayOf(cById[t.cid]) : null) : t.auto ? t.play : null;
   if(a && autoOn()) play(a, { tag: a.id }); else stopSound();
-  ahead();
+  plrInit(box); ahead();
 }
 /* Разбор появляется под ответами. Чтобы варианты при этом не прыгали, заранее оставляем под ними до 150 px свободного места, а перед показом разбора закрепляем их положение. */
 const HOLD = 150;
@@ -58,16 +64,19 @@ function reserve(){ const a = $('#ans'), q = a.previousElementSibling; a.style.m
 function hold(){ const a = $('#ans'), q = a.previousElementSibling; a.style.marginTop = Math.max(0, a.getBoundingClientRect().top - q.getBoundingClientRect().bottom) + 'px'; a.style.marginBottom = 0; $('#sheet').classList.add('held'); }
 // занимаешься без звука — задание на слух можно пропустить без ошибки
 const noSoundLink = t => '<button type="button" class="lnk" data-mute>Не могу слушать сейчас</button>';
+// карточка слова или знака: крупно, с проигрывателем; ниже разбор и пример
+const showCard = (h, w, p, an, ex) => `<div class="wcard"><div class="cond" data-hl><h1 class="ask s">${dotted(h)}</h1>${bigZh(w.hz)}<p class="py fp">${p}</p><p class="fr">${esc(w.ru)}</p>${player1(sayOf(w))}</div>
+  ${an.length || ex ? `<div class="two">${an.length ? `<dl class="kv">${an.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${ex ? `<div class="ex" data-hl><div>${rubyBox(ex.hz)}${sayBtn(sayOf(ex), { label: ex.ru })}</div><small>${esc(ex.ru)}</small></div>` : ''}</div>` : ''}</div>`;
 function showHtml(t){
   if(t.what === 'word'){
     const w = wById[t.gid], ex = examplesFor(w)[0], an = analysis(w), kn = st.prog[w.id];
-    return `<div class="wcard"><p class="do">${t.name ? 'Имя из урока' : kn && kn.n ? 'Вспоминаем слово' : 'Новое слово'}</p><div class="q"><h1 class="zh hz" lang="zh-CN">${esc(w.hz)}</h1>${sayBtn(sayOf(w))}${sayBtn(sayOf(w), { slow: true })}</div><p class="py">${pyW(w)}</p><p class="ru">${esc(w.ru)}</p>${an.length ? `<dl class="kv">${an.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${ex ? `<div class="ex" data-hl><div>${rubyBox(ex.hz)}${sayBtn(sayOf(ex), { label: ex.ru })}</div><small>${esc(ex.ru)}</small></div>` : ''}</div>`;
+    return showCard(t.name ? 'Имя из урока' : kn && kn.n ? 'Вспомни слово' : 'Новое слово', w, pyW(w), an, ex);
   }
-  if(t.what === 'char'){ const c = cById[t.cid], an = analysis(c); return `<div class="wcard"><p class="do">Знак ${t.pos} из ${t.of}: вспомни перед проверкой</p><div class="q"><h1 class="zh hz" lang="zh-CN">${esc(c.hz)}</h1>${sayBtn(sayOf(c))}</div><p class="py">${py(c.py)}</p><p class="ru">${esc(c.ru)}</p>${an.length ? `<dl class="kv">${an.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}</div>`; }
-  if(t.what === 'rule') return `<div class="doc"><p class="do">Правило перед заданиями</p>${ruleHtml(THEORY.find(a => a.id === t.rule), '', 'h1')}</div>`;
-  if(t.what === 'new') return `<p class="do">Эти слова встретятся в заданиях раньше, чем в словаре курса</p><h1>Слова для этого раздела</h1><div class="list" style="margin-top:16px">${t.list.map(x => `<div class="hit">${zh(x.hz)}<span>${esc(x.ru)}<br><small class="py">${py(x.py || '')}</small>${x.own ? '<br><small>пояснение сайта</small>' : ''}</span>${sayBtn(newSay(x))}</div>`).join('')}</div>`;
+  if(t.what === 'char'){ const c = cById[t.cid]; return showCard(`Знак ${t.pos} из ${t.of}`, c, py(c.py), analysis(c)); }
+  if(t.what === 'rule') return `<div class="doc rul"><p class="eye">Правило перед заданиями</p>${ruleHtml(THEORY.find(a => a.id === t.rule), '', 'h1')}</div>`;
+  if(t.what === 'new') return `<h1 class="ask m">${dotted('Слова для этого раздела')}</h1><p class="fr">Они встретятся в заданиях раньше, чем в словаре курса</p><div class="list lst">${t.list.map(x => `<div class="hit">${zh(x.hz)}<span>${esc(x.ru)}<br><small class="py">${py(x.py || '')}</small>${x.own ? '<br><small>пояснение сайта</small>' : ''}</span>${sayBtn(newSay(x))}</div>`).join('')}</div>`;
   const TN = [['mā', '妈', 'мама', 'ровный, высокий'], ['má', '麻', 'конопля', 'вверх, как вопрос «а?»'], ['mǎ', '马', 'лошадь', 'вниз и вверх'], ['mà', '骂', 'ругать', 'резко вниз, как «а!»']];
-  return `<p class="do">Перед первыми словами</p><h1>Как читать по-китайски</h1><p style="margin:10px 0 14px">Пиньинь записывает звучание латиницей: <span class="py">${py('nǐ hǎo')}</span>. Знак над гласной показывает тон. Тонов четыре, и они меняют значение слова. Послушай каждый:</p><div class="list">${TN.map((x, i) => `<div class="hit" style="align-items:center"><span class="py" style="font-size:26px">${py(x[0])}</span><span>${zh(x[1])} ${x[2]}<br><small>${i + 1}-й тон: ${x[3]}</small></span>${sayBtn({ id: 'nw' + x[1], text: x[1] }, { label: x[2] })}</div>`).join('')}</div>`;
+  return `<h1 class="ask m">${dotted('Как читать по-китайски')}</h1><p class="fr l">Пиньинь записывает звучание латиницей: <span class="py">${py('nǐ hǎo')}</span>. Знак над гласной показывает тон. Тонов четыре, и они меняют значение слова. Послушай каждый:</p><div class="list lst">${TN.map((x, i) => `<div class="hit" style="align-items:center"><span class="py" style="font-size:26px">${py(x[0])}</span><span>${zh(x[1])} ${x[2]}<br><small>${i + 1}-й тон: ${x[3]}</small></span>${sayBtn({ id: 'nw' + x[1], text: x[1] }, { label: x[2] })}</div>`).join('')}</div>`;
 }
 const newSay = x => wByHz[x.hz] ? sayOf(wByHz[x.hz]) : cByHz[x.hz] ? sayOf(cByHz[x.hz]) : { id: 'nw' + x.hz, text: x.hz };
 
@@ -137,24 +146,28 @@ async function reportDlg(t, type){
 /* Повторить ошибки занятия: зачёт раздела не меняется. */
 function startExtra(node, L, tasks){ S = { L, node, q: tasks.map(t => Object.assign({}, t, { done: false, counted: false, again: false, opts: t.opts ? shuffle(t.opts) : undefined })), total: tasks.length, answered: 0, first: 0, shows: 0, graded: {}, miss: [], past: [], pl: {}, t0: Date.now(), end: null }; go(`#/task/${L || 0}/${node}`); }
 
-screen('end', { bare: true, course: true, cls: 'end', title: () => 'Итог', view(){
+const E3 = a => `<div class="n3">${a.map(([b, t]) => `<p><b>${b}</b><span>${t}</span></p>`).join('')}</div>`;   // крупные числа через вертикальные линии
+screen('end', { bare: true, wide: true, course: true, cls: 'end', title: () => 'Итог', view(){
   if(!S || !S.end){ go('#/', true); return null; }
   const E = S.end, L = S.L, node = S.node, intro = isIntro(node), course = isCourseNode(node); taskEl = null;
+  const eye = L ? `Урок ${p2n(L)}&nbsp; /&nbsp; ${esc(course ? nodeName(L, node) : NODE_T[node] || 'Практика')}` : NODE_T[node] || 'Практика', pic = `<div class="ep" aria-hidden="true">${art('seal', 'sealb')}${art('tiger', 'tg')}</div>`;
   if(node === 'place'){
-    const s = E.start; return `<h1 tabindex="-1">${s > 1 ? 'Начни с урока ' + s : 'Начни с первого урока'}</h1><p>Верно ${E.first} из ${E.n}. Тест берёт по два слова из уроков ${PLACE.join(', ')}; отсчёт идёт от последней пары, где ты знаешь оба слова.</p><p class="mut">Уроки до него останутся открытыми: к ним можно вернуться.</p><div class="btns"><button class="go wide" type="button" data-start="${s}">Начать с урока ${s}</button><button class="alt wide" type="button" data-start="1">Начать с урока 1</button></div>`;
+    const s = E.start; return `<div class="el"><p class="eye">${eye}</p><h1 tabindex="-1">${dotted(s > 1 ? 'Начни с урока ' + s : 'Начни с первого урока')}</h1><p>Верно ${E.first} из ${E.n}. Тест берёт по два слова из уроков ${PLACE.join(', ')}; отсчёт идёт от последней пары, где ты знаешь оба слова.</p><p class="mut">Уроки до него останутся открытыми: к ним можно вернуться.</p><div class="btns"><button class="go" type="button" data-start="${s}">Урок ${s}${SVG.ar}</button>${s > 1 ? '<button class="alt" type="button" data-start="1">Начать с урока 1</button>' : ''}</div></div>${pic}`;
   }
   const miss = E.miss.filter((t, i, a) => a.findIndex(x => (x.gid || x.q) === (t.gid || t.q)) === i);   // одно слово, спрошенное дважды, показываем один раз
-  const rows = miss.map(t => { const f = t.fb || {}; return `<div class="hit" style="grid-template-columns:1fr 44px;align-items:center"><span>${f.hz ? zh(f.hz) + '<br>' : ''}<small>${f.hz && f.py ? `<span class="py">${py(f.py)}</span> ` : ''}${zhWrap(f.ru || f.exp || '')}</small></span>${t.say ? sayBtn(t.say) : '<span></span>'}</div>`; }).join('');
+  const rows = miss.map(t => { const f = t.fb || {}; return `<li>${f.hz ? zh(f.hz) : ''}<span>${f.hz && f.py ? `<span class="py">${py(f.py)}</span><br>` : ''}${zhWrap(f.ru || f.exp || '')}</span>${t.say ? sayBtn(t.say) : ''}</li>`; }).join('');
   const nx = course ? (() => { const a = nodesOf(L), i = a.findIndex(x => x[0] === node), n = a.slice(i + 1).find(([x]) => !nodeStars(L, x)) || a.find(([x]) => !nodeStars(L, x)); return n ? { h: `#/task/${L}/${n[0]}`, t: nodeName(L, n[0]) } : LMETA[L + 1] && semOf(L + 1) === semOf(L) ? { h: '#/lesson/' + (L + 1), t: 'Урок ' + (L + 1) } : null; })() : null;
   const h1 = !E.pass ? 'Пока не засчитано' : intro ? 'Слова просмотрены' : course ? (lessonState(L).full && E.pass ? 'Урок ' + L + ' пройден' : 'Раздел пройден') : 'Готово';
-  const math = E.n > 0 ? `Верно с первого раза ${E.first} из ${E.n}, это ${pct(E.first, E.n)} %.` : 'Все карточки просмотрены.';
+  const math = E.n > 0 ? `Точность: ${E.first} : ${E.n} × 100 = ${pct(E.first, E.n)}%. Считается первый ответ на каждое задание.` : 'Все карточки просмотрены.';
   const why = E.skip > E.n ? ` Пропущено на слух: ${E.skip}. Раздел зачтётся, когда сделаешь больше половины заданий.` : !E.pass ? ` Для зачёта нужно ${E.need}: не хватило ${E.need - E.first}.` : '';
-  return `<h1 tabindex="-1">${h1}</h1><p>${math}${why}</p><p class="mut sm">+${E.xp} очков${E.xp ? ` (${E.xp - 2 * E.first ? '10 за раздел и ' : ''}2 × ${E.first} верных)` : ''}. Заняло ${E.sec < 60 ? E.sec + ' с' : Math.round(E.sec / 60) + ' мин'}.</p>
-    ${E.got.length ? `<p style="margin-top:10px"><b class="hl">${E.got.length > 1 ? 'Награды' : 'Награда'}: ${E.got.map(esc).join(', ')}</b></p>` : ''}
-    ${rows ? `<h2>Ошибки: ${miss.length}</h2><p class="mut sm">Эти слова и правила вернутся в повторение раньше остальных.</p><div class="list" style="margin-top:10px">${rows}</div>` : ''}
-    <div class="btns">${!E.pass && E.miss.length ? '<button class="go wide" type="button" data-fix>Повторить ошибки</button><button class="alt wide" type="button" data-again>Пройти заново</button>'
-      : (nx ? `<a class="go wide" href="${nx.h}">Дальше: ${esc(nx.t)}</a>` : node === 'drill' ? '<a class="go wide" href="#/practice">К практике</a>' : '<a class="go wide" href="#/">К содержанию</a>') + (E.miss.length ? '<button class="alt wide" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt wide" type="button" data-again>Пройти ещё раз</button>' : '')}
-      ${L && node !== 'drill' ? `<a class="lnk" style="justify-content:center" href="#/lesson/${L}">К уроку ${L}</a>` : ''}</div>`;
+  return `<div class="el"><p class="eye">${eye}</p><h1 tabindex="-1">${dotted(h1)}</h1>
+    ${E3([...(E.n > 0 ? [[`${E.first}<small>/${E.n}</small>`, 'верно сразу'], [pct(E.first, E.n) + '<small>%</small>', 'точность']] : []), [E.sec < 60 ? E.sec + '<small> с</small>' : Math.round(E.sec / 60) + '<small> мин</small>', 'время']])}
+    <p>${math}${why}</p><p class="mut sm">+${E.xp} очков${E.xp ? ` (${E.xp - 2 * E.first ? '10 за раздел и ' : ''}2 × ${E.first} верных)` : ''}.</p>
+    ${E.got.length ? `<p class="aw">${tick}<b>${E.got.length > 1 ? 'Награды' : 'Награда'}: ${E.got.map(esc).join(', ')}</b></p>` : ''}
+    <div class="btns">${!E.pass && E.miss.length ? '<button class="go" type="button" data-fix>Повторить ошибки</button><button class="alt" type="button" data-again>Пройти заново</button>'
+      : (nx ? `<a class="go" href="${nx.h}">Дальше: ${esc(nx.t.replace(/^[А-ЯЁ](?=[а-яё])/, c => /^Урок/.test(nx.t) ? c : c.toLowerCase()))}${SVG.ar}</a>` : node === 'drill' ? `<a class="go" href="#/practice">К практике${SVG.ar}</a>` : `<a class="go" href="#/">На главную${SVG.ar}</a>`) + (E.miss.length ? '<button class="alt" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt" type="button" data-again>Пройти ещё раз</button>' : '')}
+      ${L && node !== 'drill' ? `<a class="lnk" href="#/lesson/${L}">К уроку ${L}</a>` : ''}</div></div>
+    ${rows ? `<section class="blk er"><h2>Ошибки: ${miss.length}</h2><ul>${rows}</ul><p class="sm">Эти слова и правила вернутся в повторение раньше остальных.</p></section>` : pic}`;
 }, mount(p, el){
   if(S && S.end) sfx(S.end.pass ? 'win' : 'no');
   el.addEventListener('click', e => {
@@ -176,12 +189,26 @@ function drillTasks(kind, scope){
   if(kind !== 'mix') return K[kind]();
   return shuffle([].concat(w(['ru', 'listen', 'hz', 'spell', 'ear'], 7), K.sent(3), K.gram(3), K.sgu(3)));
 }
-screen('practice', { course: true, view(){
-  const n = errIds().length;
-  return head('Практика', 'Один вид заданий подряд, 10–16 штук. Зачёт уроков не меняется, а ошибки попадают в повторение.') + sw('kind', drill.kind, DRILL, 'Вид заданий')
-    + sel('scope', drill.scope, [['done', 'Начатые уроки: ' + doneLs().join(', ')], ['all', 'Все уроки семестра']].concat(lessonsOf(curSem()).map(l => [l.L, `Урок ${l.L}. ${l.ru}`])), 'Откуда брать')
-    + `<div class="btns"><button class="go wide" type="button" id="dgo">Начать</button></div><h2>Готовые занятия</h2><div class="list"><a class="row" href="#/task/0/rev"><span>Повторение<small>слова и правила, у которых подошёл срок</small></span><span class="m">${dueAll(curSem())}</span></a><a class="row" href="#/task/0/err"><span>Мои ошибки<small>задания, где первый ответ был неверным</small></span><span class="m">${n}</span></a></div>`;
-}, mount(p, el){
-  wire(el, (k, v) => { drill[k] = v; });
-  $('#dgo', el).onclick = () => { const t = drillTasks(drill.kind, drill.scope); if(t.length < 2) return toast('В этом уроке таких заданий нет. Выбери другой вид или урок.'); startExtra('drill', drill.scope > 0 ? +drill.scope : 0, t); };
+/* Раздел «Практика»: сверху то, что ждёт сегодня, ниже четыре группы по смыслу. Крупный знак — действие: слушать, писать, говорить, проверять. */
+const HUB = [['听', 'Слушать', [['#/practice/kinds/listen', 'Слова на слух', 'услышать и выбрать'], ['#/practice/kinds/dict', 'Диктант', 'услышать и записать пиньинем']]],
+  ['说', 'Говорить', [['#/speak', 'Говорение', 'повторить фразу и сравнить интонацию'], ['#/topics', 'Топики', 'пять текстов наизусть'], ['#/roles', 'Роли', 'диалоги с диктором'], ['#/situations', 'Ситуации', 'готовые фразы по случаю']]],
+  ['写', 'Писать', [['#/write', 'Письмо по чертам', 'порядок черт, затем по памяти'], ['#/practice/kinds/sent', 'Собрать фразу', 'порядок слов']]],
+  ['考', 'Проверить себя', [['#/exam', 'Экзамен А1', '30 устных вопросов с ответами'], ['#/practice/kinds', 'Все виды заданий', 'один вид подряд по любому уроку']]]];
+screen('practice', { wide: true, title: () => 'Практика', view(){
+  const rp = revPlan(curSem()), n = rp.w + rp.r, due = dueAll(curSem()), er = errIds().length, seen = seenIds().length;
+  const c1 = n ? [n, [rp.w ? count(rp.w, 'слово', 'слова', 'слов') : '', rp.r ? count(rp.r, 'правило', 'правила', 'правил') : ''].filter(Boolean).join(' и ') + ` на это занятие${due > n ? ', всего к сроку ' + due : ''}`, '#/task/0/rev', 'Повторить'] : seen ? [0, 'На сегодня всё повторено. Можно пройти карточки', '#/cards', 'К карточкам'] : [0, 'Слова придут сюда после первого раздела урока', '#/task/1/intro', 'Начать урок 1'];
+  return `<div class="ph"><h1 tabindex="-1">${dotted('Практика')}</h1></div><div class="hub">
+    <a class="hc blk" href="${c1[2]}">${art('slips', 'a-slips')}<h2>Повторение</h2><p class="nn">${c1[0]}</p><p class="ds">${c1[1]}</p><span class="go">${c1[3]}${SVG.ar}</span></a>
+    <a class="hc" href="#/task/0/err"><h2>Работа над ошибками</h2><p class="nn">${er}</p><p class="ds">${er ? plural(er, 'задание, где', 'задания, где', 'заданий, где') + ' первый ответ был неверным' : 'Ошибок в заданиях сейчас нет'}</p>${circ}</a>
+    <a class="hc" href="#/cards"><h2>Карточки</h2><p class="nn">${seen}</p><p class="ds">${plural(seen, 'слово начато', 'слова начато', 'слов начато')}: вспомни и оцени себя</p>${circ}</a></div>
+    <div class="hg">${HUB.map(([z, t, a]) => `<section><h2>${zh(z)}<span>${t}</span></h2><div class="list">${a.map(x => `<a class="row" href="${x[0]}"><span>${x[1]}<small>${x[2]}</small></span>${SVG.ar}</a>`).join('')}</div></section>`).join('')}</div>`;
 } });
+const kindsScreen = { wide: true, course: true, title: () => 'По видам заданий', view(p){
+  if(p.k){ if(!DRILL.some(x => x[0] === p.k)){ go('#/practice/kinds', true); return null; } drill.kind = p.k; }   // вид берём только из списка
+  return head('По видам заданий', 'Один вид заданий подряд, 10–16 штук. Зачёт уроков не меняется, а ошибки попадают в повторение.') + `<div class="pg"><div class="mn"><h2>Вид</h2>${sw('kind', drill.kind, DRILL, 'Вид заданий')}</div>
+    <aside class="sd blk"><h2>Откуда брать</h2>${sel('scope', drill.scope, [['done', 'Начатые уроки: ' + doneLs().join(', ')], ['all', 'Все уроки семестра']].concat(lessonsOf(curSem()).map(l => [l.L, `Урок ${l.L}. ${l.ru}`])), 'Уроки')}<button class="go wide" type="button" id="dgo">Начать${SVG.ar}</button></aside></div>`;
+}, mount(p, el){
+  if(!$('#dgo', el)) return; wire(el, (k, v) => { drill[k] = v; });
+  $('#dgo', el).onclick = () => { const t = drillTasks(drill.kind, drill.scope); if(t.length < 2) return toast('В этом уроке таких заданий нет. Выбери другой вид или урок.'); startExtra('drill', drill.scope > 0 ? +drill.scope : 0, t); };
+} };
+screen('practice/kinds', kindsScreen); screen('practice/kinds/:k', kindsScreen);

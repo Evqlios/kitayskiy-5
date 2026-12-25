@@ -49,6 +49,7 @@ function answer(ok, line, retried){
   const clean = ok && !retried;
   if(!t.counted){
     t.counted = true; S.answered++; if(clean) S.first++; else S.miss.push(t);
+    dayAnswer(clean);
     if(t.grp) S.pl[t.grp] = (S.pl[t.grp] || 0) + (clean ? 1 : 0);
     if(t.gid){
       if(!isWordId(t.gid) || !clean || !S.graded[t.gid]) grade(t.gid, clean);   // слово оцениваем один раз за занятие, ошибку — всегда

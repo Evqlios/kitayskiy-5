@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Промты для гравюр HÀNZÌ</title>
+<meta name="claude:search" content="Список из 24 готовых промтов для генерации чёрно-белых гравюр: дракон, тигр, горы, чай и сцены пятнадцати уроков китайского. У каждого промта есть кнопка копирования, подсказка, какой референс приложить, и отметка о готовности.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F2,#101010);--ink:light-dark(#090909,#F8F7F2);--soft:light-dark(#ECE9E4,#1E1D1B);--dim:light-dark(#5C5A56,#B5B1AA);--line:light-dark(#C8C5C0,#3A3836);--red:#F53218;--btn:#C9260F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main,header>div{max-width:1100px;margin:auto;padding-inline:20px}
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--ink)}
+header>div{position:relative;padding-block:56px 40px}
+header::before{content:"";position:absolute;width:min(62vw,420px);aspect-ratio:1;border-radius:50%;background:var(--red);right:-90px;top:-70px}
+h1{font-size:clamp(40px,9vw,84px);line-height:1;font-weight:900;letter-spacing:-.03em;margin:0 0 20px;max-width:9em}
+h2{font-size:clamp(28px,5vw,42px);line-height:1.05;font-weight:900;letter-spacing:-.02em;margin:56px 0 8px}
+h3{font-size:21px;line-height:1.2;font-weight:700;margin:0}
+p{margin:8px 0;max-width:68ch}
+.how{display:grid;gap:14px;max-width:62ch;padding:0;margin:0;list-style:none;position:relative}
+.how b{font-weight:700}
+article{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:22px 0;border-top:1px solid var(--line)}
+article>.n{font-size:32px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+article p{color:var(--dim);margin:6px 0 0}
+article.ok>.n{color:light-dark(#A9A59F,#5C5A56)}
+.act{display:flex;gap:10px;align-items:center}
+button{font:700 16px "Golos Text",system-ui,sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--btn);color:#fff;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.97)}
+label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input{width:22px;height:22px;accent-color:var(--btn)}
+details{grid-column:2/-1;margin-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 "Golos Text",system-ui,sans-serif;background:var(--soft);padding:16px;border-radius:14px;margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#fix{padding-bottom:64px}
+@media(max-width:700px){header::before{width:150px;right:-44px;top:-62px}header>div{padding-top:96px}article{grid-template-columns:48px minmax(0,1fr)}.act,details{grid-column:1/-1}.act{margin-top:10px}.act button{flex:1}article>.n{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div><h1>24 промта для гравюр</h1>
+<ol class="how">
+<li><b>Начните с дракона.</b> Пришлите его мне первым: проверю стиль и фон, потом делайте остальные.</li>
+<li><b>К каждому промту приложите свой референс.</b> Какой именно, написано рядом. Модель возьмёт с него штриховку.</li>
+<li><b>Зелёный фон у первых девяти нужен.</b> По нему я вырежу рисунок, а красную печать за ним добавлю отдельно, чтобы она двигалась.</li>
+<li><b>Скачивайте оригинал в PNG.</b> Скриншот теряет тонкие линии.</li>
+</ol></div></header>
+<main>
+<h2>Отдельные рисунки</h2><p>Девять штук на зелёном фоне: из них собираются экраны.</p><div id="cut"></div>
+<h2>Сцены уроков</h2><p>Пятнадцать готовых картин на чёрном, в каждой один красный предмет: фонарь, ворота, зонт. Красного солнца больше нет: оно похоже на японский флаг. К каждой приложите референс экрана «Курс».</p><div id="les"></div>
+<section id="fix"><h2>Если вышло не то</h2><p>Напишите в том же чате одну из этих фраз.</p><div id="fx"></div></section>
+</main>
+<script>
+{
+const STYLE=`STYLE: match the attached reference exactly in drawing technique. Highly detailed black-and-white engraving in the tradition of copperplate and Chinese ink woodcut: fine parallel hatching, cross-hatching and stippling, crisp black contour lines of varying weight, deep solid blacks, clean paper-white highlights. Strictly monochrome: black ink #090909 and warm paper white #F8F7F2 only; mid-tones come only from hatching. No smooth gradients, no gray wash, no 3D render, no photo look, no cartoon or anime look, no simplified icon look.`;
+const GREEN=`BACKGROUND: one perfectly flat, uniform pure green #00FF00 everywhere around the subject and in every gap between its parts. The light areas of the subject itself are filled with opaque paper white, never green. No red shapes, no sun, no circle behind the subject, no shadow, glow, texture, frame, extra objects, text, logo or watermark.`;
+const NIGHT=`COLOR: near-black sky and shadows #101010, white engraved lines and highlights, and exactly one colored element, the red object named in the subject, filled with flat vermilion #F53218 and drawn with the same engraved black lines. No other color anywhere.
+
+VERY IMPORTANT: no sun, no moon, no red circle or disc in the sky or behind the scene. The attached reference may contain a red sun: ignore it, copy only its engraving technique. Architecture, clothes and objects are Chinese, never Japanese: no torii gates, no Mount Fuji, no rising sun.
+
+COMPOSITION: opaque full-bleed landscape image, no frame or border. Strong foreground object, clear middle ground, deep perspective. Keep everything important inside the central 80% of the height, because the top and bottom will be cropped. No people. No letters, Chinese characters, numbers, signs with writing, logo or watermark anywhere; all signs, books and boards are blank.`;
+const L='Landscape 3:2, 1536x1024, highest quality.',Q='Square 1:1, highest quality.';
+const cut=[
+['Дракон','Главная, большой рисунок справа. Приложить: референс «Главная».',L,`SUBJECT: a majestic, fierce Chinese dragon shown from the head to the first coils of the body. The head is on the left side of the image in profile, facing LEFT, jaws open, sharp teeth, curled tongue, intense eye, antlers, long curling whiskers reaching left, flowing mane blown back to the right. The scaled body sweeps from behind the head to the right, then curls down. Every scale, tooth and strand of the mane is engraved separately.
+COMPOSITION: the body is cut off only by the RIGHT and BOTTOM edges of the image. Leave at least 5% empty green margin on the left and at the top, so whiskers, antlers and mane are complete. Correct anatomy: one head, two antlers. No clouds.`],
+['Тигр','Прогресс, справа от крупных чисел. Приложить: референс «Прогресс».',L,`SUBJECT: a powerful tiger running at full stretch from right to left, side view, head facing LEFT, mouth open in a snarl, front paws reaching forward, hind legs pushing off, long tail raised in an S-curve behind. Bold black stripes, fur built from fine directional strokes. Under the paws a few swift engraved grass and wind strokes.
+COMPOSITION: the whole animal is visible with at least 5% empty green margin on all four sides. Correct anatomy: four legs, one tail.`],
+['Скалы и сосна','Практика, левый нижний угол. Приложить: референс «Практика».',Q,`SUBJECT: a Chinese landscape corner piece: steep layered cliffs with an old twisted pine leaning out from the top left, smaller peaks receding to the right, curling clouds winding between the rocks.
+COMPOSITION: anchored in the LOWER LEFT corner. The rocks touch the left and bottom edges and descend toward the right, forming a triangle; the upper right half of the image is empty green. The clouds are solid paper-white shapes with engraved outlines, with clear edges and no fading into the background.`],
+['Скалы и павильон','Практика, правый нижний угол. Приложить: референс «Практика».',Q,`SUBJECT: a Chinese landscape corner piece: a small hexagonal pavilion with upturned eaves standing on a rocky ledge, twisted pines beside it, tall mountain peaks behind on the right, curling clouds winding between the rocks.
+COMPOSITION: anchored in the LOWER RIGHT corner. The rocks touch the right and bottom edges and descend toward the left, forming a triangle; the upper left half of the image is empty green. The clouds are solid paper-white shapes with engraved outlines, with clear edges and no fading into the background.`],
+['Облака','Главная и другие экраны, медленно плывут. Приложить: референс «Главная».',L,`SUBJECT: exactly three separate traditional Chinese auspicious clouds, each with curling scroll-like puffs and long thin trailing tails to the left and right. Each cloud has a different shape: one wide and flat, one tall and full, one small and light.
+COMPOSITION: the three clouds are stacked one above another, do not touch or overlap, with wide empty green gaps between them and at least 5% green margin on all sides. Each cloud is a solid paper-white shape with engraved outlines and light hatching.`],
+['Чашка с паром','Главная, карточка «Новые слова» на чёрном. Приложить: референс «Главная».',Q,`SUBJECT: a traditional Chinese gaiwan, a lidded porcelain tea cup on a saucer, decorated with engraved peony flowers and leaves. One thick curling ribbon of steam rises from the lid. The steam is a solid paper-white shape with flowing engraved lines and a clear edge, not a transparent haze.
+COMPOSITION: three-quarter view from slightly above, the whole object visible, centered, at least 6% empty green margin on all sides. The outer contour stays readable on a black page.`],
+['Чашка с чайной ветвью','Словарь, карточка слова. Приложить: референс «Словарь».',L,`SUBJECT: a traditional Chinese gaiwan, a lidded porcelain tea cup on a saucer, decorated with engraved peony flowers, standing on the right. On the left a fresh tea branch with seven large serrated leaves with finely engraved veins leans toward the cup. A curling ribbon of steam rises from the lid as a solid paper-white shape with flowing engraved lines and a clear edge.
+COMPOSITION: the whole group is visible, at least 5% empty green margin on all sides. No table and no cast shadow.`],
+['Микрофон','Главная, карточка «Аудирование». Приложить: референс «Главная».','Portrait 2:3, 1024x1536, highest quality.',`SUBJECT: a classic 1950s vintage studio microphone with a rounded ribbed metal grille on a short stand, seen in three-quarter view and tilted slightly to the left. Metal shine is built from dense parallel hatching and pure white highlights.
+COMPOSITION: the stand is cut off by the BOTTOM edge; at least 6% empty green margin at the top, left and right. No cable, no brand name.`],
+['Бамбуковая книга и кисть','Главная, карточка «Повторение». Вместо бумажного журавлика: оригами это тоже Япония. Приложить: референс «Главная».',Q,`SUBJECT: an ancient Chinese bamboo-slip book (jiandu): narrow vertical bamboo strips tied together with two rows of cord, half unrolled, the left end still rolled up; a calligraphy brush with a tassel leans across it. The strips are blank. Do not draw the origami crane from the reference, copy only its engraving technique.
+COMPOSITION: three-quarter view from slightly above, the whole object visible, centered, at least 6% empty green margin on all sides. No table, no cast shadow, no writing.`]];
+const les=[
+['Привет!','Школьный двор на рассвете','an old Chinese school courtyard at sunrise seen through a large round moon gate in the foreground; the wooden doors stand wide open, a bronze bell hangs under the eaves, a stone path leads to the school hall, the open double doors are the single red element, vermilion with rows of round metal studs'],
+['Меня зовут Ван Цзямин','Стол с именной печатью','a scholar’s desk close up: a carved stone name seal with a lion on top standing upright, a small open box of seal paste, a brush resting on a porcelain stand, an ink stone and an unrolled scroll; behind it an open lattice window with misty mountains; the freshly stamped square seal print on the scroll is the single red element, large, with an abstract unreadable pattern'],
+['Спасибо!','Прощание: журавли над мостом','two large red-crowned cranes, drawn only in black and white, taking off in the foreground over an arched stone bridge; willow branches, a calm lake and distant mountains, a mood of farewell; the small pavilion by the water with its columns and roof is the single red element'],
+['Они — учащиеся?','Пустой класс','an empty old Chinese classroom in deep perspective: rows of wooden desks with closed blank books, a blank blackboard, the headmaster’s carved armchair in front, tall lattice windows on the side with light falling through them; a red paper-cut ornament hanging on the nearest window is the single red element, large'],
+['Они — мои друзья','Три велосипеда у ворот','three old bicycles leaning side by side against the wall of a traditional courtyard house, school bags hanging on the handlebars, a big ginkgo tree above, a narrow hutong lane leading into the distance; the courtyard gate behind the bicycles is the single red element'],
+['Кто он?','Спортивная площадка','an outdoor sports court below a hillside pagoda: a large basketball in the foreground with a badminton racket and a shuttlecock leaning on it, a basketball hoop in the middle ground, pine trees and mountains; the pagoda on the hillside is the single red element, the basketball stays black and white'],
+['Кто твой хороший друг?','Библиотека','a grand old library: tall wooden shelves with ladders on both sides in deep perspective, in the foreground a table with stacks of blank books, round eyeglasses and a school backpack, a round lattice moon window at the far end; two tall silk tassel lanterns hanging between the shelves are the single red element'],
+['Сколько у тебя дисков на китайском языке?','Диски и наушники','a desk close up: three shining compact discs standing in a row, large headphones, a pencil case and a notebook with a blank cover; behind them a wide open window with a view of a Chinese city of old roofs and a pagoda; the large headphones are the single red element'],
+['Поздравляем с днём рождения!','Двор с фонарями','a festive Chinese courtyard at dusk seen through a round moon gate: many paper lanterns on strings, a pile of gift boxes with ribbons in the foreground, blossoming plum branches; the paper lanterns are the single red element'],
+['Я сегодня очень рад','Торт и музыка','a round table on an open veranda: a tall layered birthday cake with candles, pieces of chocolate on a plate, tea cups, a pipa lute leaning on a carved chair beside it; garden rocks and bamboo behind; the long tablecloth with a cloud pattern is the single red element'],
+['Сколько тебе лет?','Стулья разного роста','a veranda of a family house with a row of five chairs from left to right, from a large carved grandfather armchair down to a tiny child’s stool, a kite resting against the smallest one; beyond it tiled roofs and mountains; the kite, shaped like a swallow, is the single red element, large'],
+['Из какой ты страны?','Великая стена','the Great Wall of China winding over steep mountain ridges into the far distance, watchtowers, pines and clouds; in the foreground on the stone parapet an old leather travel suitcase with an open oiled-paper umbrella, the umbrella is the single red element'],
+['Я живу на улице Байшуцзе','Улица кипарисов','a stone-paved street lined with tall slender cypress trees and old Chinese houses with lanterns, in the foreground a parked delivery scooter with a stack of flat blank pizza boxes on the rack; the scooter is the single red element'],
+['Сколько человек в твоей семье?','Пёс и котёнок у дома','a big fluffy chow-chow dog sitting proudly beside a small kitten on the stone doorstep of a traditional courtyard house, both looking at the viewer, open carved wooden doors behind them, potted plants, a hanging lantern; the wooden doors are the single red element'],
+['Мой папа — врач','Стол врача','a traditional Chinese pharmacy interior: a wall of small wooden herb drawers without labels, on the counter in the foreground a leather doctor’s bag, a stethoscope, a mortar and pestle and ginseng roots; an open doorway on the right with two dogs sitting outside; a big knotted Chinese good-luck tassel hanging in the doorway is the single red element']];
+const fx=[['Фон не ровно зелёный','Keep the drawing exactly as it is. Replace the whole background with one flat uniform pure green #00FF00, including every gap between the parts. No shadow, no texture.'],
+['Слишком просто или гладко','Keep the composition. Redraw it as a much more detailed engraving: dense fine hatching, cross-hatching and stippling, crisp contours, no gray gradients.'],
+['Появились буквы или иероглифы','Keep everything exactly as it is, but remove all letters, characters and numbers. Leave those surfaces blank.'],
+['Часть рисунка обрезана','Keep the same drawing and style, but make the subject smaller so it fits completely, with an empty margin around it.']];
+let done={};try{done=JSON.parse(localStorage.hz24||'{}')}catch(e){}
+const all=[...cut.map(c=>({t:c[0],d:c[1],p:`Create an image. ${c[2]}\n\n${c[3]}\n\n${STYLE}\n\n${GREEN}`})),
+...les.map((l,i)=>({t:`Урок ${i+1}. ${l[0]}`,d:l[1],p:`Create an image. ${L}\n\nSUBJECT: ${l[2]}.\n\n${STYLE.replace('Strictly monochrome','Apart from the single red element named in the subject, strictly monochrome')}\n\n${NIGHT}`})),
+...fx.map(f=>({t:f[0],d:'',p:f[1],f:1}))];
+const card=(x,i)=>`<article data-i="${i}" class="${done[i]&&!x.f?'ok':''}"><span class="n">${x.f?'':i+1}</span><div><h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}</div><div class="act"><button type="button">Копировать</button>${x.f?'':`<label><input type="checkbox" id="c${i}" ${done[i]?'checked':''}>готово</label>`}</div><details><summary>Посмотреть текст</summary><pre></pre></details></article>`;
+const put=(id,a,b)=>{document.getElementById(id).innerHTML=all.slice(a,b).map((x,k)=>card(x,a+k)).join('')};
+put('cut',0,9);put('les',9,24);put('fx',24,28);
+document.querySelectorAll('article').forEach(a=>{const i=+a.dataset.i,pre=a.querySelector('pre'),b=a.querySelector('button'),c=a.querySelector('input');pre.textContent=all[i].p;
+b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(all[i].p);b.textContent='Скопировано'}catch(e){a.querySelector('details').open=true;const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Текст выделен'}setTimeout(()=>b.textContent='Копировать',1800)});
+if(c)c.addEventListener('change',()=>{done[i]=c.checked;a.classList.toggle('ok',c.checked);try{localStorage.hz24=JSON.stringify(done)}catch(e){}})});
+}
+</script></body></html>
