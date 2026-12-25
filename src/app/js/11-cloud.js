@@ -30,7 +30,7 @@ async function push(){
 function wipeLocal(uid){
   if(Object.keys(st.prog).length) lsSet('hz5bak', JSON.stringify({ uid, t: Date.now(), st }));
   Object.keys(st).forEach(k => { if(!LOCAL_ONLY.has(k)) delete st[k]; });
-  extraFields = {}; st.prog = {}; st._ts = 0; lsDel('hz5rs'); lsDel(RS_KEY);
+  extraFields = {}; favSet({}); st.prog = {}; st._ts = 0; lsDel('hz5rs'); lsDel(RS_KEY);
 }
 const stSig = () => JSON.stringify(st, (k, v) => k === '_ts' || k === 'act' || k === 'wk' ? undefined : v);   // секунды занятия идут всегда, перерисовывать из-за них нечего
 const quietRefresh = () => { if(!S && !document.body.hasAttribute('data-bare')) refresh(); };   // занятия, карточки и письмо не перерисовываем: пропал бы начатый ответ
@@ -48,7 +48,7 @@ async function pullMerge(){
     if(stale()) return;
     if(snap.exists()){
       const raw = JSON.parse(snap.data().data || '{}'), remote = cleanState(raw), merged = mergeState(st, remote);   // облако проходит тот же фильтр, что и память браузера
-      Object.keys(raw).forEach(k => { if(!KNOWN.has(k) && !(k in extraFields)) extraFields[k] = raw[k]; });
+      Object.keys(raw).forEach(k => { if(!KNOWN.has(k) && !(k in extraFields)) extraFields[k] = raw[k]; }); favMerge(raw.fav);
       Object.keys(st).forEach(k => { if(!(k in merged)) delete st[k]; }); Object.assign(st, merged); st._ts = Math.max(st._ts || 0, remote._ts || 0);
       if((st.reset || 0) > reset0){ lsDel('hz5rs'); lsDel(RS_KEY); }
       saveLocal(); if(stSig() !== before) changed = true;

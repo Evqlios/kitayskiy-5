@@ -2,19 +2,19 @@
 const NODE_T = { rev: 'Повторение', err: 'Разбор ошибок', place: 'Найти свой урок', warm: 'Разминка', fix: 'Ошибки занятия', drill: 'Практика' };
 let taskEl = null, pickI = -1, chosen = [], tries = 0, checked = false, okT = 0;
 const T = () => S && S.q[0];
-const taskHome = () => S && S.L && S.node !== 'drill' ? '#/lesson/' + S.L : S && S.node === 'drill' ? '#/practice' : '#/';
+const taskHome = () => S && S.L && S.node !== 'drill' ? '#/lesson/' + S.L : S && S.node === 'drill' ? '#/practice/kinds' : '#/';
 // ближайшие записи: чтобы звук следующего задания уже был на месте
 const ahead = () => preload(S.q.slice(0, 4).map(t => t.play || t.say || (t.what === 'word' && wById[t.gid] ? sayOf(wById[t.gid]) : null)));
 
 screen('task/:L/:node', { bare: true, course: true, cls: 'task', title: p => +p.L ? nodeName(+p.L, p.node) + ', урок ' + p.L : NODE_T[p.node] || 'Занятие', view(p){
   const L = +p.L, node = p.node, keepRun = S && !S.end && S.L === L && S.node === node && (node === 'fix' || node === 'drill');
-  if((node === 'fix' || node === 'drill') && !keepRun){ go(L ? '#/lesson/' + L : '#/practice', true); return null; }
+  if((node === 'fix' || node === 'drill') && !keepRun){ go(L ? '#/lesson/' + L : '#/practice/kinds', true); return null; }
   if(!keepRun && isCourseNode(node) && !nodeAv(L, node)){ go(LMETA[L] ? '#/lesson/' + L : '#/', true); return null; }
   if(!keepRun && !openSession(L, node)){
     document.body.removeAttribute('data-bare');
-    return head(NODE_T[node] || 'Заданий нет') + (node === 'rev' ? empty('Повторять пока нечего', 'Пройди первый раздел со словами: они сами придут на повторение, когда начнут забываться.') : node === 'err' ? empty('Ошибок не осталось', 'Сюда попадают задания по правилам и сборнику, где первый ответ был неверным.') : empty('Заданий пока нет', 'Для этого раздела материалов в уроке нет.')) + '<div class="btns"><a class="go" href="#/">К содержанию</a></div>';
+    return head(NODE_T[node] || 'Заданий нет') + (node === 'rev' ? empty('Повторять пока нечего', 'Пройди первый раздел со словами: они сами придут на повторение, когда начнут забываться.') : node === 'err' ? empty('Ошибок не осталось', 'Сюда попадают задания по правилам и сборнику, где первый ответ был неверным.') : empty('Заданий пока нет', 'Для этого раздела материалов в уроке нет.')) + '<div class="btns"><a class="go" href="#/">На главную</a></div>';
   }
-  return `<div class="tb"><a class="back" href="${taskHome()}" id="quit">← ${L && node !== 'drill' ? 'Урок ' + L : 'Выйти'}</a><span><span id="tn" class="num"></span><button type="button" class="ico" id="flag" aria-label="Сообщить об ошибке в задании">${SVG.flag}</button></span></div><div class="ln"><i id="lni"></i></div>
+  return `<div class="tb"><a class="back" href="${taskHome()}" id="quit">${SVG.back}${L && node !== 'drill' ? 'Урок ' + L : 'Выйти'}</a><span><span id="tn" class="num"></span><button type="button" class="ico" id="flag" aria-label="Сообщить об ошибке в задании">${SVG.flag}</button></span></div><div class="ln"><i id="lni"></i></div>
     <div id="past" aria-label="Прошлые ответы"></div><div class="sheet" id="sheet"></div><div class="dn"><button class="go" type="button" id="ok">Проверить</button></div>`;
 }, mount(p, el){
   if(!$('#sheet', el)) return; taskEl = el;
@@ -153,7 +153,7 @@ screen('end', { bare: true, course: true, cls: 'end', title: () => 'Итог', v
     ${E.got.length ? `<p style="margin-top:10px"><b class="hl">${E.got.length > 1 ? 'Награды' : 'Награда'}: ${E.got.map(esc).join(', ')}</b></p>` : ''}
     ${rows ? `<h2>Ошибки: ${miss.length}</h2><p class="mut sm">Эти слова и правила вернутся в повторение раньше остальных.</p><div class="list" style="margin-top:10px">${rows}</div>` : ''}
     <div class="btns">${!E.pass && E.miss.length ? '<button class="go wide" type="button" data-fix>Повторить ошибки</button><button class="alt wide" type="button" data-again>Пройти заново</button>'
-      : (nx ? `<a class="go wide" href="${nx.h}">Дальше: ${esc(nx.t)}</a>` : node === 'drill' ? '<a class="go wide" href="#/practice">К практике</a>' : '<a class="go wide" href="#/">К содержанию</a>') + (E.miss.length ? '<button class="alt wide" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt wide" type="button" data-again>Пройти ещё раз</button>' : '')}
+      : (nx ? `<a class="go wide" href="${nx.h}">Дальше: ${esc(nx.t)}</a>` : node === 'drill' ? '<a class="go wide" href="#/practice">К практике</a>' : '<a class="go wide" href="#/">На главную</a>') + (E.miss.length ? '<button class="alt wide" type="button" data-fix>Повторить ошибки</button>' : course ? '<button class="alt wide" type="button" data-again>Пройти ещё раз</button>' : '')}
       ${L && node !== 'drill' ? `<a class="lnk" style="justify-content:center" href="#/lesson/${L}">К уроку ${L}</a>` : ''}</div>`;
 }, mount(p, el){
   if(S && S.end) sfx(S.end.pass ? 'win' : 'no');
@@ -176,9 +176,14 @@ function drillTasks(kind, scope){
   if(kind !== 'mix') return K[kind]();
   return shuffle([].concat(w(['ru', 'listen', 'hz', 'spell', 'ear'], 7), K.sent(3), K.gram(3), K.sgu(3)));
 }
-screen('practice', { course: true, view(){
+const HUB = [['Повторить', [['#/task/0/rev', 'Повторение', 'слова и правила, у которых подошёл срок'], ['#/task/0/err', 'Работа над ошибками', 'задания, где первый ответ был неверным'], ['#/cards', 'Карточки', 'вспомнить слово и оценить себя']]],
+  ['Слушать и писать', [['#/practice/kinds', 'На слух и по видам заданий', 'один вид заданий подряд по любому уроку'], ['#/write', 'Письмо по чертам', 'порядок черт, затем по памяти']]],
+  ['Говорить', [['#/speak', 'Говорение', 'запись голоса и сравнение тона'], ['#/topics', 'Топики', 'пять текстов наизусть'], ['#/roles', 'Роли', 'диалоги с диктором'], ['#/situations', 'Ситуации', 'готовые фразы по случаю']]],
+  ['Проверить себя', [['#/exam', 'Экзамен А1', '30 вопросов с ответами']]]];
+screen('practice', { title: () => 'Практика', view: () => `<div class="ph"><h1 tabindex="-1">${dotted('Практика')}</h1></div>` + HUB.map(([t, a]) => `<h2>${t}</h2><div class="list">${a.map(x => `<a class="row" href="${x[0]}"><span>${x[1]}<small>${x[2]}</small></span>${SVG.ar}</a>`).join('')}</div>`).join('') });
+screen('practice/kinds', { course: true, title: () => 'По видам заданий', view(){
   const n = errIds().length;
-  return head('Практика', 'Один вид заданий подряд, 10–16 штук. Зачёт уроков не меняется, а ошибки попадают в повторение.') + sw('kind', drill.kind, DRILL, 'Вид заданий')
+  return head('По видам заданий', 'Один вид заданий подряд, 10–16 штук. Зачёт уроков не меняется, а ошибки попадают в повторение.') + sw('kind', drill.kind, DRILL, 'Вид заданий')
     + sel('scope', drill.scope, [['done', 'Начатые уроки: ' + doneLs().join(', ')], ['all', 'Все уроки семестра']].concat(lessonsOf(curSem()).map(l => [l.L, `Урок ${l.L}. ${l.ru}`])), 'Откуда брать')
     + `<div class="btns"><button class="go wide" type="button" id="dgo">Начать</button></div><h2>Готовые занятия</h2><div class="list"><a class="row" href="#/task/0/rev"><span>Повторение<small>слова и правила, у которых подошёл срок</small></span><span class="m">${dueAll(curSem())}</span></a><a class="row" href="#/task/0/err"><span>Мои ошибки<small>задания, где первый ответ был неверным</small></span><span class="m">${n}</span></a></div>`;
 }, mount(p, el){
