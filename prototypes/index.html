@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Пять вариантов тренажёра</title>
+<meta name="claude:search" content="Прототипы редизайна тренажёра китайского: Бамбук, Конспект, Свиток, Кости, Переписка">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Страница-переключатель: нейтральная рамка, чтобы судить варианты, а не её саму */
+:root{color-scheme:light;--c:#1F9D61;--ink:#15171A;--mut:#575D66;--ln:#D5D9DE;--bg:#EDEFF1}
+*{box-sizing:border-box;margin:0;min-width:0}body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "Golos Text",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #1C3FE0;outline-offset:2px}[hidden]{display:none!important}
+h1{font-size:19px;font-weight:700}h2{font-size:26px;line-height:1.2;font-weight:700;text-wrap:balance}h3{font-size:17px;font-weight:600;margin:20px 0 6px}
+.pk{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px 22px;padding:10px 24px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tabs button{min-height:46px;padding:0 14px;font-weight:600;white-space:nowrap;border-radius:8px;display:flex;align-items:center;gap:9px}.tabs i{width:14px;height:14px;border-radius:4px;background:var(--k)}.tabs [aria-pressed=true]{background:#fff}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:36px;max-width:1500px;margin:auto;padding:20px 24px 40px;align-items:start}
+.tool{display:flex;gap:4px 14px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.tool button{min-height:44px;padding:0 10px;color:var(--mut);font-weight:500;border-bottom:3px solid transparent}.tool [aria-pressed=true]{color:var(--ink);border-color:var(--c)}.tool .sz{margin-left:auto;display:flex}
+.dev{position:relative;margin:auto;background:#15171A;overflow:hidden}.dev iframe{border:0;display:block;background:#fff;transform-origin:0 0}
+.dev.m{width:min(406px,100%);height:min(860px,calc(100vh - 150px));min-height:600px;padding:8px;border-radius:38px}.dev.m iframe{width:100%;height:100%;border-radius:31px}
+.dev.d{width:100%;border-radius:10px;padding:0}
+.inf p+p{margin-top:8px}.inf ul{padding-left:20px}.inf li{margin:5px 0}.inf li::marker{color:var(--mut)}.open{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;margin-top:16px}
+.sec{background:#fff;padding:40px 24px}.sec>div{max-width:1100px;margin:auto}.sec p{max-width:70ch;margin:8px 0}.sec+.sec{border-top:1px solid var(--ln)}
+.tw{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;min-width:820px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--ln);vertical-align:top;font-size:15px}thead th{font-weight:600}tbody th{font-weight:500;width:25%}tfoot td,tfoot th{font-weight:700;font-size:17px;border:0}.best{box-shadow:inset 0 -3px var(--k)}
+.shots{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}.shots img{width:100%;height:auto;display:block;border:1px solid var(--ln)}.shots.w{grid-template-columns:repeat(3,1fr)}figure{margin:0}figcaption{font-size:14px;color:var(--mut);margin-top:4px}
+@media(max-width:899px){.pk{position:static;padding:14px 16px}.tabs{flex-direction:column;width:100%}.tabs button{min-height:52px;font-size:17px;text-align:left}.main{display:block;padding:18px 16px 32px}.scr{display:none}.sec{padding:30px 16px}.shots{display:flex;overflow-x:auto;margin-right:-16px}.shots figure{flex:0 0 200px}.shots.w figure{flex:0 0 320px}.open{width:100%;justify-content:center;min-height:54px;font-size:17px}}
+</style></head><body>
+<header class="pk"><h1>Пять вариантов тренажёра</h1><div class="tabs" id="tabs" role="group" aria-label="Вариант"></div></header>
+<main><div class="main"><div class="scr"><div class="tool"><span id="scr" role="group" aria-label="Экран"></span><span class="sz" role="group" aria-label="Устройство"><button data-d="m" aria-pressed="true">Телефон</button><button data-d="d" aria-pressed="false">Компьютер</button></span></div><div class="dev m" id="dev"><iframe id="fr" title="Прототип" allow="autoplay"></iframe></div></div><div class="inf" id="inf"></div></div>
+<div class="sec"><div><h2>Снимки варианта «<span id="sn"></span>»</h2><div class="shots" id="sm"></div><div class="shots w" id="sd"></div></div></div>
+<div class="sec"><div><h2>Сравнение</h2><p>Баллы от 1 до 5 поставил я, проходя каждый вариант на экранах 390 и 1440 пикселей. Это экспертная оценка, со студентами её не проверяли. Вес и скорость измерены в Chromium на сервере, на живом дешёвом Android цифры будут хуже.</p>
+<div class="tw"><table id="tb"></table></div></div></div>
+<div class="sec"><div><h2>Моя рекомендация: «Конспект» как основа, приёмы из трёх других</h2>
+<p>На сайте, кроме уроков, есть статьи по грамматике, 566 записей СГУ, письмо, фонетика и билеты А1. «Конспект» единственный вмещает всё это без переделки замысла: разделы становятся страницами документа, а внизу всегда поиск и «Продолжить». Он самый лёгкий в разработке, и крупный текст в нём читается лучше всего.</p>
+<p>Его слабое место: он сдержан, в нём нет героя. Поэтому я бы взял в него упражнения, которые запоминаются:</p>
+<ul style="padding-left:20px;max-width:70ch"><li>тон, который проводишь пальцем, и пары, соединённые линией, из «Свитка»;</li><li>ответ тренеру репликой и набор слов пиньинем из «Переписки»;</li><li>стену из 243 слов из «Костей», вместо обычной статистики.</li></ul>
+<p>Если важнее, чтобы студенты узнавали сайт с первого взгляда, бери «Кости»: там сильнее всего характер, и знаки крупные. Цена выше: каждый новый раздел придётся придумывать в предметах, а не просто верстать.</p>
+<p>Можно назвать один вариант целиком или основу плюс то, что взять из остальных.</p></div></div>
+<div class="sec"><div><h2>Что здесь настоящее</h2><p>Слова, фразы, диалог и правила шестого урока взяты из данных сайта, голоса тоже оттуда (20 записей, по умолчанию мужской голос; в «Конспекте» можно переключить на женский). Прогресс, минуты и число дней вымышлены, чтобы экраны не были пустыми. На рабочий сайт ничего из этого не попало.</p></div></div></main>
+<script>
+const V = [
+ {id: 'v1', n: 'Бамбук', c: '#1F9D61', s: ['home', 'lesson', 'task', 'end', 'dict', 'stats'], t: 'Курс растёт снизу вверх, как стебель. Панда держится за тот урок, где ты остановился.',
+  p: ['Понятно без слов: выше стебель, дальше прошёл', 'Панда и коралл остались, но нарисованы заново', 'Крупные кнопки, ответ одним большим пальцем'], m: ['Ближе всех к Duolingo, узнаваемость ниже', 'Теория и СГУ на стебель не ложатся, им нужен отдельный раздел', 'На компьютере бока пустуют'],
+  w: 'Средний объём: новая навигация, рисунки панды в 6–8 позах, свой экран для теории.', f: 'Нагрузка низкая: плоский SVG и сдвиги.'},
+ {id: 'v2', n: 'Конспект', c: '#1C3FE0', s: ['home', 'lesson', 'task', 'end', 'stats'], t: 'Урок выглядит как хороший конспект: правило, схема, примеры, страница учебника. Задания решаешь на том же листе.',
+  p: ['Вмещает статьи, СГУ, письмо и билеты А1 без новых метафор', 'Поиск и «Продолжить» всегда под пальцем', 'На компьютере удобен так же, как на телефоне'], m: ['Самый сдержанный, настроения мало', 'Держится на типографике: небрежность сразу видна', 'Панды нет, её придётся вводить отдельно'],
+  w: 'Меньше всех: текущие данные и статьи ложатся почти без переделки.', f: 'Нагрузка самая низкая: почти нет графики и анимаций.'},
+ {id: 'v3', n: 'Свиток', c: '#B32D1B', s: ['home', 'lesson', 'task', 'end', 'dict', 'stats'], t: 'Курс разворачивается вбок, как свиток «горы и воды». Урок читаешь как складную книгу, за пройденное ставят печать.',
+  p: ['Самые необычные упражнения: тон пальцем, пары тушью, вертикальная строка', 'Слова в словаре выцветают, когда забываются', 'Связан с китайской культурой по устройству, а не по украшениям'], m: ['Листать вбок непривычно, часть студентов запутается', 'Боковые закладки съедают 60 пикселей ширины телефона', 'Рисунок для каждого урока надо делать руками'],
+  w: 'Больше всех: 15 пейзажей, свой жест, отдельная раскладка для компьютера.', f: 'Нагрузка средняя: много SVG, на слабых телефонах придётся упрощать горы.'},
+ {id: 'v4', n: 'Кости', c: '#FF6F5B', s: ['home', 'lesson', 'task', 'end', 'dict', 'stats'], t: 'Пятнадцать уроков лежат на столе костями маджонга. Настоящий объём сделан средствами браузера, без тяжёлых библиотек.',
+  p: ['Самый сильный характер, запоминается сразу', 'Знаки крупные, пары снимать приятно', 'Стена из 243 слов показывает весь курс на одном экране'], m: ['Длинный текст на кости не помещается', 'Объём нужно проверять на дешёвых Android', 'Тёмный фон один, светлую тему надо рисовать отдельно'],
+  w: 'Выше среднего: объёмный стол, анимации и отдельное решение для статей.', f: 'Нагрузка выше остальных: 15 объёмных костей по 5 граней, тени.'},
+ {id: 'v5', n: 'Переписка', c: '#FFC83D', s: ['home', 'lesson', 'task', 'end', 'dict', 'stats'], t: 'Урок — чат с героями учебника. Тренер спрашивает голосом, ты отвечаешь за Диму, ошибку разбирает Сяо Мао.',
+  p: ['Учит отвечать, а не выбирать галочку', 'Мессенджер знают все, объяснять нечего', 'На компьютере два столбца: чаты и разговор'], m: ['Письмо, фонетика и списки слов в чат ложатся с натяжкой', 'Каждому уроку нужен свой сценарий реплик, его надо согласовать', 'Долгое занятие превращается в длинную ленту'],
+  w: 'Средний код, но много содержания: сценарии на 15 диалогов.', f: 'Нагрузка низкая: обычный текст и короткие появления.'}];
+const N = {home: 'Главная', lesson: 'Урок', task: 'Упражнение', end: 'Итог', dict: 'Слова', stats: 'Статистика'};
+const R = [['Понятно без объяснений', 5, 5, 3, 4, 5], ['Быстро отвечать', 4, 5, 3, 4, 4], ['Читаются знаки и текст', 4, 5, 4, 5, 4], ['Вмещает все разделы сайта', 3, 5, 3, 3, 4], ['Характер, желание вернуться', 5, 3, 5, 5, 4], ['Удобно на компьютере', 3, 5, 3, 4, 5]];
+const F = [['Шрифты с Google, КиБ. В рабочей версии их урежут до нужных знаков', 451, 980, 772, 613, 631],
+ ['Смена экрана на замедленном вчетверо процессоре, мс, медиана', 23, 33, 21, 34, 32], ['Кадров в секунду на главной', 62, 61, 61, 62, 62],
+ ['Объём работы', 'средний', 'малый', 'большой', 'выше среднего', 'средний, плюс 15 сценариев']];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]; let v = V[0], s = 'home', d = 'm';
+$('#tabs').innerHTML = V.map((x, i) => `<button data-v="${i}" style="--k:${x.c}"><i></i>${i + 1}. ${x.n}</button>`).join('');
+const load = () => { $('#fr').src = 'about:blank'; setTimeout(() => { $('#fr').src = v.id + '/index.html#' + s; fit(); }, 30); };
+const fit = () => { const f = $('#fr'), b = $('#dev'); b.className = 'dev ' + d; if (d === 'd') { const k = b.clientWidth / 1440; f.style.cssText = `width:1440px;height:900px;transform:scale(${k})`; b.style.height = 900 * k + 'px'; } else { f.style.cssText = ''; b.style.height = ''; } };
+function show(i, keep) {
+  v = V[i]; if (!keep || !v.s.includes(s)) s = 'home'; document.documentElement.style.setProperty('--c', v.c); $$('[data-v]').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('#scr').innerHTML = v.s.map(x => `<button data-s="${x}" aria-pressed="${x === s}">${N[x]}</button>`).join('');
+  const ul = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  $('#inf').innerHTML = `<h2>${v.n}</h2><p style="margin-top:8px;font-size:17px">${v.t}</p><a class="open" href="${v.id}/index.html">Открыть на весь экран</a><h3>Сильное</h3>${ul(v.p)}<h3>Слабое</h3>${ul(v.m)}<h3>Объём работы</h3><p>${v.w}</p><h3>Скорость</h3><p>${v.f}</p>`;
+  $('#sn').textContent = v.n; $('#sm').innerHTML = v.s.slice(0, 5).map(x => `<figure><img loading="lazy" width="390" height="844" src="shots/${v.id}-${x}-390.webp" alt="${v.n}, ${N[x].toLowerCase()}, телефон"><figcaption>${N[x]}</figcaption></figure>`).join('');
+  $('#sd').innerHTML = ['home', 'lesson', 'task'].map(x => `<figure><img loading="lazy" width="1440" height="900" src="shots/${v.id}-${x}-1440.webp" alt="${v.n}, ${N[x].toLowerCase()}, компьютер"><figcaption>${N[x]}, компьютер</figcaption></figure>`).join('');
+  if (innerWidth >= 900) load(); try { localStorage.setItem('proto.v', i); } catch (e) {}
+}
+document.addEventListener('click', e => { const q = x => e.target.closest(x), a = q('[data-v]'), b = q('[data-s]'), c = q('[data-d]');
+  if (a) show(+a.dataset.v, true); if (b) { s = b.dataset.s; $$('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); load(); } if (c) { d = c.dataset.d; $$('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === c)); fit(); } });
+addEventListener('resize', () => { if (innerWidth >= 900) { if ($('#fr').src.endsWith('blank') || !$('#fr').src) load(); fit(); } });
+const sum = V.map((_, i) => R.reduce((a, r) => a + r[i + 1], 0)), top5 = Math.max(...sum);
+$('#tb').innerHTML = `<thead><tr><th></th>${V.map(x => `<th>${x.n}</th>`).join('')}</tr></thead><tbody>${R.concat(F).map(r => `<tr><th>${r[0]}</th>${r.slice(1).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>Сумма баллов из 30</th>${sum.map((x, i) => `<td><span class="${x === top5 ? 'best' : ''}" style="--k:${V[i].c}">${x}</span></td>`).join('')}</tr></tfoot>`;
+let k = 0; try { k = +localStorage.getItem('proto.v') || 0; } catch (e) {} show(k);
+</script></body></html>

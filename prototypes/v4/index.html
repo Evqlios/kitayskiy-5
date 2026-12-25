@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вариант 4. Кости</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Вариант 4 «Кости»: курс — стол с объёмными костями маджонга. Настоящие грани на CSS 3D, без WebGL и библиотек. */
+:root{color-scheme:light;--tab:#43203A;--felt:#663256;--iv:#FFF6E4;--ivd:#DCC7A0;--back:#FF6F5B;--backd:#B73A2C;--ink:#2A1026;--ok:#0F7A5A;--okl:#BFEBD6;--bad:#B3203A;--badl:#FFD3D3;--sun:#FFC247;--t:22px}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--tab);color:var(--iv);font:600 16px/1.45 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px}[hidden]{display:none!important}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-weight:700}
+h1{font:400 27px/1.15 "Dela Gothic One",sans-serif}
+.w{max-width:560px;margin:auto;padding:0 16px}
+/* кость для упражнений: толщина нарисована двумя слоями тени (слоновая кость + цветная спинка) */
+.k{position:relative;display:grid;place-items:center;background:var(--iv);color:var(--ink);border-radius:11px;box-shadow:0 8px 0 var(--ivd),0 15px 0 var(--back),0 18px 0 var(--backd),0 26px 16px rgb(20 5 18/.45);transition:transform .14s,box-shadow .14s;text-align:center;margin-bottom:16px}
+.k:active{transform:translateY(8px);box-shadow:0 3px 0 var(--ivd),0 7px 0 var(--back),0 9px 0 var(--backd),0 12px 8px rgb(20 5 18/.45)}
+.k[aria-pressed=true]{transform:translateY(-10px);background:#FFE9A8}
+.k.ok{background:var(--okl)}.k.no{background:var(--badl);animation:sh .35s}@keyframes sh{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;background:var(--sun);color:var(--ink);font-weight:800;font-size:17px;border-radius:15px;box-shadow:0 7px 0 #B57A0C;transition:transform .1s,box-shadow .1s;padding:6px 18px}
+.go:active{transform:translateY(6px);box-shadow:0 1px 0 #B57A0C}.go:disabled{background:#8B5D7C;box-shadow:0 7px 0 #5B3450;color:#F3E2EC}
+/* док: четыре стоящие кости */
+nav{position:fixed;z-index:20;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:0 12px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
+nav:before{content:"";position:absolute;inset:26px 0 0;background:#2E1227}
+nav button{pointer-events:auto;position:relative;width:76px;height:62px;border-radius:10px;background:var(--iv);color:var(--ink);box-shadow:inset 0 -7px 0 var(--ivd),0 -5px 0 var(--back);font-size:12.5px;font-weight:700;display:grid;place-content:center;justify-items:center;line-height:1.2;transform:translateY(14px);transition:transform .2s;padding-bottom:12px}
+nav .zh{font-size:21px;line-height:1.1}nav [aria-current]{transform:translateY(-2px);background:var(--sun)}
+[data-at=task] nav,[data-at=end] nav{display:none}
+/* ---- стол ---- */
+[data-screen=home]{height:100dvh;min-height:640px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 0;position:relative;z-index:5;max-width:900px;margin:0 auto;width:100%}
+.sem{display:flex;gap:8px;margin-top:8px}.sem button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--felt);font-size:14px}.sem [aria-pressed=true]{background:var(--iv);color:var(--ink)}
+.pan{width:112px;flex:none}
+.stage{flex:1;perspective:1100px;perspective-origin:50% 0;display:grid;place-items:center;margin-top:-6px;min-height:0}
+.tbl{position:relative;transform-style:preserve-3d;transform:rotateX(calc(40deg + var(--rx,0)*1deg)) rotateZ(calc(-7deg + var(--rz,0)*1deg));scale:.94;display:grid;grid-template-columns:repeat(4,60px);gap:22px 16px;padding:22px 22px 28px;background:var(--felt);border-radius:26px;box-shadow:0 0 0 9px #7D4069,0 22px 0 9px #35152C;transition:transform .35s ease-out}
+.d{--w:60px;--h:68px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1);display:block}
+.d i{position:absolute;display:grid;place-items:center;font-style:normal;backface-visibility:hidden}
+.d .a{inset:0;transform:translateZ(var(--t));background:var(--iv);color:var(--ink);border-radius:8px;font-size:29px;line-height:1}
+.d .a small{position:absolute;left:5px;top:3px;font:700 11.5px Manrope}
+.d .s{left:3px;right:3px;bottom:0;height:var(--t);transform-origin:bottom;transform:rotateX(-90deg);background:linear-gradient(var(--ivd) 58%,var(--back) 58%);border-radius:0 0 4px 4px}
+.d .e{top:3px;bottom:3px;right:0;width:var(--t);transform-origin:right;transform:rotateY(90deg);background:linear-gradient(270deg,var(--back) 42%,#C9B183 42%)}
+.d .l{top:3px;bottom:3px;left:0;width:var(--t);transform-origin:left;transform:rotateY(-90deg);background:linear-gradient(90deg,var(--back) 42%,#E9D8B4 42%)}
+.d.far .a{background:var(--back);color:#5A150C}.d.far .a small{position:static;font-size:23px;font-weight:800}
+.d.far .s{background:linear-gradient(var(--backd) 42%,var(--ivd) 42%)}.d.far .e{background:linear-gradient(270deg,var(--ivd) 58%,var(--backd) 58%)}.d.far .l{background:linear-gradient(90deg,var(--ivd) 58%,#D9503E 58%)}
+.d.cur{transform:translateZ(26px) rotateX(-34deg);animation:hov 2.6s ease-in-out infinite}.d.cur .a{background:var(--sun)}
+@keyframes hov{50%{transform:translateZ(42px) rotateX(-34deg)}}
+.d:active{transform:translateZ(-10px)}
+.sh{position:absolute;inset:8px -4px -12px 6px;background:rgb(25 6 20/.45);border-radius:12px;filter:blur(7px)}
+.ct{position:relative;z-index:5;padding:0 16px calc(104px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;width:100%}.ct p{font-size:15px;margin:4px 0 12px;color:#F1D9E6}
+/* ---- урок: карусель больших костей ---- */
+[data-screen=lesson]{min-height:100dvh;padding:18px 0 100px;display:flex;flex-direction:column}
+.car{flex:1;display:flex;align-items:center;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:14px max(16px,calc(50% - 132px)) 40px;perspective:900px}
+.B{flex:0 0 264px;height:390px;scroll-snap-align:center;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.1,.4,1)}
+.B.fl{transform:rotateY(180deg)}
+.B>div{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;background:var(--iv);color:var(--ink);box-shadow:0 12px 0 var(--ivd),0 23px 0 var(--back),0 28px 0 var(--backd);padding:20px;display:flex;flex-direction:column}
+.B>.q{transform:rotateY(180deg);overflow:auto;font-size:15.5px;line-height:1.42;gap:8px}.B:not(.fl)>.q{visibility:hidden}
+.B .g{font-size:138px;line-height:1;margin:auto}.B b{font:400 23px "Dela Gothic One"}.B .pr{height:12px;border-radius:9px;background:#EAD9B6;margin-top:10px;overflow:hidden}.B .pr i{display:block;height:100%;background:var(--ok)}
+.B .turn{min-height:48px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;margin-top:auto;flex:none}
+.li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;width:100%;text-align:left;min-height:46px;border-top:1px solid #E1CFA8;padding:6px 0;flex:none}.li .zh{font-size:21px}.li small{font-weight:500;color:#5D3B54;font-size:13.5px}.li.playing{background:#FFE9A8}
+/* ---- упражнение ---- */
+[data-screen=task]{min-height:100dvh;display:flex;flex-direction:column}
+.tb{display:flex;align-items:center;gap:14px;padding:10px 16px}.tb button{width:48px;height:48px;border-radius:12px;background:var(--felt);font-size:24px;flex:none}
+.wall{display:flex;gap:5px}.wall i{width:27px;height:36px;border-radius:5px;background:var(--felt);transition:.3s}.wall i.on{background:var(--iv);box-shadow:0 4px 0 var(--ivd),0 7px 0 var(--back)}
+.ask{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;width:100%;max-width:560px;margin:0 auto;padding:6px 16px 14px}.ask small.i{display:block;font-size:15px;color:#F1D9E6;margin-bottom:4px}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 9px}.gr .k{height:clamp(104px,16.5dvh,150px);font-size:14px;line-height:1.15;font-weight:700;padding:4px 2px;overflow-wrap:anywhere;hyphens:auto}.gr .zh{font-size:28px;line-height:1.08}
+.gr .off{animation:off .55s forwards;pointer-events:none}@keyframes off{40%{transform:translateY(-34px) rotate(6deg)}to{transform:translateY(-160px) scale(.5) rotate(20deg);opacity:0;visibility:hidden}}
+.tray{min-height:146px;border-radius:18px;background:#331529;box-shadow:inset 0 9px 0 #250C1D;padding:20px 10px 4px;display:flex;flex-wrap:wrap;gap:8px 7px;align-content:flex-start}
+.hand{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;min-height:216px;align-content:flex-end}
+.wd{min-width:58px;height:78px;padding:0 9px;font-size:26px;line-height:1.1}.wd small{display:block;font:600 13px Manrope;color:#5D3B54}.wd.gone{opacity:.18;pointer-events:none;box-shadow:none}
+.ro{display:grid;gap:4px}.ro .k{min-height:58px;font-size:25px;padding:6px 16px}
+.tn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tn .k{height:112px;font-size:14px}.tn svg{width:80px;height:50px;fill:none;stroke:var(--backd);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.sp{width:92px;height:112px}.sp svg{width:42px;fill:none;stroke:var(--backd);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.sp.playing{background:var(--sun)}
+.ft{padding:14px 16px calc(20px + env(safe-area-inset-bottom))}.ft>*{max-width:528px;margin:0 auto}.ft.ok,.ft.no{color:var(--ink);background:var(--okl)}.ft.no{background:var(--badl)}
+.fb{padding-bottom:14px}.fb b{font:400 21px "Dela Gothic One";display:block}
+/* ---- итог, слова, стена ---- */
+[data-screen=end]{min-height:100dvh;display:flex;flex-direction:column;background:var(--back);color:var(--ink)}
+.pile{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:22px}.pile .rw{display:flex;gap:7px;margin-top:-4px}.pile .k{width:64px;height:78px;font-size:29px;box-shadow:0 8px 0 var(--ivd),0 15px 0 #0F6E68,0 18px 0 #094742;animation:drop .5s calc(var(--n)*90ms) backwards cubic-bezier(.3,.1,.5,1.3)}@keyframes drop{from{transform:translateY(-420px) rotate(16deg)}}
+.pg{padding-top:20px;padding-bottom:140px}.pg p{font-size:15px;color:#F1D9E6;margin:6px 0 14px}
+.find{width:100%;height:54px;border:0;border-radius:14px;background:var(--iv);color:var(--ink);padding:0 16px}
+.dc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 11px;margin-top:20px}.dc .k{height:112px;font-size:29px;padding:4px;line-height:1.1}.dc .k.r{background:#FFE9A8;font-size:14.5px;line-height:1.25}.dc .k.r .zh{font-size:18px}
+.wl{display:grid;grid-template-columns:repeat(15,1fr);gap:7px 4px;margin:18px 0 22px}.wl i{aspect-ratio:3/4;border-radius:3px;box-shadow:inset 0 0 0 1.5px #83506F}.wl .y{background:var(--iv);box-shadow:0 3px 0 var(--ivd),0 5px 0 var(--back)}.wl .z{background:var(--sun);box-shadow:none;transform:rotate(9deg)}
+@media(min-width:900px){.gr .k{font-size:19px}.gr .zh{font-size:36px}.tbl{scale:1}.tbl{grid-template-columns:repeat(5,104px);gap:30px 28px}.d{--w:104px;--h:112px}.d .a{font-size:48px}.pan{width:170px}.stage{margin-top:-60px}.dc{grid-template-columns:repeat(6,1fr)}.pg{max-width:900px}.wl{grid-template-columns:repeat(27,1fr)}.car{justify-content:center;padding-left:24px;padding-right:24px}}
+@media(min-width:900px) and (max-width:1500px){.car{justify-content:flex-start}}
+@media(max-width:350px),(max-height:600px){.pile .k{width:50px;height:60px;font-size:23px}.pile>div:first-child{width:104px!important}.gr .k{height:88px}[data-screen=home]{height:auto;min-height:100dvh;overflow:clip}.stage{min-height:0;flex:1}[data-screen=home]{height:100dvh;min-height:0}.tbl{scale:.78}#cp{display:none}.tbl{grid-template-columns:repeat(4,50px);gap:16px 13px;padding:16px}.d{--w:50px;--h:54px}.d .a{font-size:24px}.pan{width:84px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<section data-screen="home"><div class="hd"><div><h1>Урок 6.<br>Кто он?</h1><div class="sem" role="group" aria-label="Семестр"><button aria-pressed="true" data-sem="1">1 семестр</button><button aria-pressed="false" data-sem="2">2 семестр</button></div></div><div class="pan" id="pan"></div></div>
+<div class="stage" id="stage"><div class="tbl" id="tbl"></div></div><div class="ct"><p id="cp"></p><button class="go" id="cg" data-go="task">Продолжить: правило 也</button></div></section>
+<section data-screen="lesson" hidden><div class="w" style="width:100%"><h1>Урок 6. Кто он?</h1><p style="margin-top:8px;color:#F1D9E6">Пять костей урока. Листай вбок, переворачивай.</p></div><div class="car" id="car" tabindex="0" aria-label="Шаги урока"></div></section>
+<section data-screen="task" hidden><div class="tb"><button id="quit" aria-label="Выйти из занятия">×</button><div class="wall" id="wall" role="img"></div></div><div class="ask" id="ask"></div><div class="ft" id="ft" aria-live="polite"></div></section>
+<section data-screen="end" hidden><div class="pile" id="pile"></div><div class="ft" style="background:var(--iv)"><div><h1 id="eh"></h1><p id="ep" style="margin:8px 0 16px"></p></div><button class="go" data-go="lesson">Дальше: диалог</button></div></section>
+<section data-screen="dict" hidden><div class="w pg"><h1>Ящик слов</h1><p>Коснись кости: она перевернётся и произнесёт слово.</p><input class="find" id="find" type="search" placeholder="lanqiu, мяч или 球" aria-label="Найти слово"><div class="dc" id="dc"></div></div></section>
+<section data-screen="stats" hidden><div class="w pg"><h1>Стена из 243 слов</h1><p>Каждое слово курса — кость. Стоит ровно, пока ты его помнишь, и шатается, когда пора повторить.</p><div class="wl" id="wl" role="img" aria-label="Помнишь 61 слово, 16 пора повторить, 166 впереди"></div>
+<p style="font-size:17px;color:var(--iv)">Держатся <b>61</b>, шатаются <b>16</b>, впереди <b>166</b>.<br>61 + 16 + 166 = 243.</p><button class="go" data-go="task">Поправить 16 костей</button><p style="margin-top:20px">Прогресс вымышлен для показа экрана. <a href="../index.html" style="color:inherit">Все варианты</a></p></div></section>
+</main><nav aria-label="Разделы"><button data-go="home"><span class="zh">桌</span>Стол</button><button data-go="lesson"><span class="zh">课</span>Урок</button><button data-go="dict"><span class="zh">词</span>Слова</button><button data-go="stats"><span class="zh">墙</span>Стена</button></nav>
+<script src="../shared/data.js"></script><script src="../shared/kit.js"></script>
+<script>{
+const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 4V5L8 9zM17.5 9q2.5 3 0 6"/></svg>', CH = '好名谢吗友谁有几在高岁哪住家医';
+/* панда из «пластилина»: объём даёт свет сверху слева */
+let pn = 0;
+const panda = joy => { const n = pn++; return `<svg viewBox="0 0 160 170" aria-hidden="true"><defs><radialGradient id="pw${n}" cx=".36" cy=".26" r=".85"><stop stop-color="#fff"/><stop offset=".62" stop-color="#F6ECE6"/><stop offset="1" stop-color="#C9A9B4"/></radialGradient><radialGradient id="pk${n}" cx=".34" cy=".24" r=".8"><stop stop-color="#7B6480"/><stop offset=".5" stop-color="#352338"/><stop offset="1" stop-color="#1C0E1E"/></radialGradient></defs>
+<g fill="url(#pk${n})"><circle cx="36" cy="30" r="20"/><circle cx="124" cy="30" r="20"/><ellipse cx="80" cy="132" rx="52" ry="38"/></g><ellipse cx="80" cy="138" rx="34" ry="30" fill="url(#pw${n})"/>
+<ellipse cx="80" cy="70" rx="61" ry="52" fill="url(#pw${n})"/><g fill="url(#pk${n})"><ellipse cx="54" cy="70" rx="15" ry="19" transform="rotate(25 54 70)"/><ellipse cx="106" cy="70" rx="15" ry="19" transform="rotate(-25 106 70)"/><ellipse cx="80" cy="86" rx="9" ry="6.5"/><ellipse cx="${joy ? 26 : 36}" cy="${joy ? 104 : 140}" rx="14" ry="25" transform="rotate(${joy ? -36 : 24} ${joy ? 26 : 36} ${joy ? 104 : 140})"/><ellipse cx="${joy ? 134 : 124}" cy="${joy ? 104 : 140}" rx="14" ry="25" transform="rotate(${joy ? 36 : -24} ${joy ? 134 : 124} ${joy ? 104 : 140})"/></g>
+<g fill="#fff"><circle cx="57" cy="66" r="6.5"/><circle cx="103" cy="66" r="6.5"/></g><path d="M68 97q12 ${joy ? 15 : 7} 24 0" fill="${joy ? '#D8455A' : 'none'}" stroke="#2A1026" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FF8C7C" opacity=".6"><circle cx="38" cy="92" r="9"/><circle cx="122" cy="92" r="9"/></g></svg>`; };
+$('#pan').innerHTML = panda(true);
+/* ---- стол ---- */
+const table = s => {
+  $('#tbl').innerHTML = LESSONS.map((l, i) => { const n = l.n + (s - 1) * 15, far = s === 2 || l.n > 6, cur = s === 1 && l.n === 6;
+    return `<div style="position:relative;transform-style:preserve-3d"><span class="sh"></span><button class="d ${far ? 'far' : cur ? 'cur' : ''}" ${s === 2 ? 'disabled' : 'data-go="lesson"'} aria-label="Урок ${n}${s === 1 ? '. ' + l.ru : ', закрыт'}"><i class="s"></i><i class="e"></i><i class="l"></i><i class="a zh" lang="zh"><small>${n}</small>${far ? '' : CH[i]}</i></button></div>`; }).join('');
+  $('#cp').textContent = s === 1 ? 'Открыто 5 костей из 15. На шестой пройдено 2 шага из 5.' : 'Уроки 16–30 лежат рубашкой вверх: материалов второго семестра пока нет.'; $('#cg').hidden = s === 2;
+};
+table(1); document.addEventListener('click', e => { const b = e.target.closest('[data-sem]'); if (b) { $$('[data-sem]').forEach(x => x.setAttribute('aria-pressed', x === b)); table(+b.dataset.sem); } });
+$('#stage').addEventListener('pointermove', e => { if (calm) return; const r = $('#stage').getBoundingClientRect(); $('#tbl').style.setProperty('--rz', ((e.clientX - r.left) / r.width - .5) * 12); $('#tbl').style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 10); });
+/* ---- урок ---- */
+const G = '词音法话试', back = [
+  L6.slice(0, 8).map(w => WMAP[w[0]]).map(w => `<button class="li" data-say="${w.id}"><span class="zh" lang="zh">${w.hz}</span><span>${w.ru} <small>${w.py}</small></span></button>`).join(''),
+  '<p><b>en</b> и <b>eng</b></p><p>Оба звука носовые. В en кончик языка у верхних зубов, как в русском «н». В eng спинка языка поднимается к мягкому нёбу, как ng в английском sing.</p><p>mén, méng</p>',
+  RULES.map(r => `<p><b style="font-size:17px">${r.t}</b></p><p>${r.s}</p><p><span class="zh" lang="zh" style="font-size:20px">${r.ex[r.id === 'ye' ? 1 : 0][0]}</span></p>`).join(''),
+  DIALOG.map(l => `<button class="li" data-say="${l.s}"><span>${l.name}</span><span class="zh" lang="zh" style="font-size:18px">${l.t.map(x => x[0]).join('')}</span><span></span><small>${l.ru}</small></button>`).join(''),
+  '<p>15 вопросов: слова, знаки, правило и фразы урока.</p><p>Откроется, когда пройдёшь диалог.</p>'];
+$('#car').innerHTML = ME.steps.map(([t, s, a, b], i) => `<div class="B"><div><b>${t}</b><span class="g zh" lang="zh" aria-hidden="true">${G[i]}</span><span>${s}. Сделано ${a} из ${b}</span><span class="pr"><i style="width:${a / b * 100}%"></i></span><button class="turn" style="margin-top:14px">Перевернуть</button></div><div class="q">${back[i]}<button class="turn">Назад</button></div></div>`).join('');
+$('#car').onclick = e => { const t = e.target.closest('.turn'); if (t) t.closest('.B').classList.toggle('fl'); };
+Screens.on.lesson = () => setTimeout(() => { const c = $('#car'), b = c.children[2]; c.scrollLeft = b.offsetLeft - (c.clientWidth - b.clientWidth) / 2; }, 0);
+/* ---- упражнения ---- */
+const TONE = ['M8 14H72', 'M8 42 72 10', 'M8 18Q28 48 42 42T72 12', 'M8 10 72 44'], TN = ['ровно', 'вверх', 'вниз и вверх', 'вниз'];
+let run, st, done, miss;
+Screens.on.task = () => { run = new Run([{k: 'pairs'}, {k: 'build', ...T.build}, {k: 'tone', ...T.tone[1]}, {k: 'mc', ...T.kick}]); draw(); };
+$('#quit').onclick = () => go('lesson');
+const foot = (t, on, fn) => { $('#ft').insertAdjacentHTML('beforeend', `<button class="go" ${on ? '' : 'disabled'}>${t}</button>`); $('#ft .go').onclick = fn; };
+const ready = v => { const b = $('#ft .go'); if (b) b.disabled = !v; };
+function draw() {
+  if (run.end) return go('end'); const t = run.cur.t; done = false; st = null; miss = []; $('#ft').className = 'ft'; $('#ft').innerHTML = '';
+  $('#wall').innerHTML = Array.from({length: run.total}, (_, i) => `<i class="${i < run.done ? 'on' : ''}"></i>`).join(''); $('#wall').setAttribute('aria-label', `Готово ${run.done} из ${run.total}`);
+  if (t.k === 'pairs') { const ws = ['w052', 'w053', 'w054', 'w056', 'w057', 'w228'].map(word); $('#ask').innerHTML = `<div><small class="i">Знак и его перевод уходят со стола вдвоём</small><h1>Сними все пары</h1></div><div class="gr">${shuffle(ws.flatMap(w => [[w.id, w.hz, 1], [w.id, w.ru.split(/[;,]/)[0], 0]])).map(([id, x, z]) => `<button class="k ${z ? 'zh' : ''}" ${z ? 'lang="zh"' : ''} aria-pressed="false" data-p="${id}" data-z="${z}">${x}</button>`).join('')}</div>`; return; }
+  if (t.k === 'build') $('#ask').innerHTML = `<div><small class="i">Выложи фразу костями</small><h1 style="font-size:23px">${t.ru}</h1></div><div class="tray" id="tray" aria-label="Твоя фраза"></div><div class="hand" id="hand">${shuffle(t.a.concat(t.x)).map((w, i) => `<button class="k wd zh" lang="zh" data-w="${w[0]}" data-n="${i}"><span>${w[0]}<small>${w[1]}</small></span></button>`).join('')}</div>`;
+  if (t.k === 'tone') { $('#ask').innerHTML = `<div style="display:flex;gap:18px;align-items:center"><button class="k sp" data-say="${t.id}" aria-label="Послушать">${SPK}</button><div><small class="i">Послушай. Куда идёт голос?</small><span class="zh" lang="zh" style="font-size:64px;line-height:1.1">${t.hz}</span> ${t.ru}</div></div><div class="tn">${TONE.map((d, i) => `<button class="k" aria-pressed="false" data-i="${i}"><span><svg viewBox="0 0 80 52" aria-hidden="true"><path d="${d}"/></svg><br>${TN[i]}</span></button>`).join('')}</div>`; Sound.play(t.id, $('.sp')); }
+  if (t.k === 'mc') $('#ask').innerHTML = `<div><small class="i">Как это сказать?</small><h1>${t.q}</h1></div><div class="ro">${shuffle([0, 1, 2, 3]).map(i => `<button class="k zh" lang="zh" aria-pressed="false" data-i="${i}">${t.o[i]}</button>`).join('')}</div>`;
+  foot('Проверить', false, check);
+}
+/* перелёт кости: запоминаем старое место, ставим на новое и проигрываем разницу (приём FLIP) */
+const fly = (el, from) => { if (calm || !el.animate) return; const b = el.getBoundingClientRect(); el.animate([{transform: `translate(${from.left - b.left}px,${from.top - b.top}px) rotate(-7deg)`}, {transform: `translate(${(from.left - b.left) / 2}px,${(from.top - b.top) / 2 - 34}px) rotate(5deg) scale(1.08)`}, {transform: 'none'}], {duration: 330, easing: 'cubic-bezier(.3,.7,.3,1)'}); };
+$('#ask').addEventListener('click', e => {
+  if (done) return; const p = e.target.closest('[data-p]'), w = e.target.closest('[data-w]'), i = e.target.closest('[data-i]');
+  if (p) {
+    if (+p.dataset.z) Sound.play(p.dataset.p);
+    if (!st || st === p) { const on = st !== p; p.setAttribute('aria-pressed', on); st = on ? p : null; return; }
+    const a = st; st = null; a.setAttribute('aria-pressed', false);
+    if (a.dataset.p === p.dataset.p) { a.classList.add('off'); p.classList.add('off'); if (!$('.gr .k:not(.off)')) setTimeout(check, 500); }
+    else if (a.dataset.z === p.dataset.z) { p.setAttribute('aria-pressed', true); st = p; }
+    else { const z = +a.dataset.z ? a : p; if (!miss.includes(z.dataset.p)) miss.push(z.dataset.p); [a, p].forEach(x => { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 600); }); }
+  }
+  if (w) { const f = w.getBoundingClientRect();
+    if (w.closest('#tray')) { const h = $(`#hand [data-n="${w.dataset.n}"]`); w.remove(); h.classList.remove('gone'); fly(h, f); }
+    else { const c = w.cloneNode(true); $('#tray').append(c); w.classList.add('gone'); fly(c, f); } st = $$('#tray [data-w]').map(x => x.dataset.w); ready(st.length); }
+  if (i) { st = +i.dataset.i; $$('[data-i]').forEach(x => x.setAttribute('aria-pressed', x === i)); ready(true); }
+});
+function check() {
+  const t = run.cur.t; let ok, why = t.why; done = true;
+  if (t.k === 'pairs') { ok = miss.length < 3; why = miss.length ? 'Повтори: ' + miss.map(id => `<span class="zh" lang="zh">${word(id).hz}</span> ${word(id).ru}`).join(', ') + '.' : 'Шесть пар с первого касания.'; }
+  if (t.k === 'build') { const r = t.a.map(x => x[0]); ok = st.join() === r.join(); $$('#tray .k').forEach((x, i) => x.classList.add(x.dataset.w === r[i] ? 'ok' : 'no')); if (!ok) why = `<span class="zh" lang="zh" style="font-size:20px">${r.join('')}。</span><br>` + why; Sound.play(t.s); }
+  if (t.k === 'tone' || t.k === 'mc') { const g = t.k === 'tone' ? t.t - 1 : t.ok; ok = st === g; $$('[data-i]').forEach(x => { x.setAttribute('aria-pressed', false); if (+x.dataset.i === g) x.classList.add('ok'); else if (+x.dataset.i === st) x.classList.add('no'); }); why = t.k === 'tone' ? `${t.hz} читается ${t.py}: голос идёт ${TN[g]}.` : why[st]; if (t.k === 'tone') Sound.play(t.id); }
+  $('#ft').className = 'ft ' + (ok ? 'ok' : 'no'); $('#ft').innerHTML = `<div class="fb"><b>${ok ? 'Верно' : 'Не сошлось'}</b>${why}${ok ? '' : ' Вернёмся к этому в конце.'}</div>`; run.answer(ok); if (ok) $$('#wall i')[run.done - 1].className = 'on'; foot('Дальше', true, draw); $('#ft .go').focus({preventScroll: true});
+}
+Screens.on.end = () => { const r = run && run.end ? run : {first: 3, total: 4, miss: [1]}; let n = 0; $('#pile').innerHTML = `<div style="width:150px;margin-bottom:-8px">${panda(true)}</div>` + [['谁', '也', '打'], ['羽', '毛', '球', '篮'], ['他', '打', '篮', '球', '吗']].map((a, i, all) => `<div class="rw">${a.map(c => `<span class="k zh" style="--n:${11 - n++}">${c}</span>`).join('')}</div>`).join('');
+  $('#eh').textContent = 'Стена стоит'; $('#ep').textContent = `С первого раза верно ${r.first} из ${r.total}. ${r.miss.length ? 'Ошибки вернутся завтра.' : 'Ошибок не было.'}`; };
+/* ---- слова, стена ---- */
+const dict = q => { const b = bare(q); $('#dc').innerHTML = WORDS.filter(w => !q || w[2].includes(q) || (b && bare(w[3]).startsWith(b)) || w[4].toLowerCase().includes(q.toLowerCase())).sort((a, b) => (b[1] === 6) - (a[1] === 6)).slice(0, 48).map(w => `<button class="k zh" lang="zh" data-id="${w[0]}">${w[2]}</button>`).join(''); };
+$('#find').oninput = e => dict(e.target.value.trim()); Screens.on.dict = () => dict('');
+$('#dc').onclick = e => { const b = e.target.closest('button'); if (!b) return; const w = WMAP[b.dataset.id], on = b.classList.toggle('r'); if (b.animate && !calm) b.animate([{transform: 'perspective(500px) rotateY(90deg)'}, {transform: 'none'}], 220); b.innerHTML = on ? `<span><span class="zh" style="font-size:18px">${w.hz}</span><br>${w.py}<br><span style="font-family:Manrope;font-weight:600">${w.ru.split(';')[0]}</span></span>` : w.hz; if (on && L6.some(x => x[0] === w.id)) Sound.play(w.id); };
+$('#wl').innerHTML = WORDS.map((_, i) => `<i class="${i < 77 ? (i * 7 % 77 < 16 ? 'z' : 'y') : ''}"></i>`).join('');
+start();
+}</script></body></html>

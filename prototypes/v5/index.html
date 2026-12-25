@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вариант 5. Переписка</title>
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700;800&family=Wix+Madefor+Text:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Вариант 5 «Переписка»: урок — чат с героями учебника. Отвечаешь тренеру репликами, а не жмёшь тесты. */
+:root{color-scheme:light;--bg:#FFC83D;--deep:#F2B31C;--ink:#17140C;--w:#fff;--mut:#5E4A12;--gry:#6A655A;--ln:#E9E4D8;--ok:#0B6B45;--okl:#D3F2E1;--bad:#B3261E;--badl:#FFE0DC;--blue:#2A46C9}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.42 "Wix Madefor Text",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+h1,h2,b,strong{font-family:"Wix Madefor Display",sans-serif}h1{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+/* лицо героя: форма и знак вместо фотографии */
+.av{width:52px;height:52px;flex:none;display:grid;place-items:center;font:700 23px/1 "Noto Sans SC",sans-serif;color:#fff;background:var(--c,#17140C);border-radius:var(--r,50%)}
+.av.s{width:36px;height:36px;font-size:16px}
+.jl{--c:#D5342A;--r:16px}.jm{--c:#17140C;--r:50%}.ml{--c:#2A46C9;--r:50% 50% 50% 12px}.wj{--c:#0B6B45;--r:50% 12px}.xm{--c:#fff;color:var(--ink)}
+.xm svg{width:88%}
+/* ---- список чатов ---- */
+.top{padding:18px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fold{display:flex;gap:4px;padding:0 12px}.fold button{min-height:48px;padding:0 14px;font-weight:600;border-radius:16px 16px 0 0;color:var(--mut)}.fold [aria-pressed=true]{background:var(--w);color:var(--ink)}
+.list{background:var(--w);min-height:70dvh;padding:6px 0 100px}
+.ch{display:grid;grid-template-columns:52px 1fr auto;gap:2px 12px;align-items:center;width:100%;padding:11px 16px;position:relative}
+.ch+.ch:before{content:"";position:absolute;left:80px;right:0;top:0;height:1px;background:var(--ln)}
+.ch .av{grid-row:1/3}.ch b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.ch p{color:var(--gry);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}
+.ch time,.ch em{font:500 13.5px "Wix Madefor Text";color:var(--gry);justify-self:end}.ch i{justify-self:end;font:700 14px/24px "Wix Madefor Text";min-width:24px;height:24px;border-radius:12px;background:var(--ink);color:var(--bg);text-align:center;padding:0 7px}
+.ch.pin{background:#FFF4D2}.ch.far .av{--c:#D9D4C7;color:#5C574B}.ch.far b{color:#5C574B}
+.none{padding:40px 24px;text-align:center;color:var(--gry)}
+/* ---- нижняя панель ---- */
+nav{position:fixed;z-index:9;inset:auto 0 0;background:var(--w);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:150px;height:62px;display:grid;place-content:center;justify-items:center;font-size:13px;font-weight:600;color:var(--gry);gap:2px}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav [aria-current]{color:var(--ink)}nav [aria-current] svg{fill:var(--bg)}
+[data-at=lesson] nav,[data-at=task] nav,[data-at=end] nav{display:none}
+/* ---- чат ---- */
+[data-screen=lesson],[data-screen=task]{height:100dvh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;background:var(--w);padding:8px 12px 8px 4px;flex:none}.bar>button{width:48px;height:48px;display:grid;place-items:center;font-size:30px;line-height:1;flex:none}.bar b{font-size:17px;font-weight:700;display:block;line-height:1.2}.bar small{color:var(--gry);font-size:13.5px}
+.steps{display:flex;background:var(--w);border-top:1px solid var(--ln);overflow-x:auto;scrollbar-width:none;flex:none;padding:0 8px}.steps button{flex:none;min-height:46px;padding:0 10px;font-size:14px;font-weight:600;color:var(--gry);white-space:nowrap}.steps .d{color:var(--ok)}.steps .n{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 18px;display:flex;flex-direction:column;gap:8px}.log>:first-child{margin-top:auto}
+.day{align-self:center;font-size:14px;font-weight:600;color:var(--mut);padding:10px 0 2px}
+.m{max-width:84%;display:flex;gap:8px;align-items:flex-end;align-self:flex-start}.m .bb{background:var(--w);border-radius:20px 20px 20px 5px;padding:10px 14px}
+.m.me{align-self:flex-end}.m.me .bb{background:var(--ink);color:#fff;border-radius:20px 20px 5px 20px}
+.m.new{animation:pop .28s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{transform:translateY(16px) scale(.94);opacity:0}}
+.m .t{font-size:22px;line-height:1.35}.m small{display:block;font-size:14.5px;color:var(--gry)}.m.me small{color:#D8CFB4}
+.m.bad .bb{background:var(--badl);color:var(--bad)}.m.bad .t{text-decoration:line-through;text-decoration-thickness:2px}
+.rc{position:relative}.rc:after{content:"好";position:absolute;left:-24px;bottom:-8px;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;font:700 16px/30px "Noto Sans SC";text-align:center;box-shadow:0 0 0 3px var(--bg);animation:pop .3s}
+/* голосовое: вместо полосок громкости — ход тона каждого слога */
+.vo{display:flex;align-items:center;gap:10px;min-height:48px;width:100%}.vo .pl{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none}.vo .pl svg{width:20px;fill:var(--ink)}.vo.playing .pl{background:var(--ink)}.vo.playing .pl svg{fill:var(--bg)}
+.vo .cv{height:34px;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;max-width:100%}.vo.playing .cv{stroke:var(--blue)}
+.tr{min-height:44px;font-size:14.5px;font-weight:600;color:var(--blue);padding-right:12px}
+.wd{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}.wd button{background:#FFF4D2;border-radius:12px;min-height:56px;padding:6px 10px}.wd .zh{font-size:20px;font-weight:500;line-height:1.2}.wd small{font-size:13.5px;line-height:1.25}.wd .playing{background:var(--bg)}
+/* ---- поле ответа ---- */
+.cmp{background:var(--w);padding:12px 12px calc(12px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;flex:none}.cmp .q{font-size:15px;color:var(--gry);margin:0 4px 8px}.cmp .q b{color:var(--ink);font-family:inherit}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:27px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}.go:active{background:#3B3523}.go:disabled{background:#E3DDCD;color:#6E6757}
+.sel{display:grid;gap:8px}.sel button{min-height:54px;border-radius:20px 20px 5px 20px;box-shadow:inset 0 0 0 2px var(--ink);padding:8px 16px;font-size:20px;justify-self:end}.sel button:active{background:var(--ink);color:#fff}.sel .ru{font-size:16.5px}
+.fld{display:flex;gap:8px;align-items:center}.fld .in{flex:1;min-height:54px;border-radius:27px;background:#F4EFE2;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 16px;font-size:21px;border:0;width:100%}
+.sd{width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}.sd svg{width:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sd:disabled{background:#DCD5C3}
+.tl{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;justify-content:center}.tl button,.in button{min-height:50px;min-width:50px;padding:2px 13px;border-radius:14px;background:var(--bg);font-size:21px;line-height:1.15;text-align:center}.tl small{display:block;font-size:13px;color:var(--mut)}.tl .off{opacity:.25;pointer-events:none}.in button{min-height:44px;min-width:44px;padding:0 8px;background:#fff}
+.cand{display:flex;gap:6px;overflow-x:auto;margin-top:10px;min-height:52px;scrollbar-width:none}.cand button{min-height:50px;padding:0 14px;border-radius:14px;background:#F4EFE2;font-size:21px;white-space:nowrap;flex:none}
+/* ---- итог, слова, неделя ---- */
+.pg{max-width:640px;margin:auto;padding:22px 16px 110px}.pg>p{margin:8px 0 18px;color:#40330D}
+[data-screen=end]{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;max-width:560px;margin:auto;padding:24px 16px}
+.crd{background:var(--w);border-radius:26px 26px 26px 6px;padding:22px 20px;margin:0 0 14px}.crd p{margin:8px 0}.crd .r{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--ln);padding:12px 0}.crd .r:last-child{padding-bottom:0}
+.find{width:100%;height:54px;border:0;border-radius:27px;background:var(--w);padding:0 20px;margin-bottom:14px}
+.rs{background:var(--w);border-radius:22px;overflow:hidden}.rs button{display:grid;grid-template-columns:minmax(76px,auto) 1fr auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:8px 16px;border-top:1px solid var(--ln)}.rs .zh{font-size:23px}.rs small{display:block;color:var(--gry);font-size:14px}.rs em{font-style:normal;color:var(--gry);font-size:13.5px}.rs .playing{background:#FFF4D2}
+.wk{display:grid;gap:7px}.wk div{display:flex;align-items:center;gap:10px}.wk span{width:26px;font-weight:600}.wk i{font:700 16px "Wix Madefor Text";background:var(--ink);color:#fff;height:44px;border-radius:22px 22px 22px 5px;display:flex;align-items:center;padding:0 14px;width:calc(76px + var(--v)*4.3%)}.wk .z i{background:none;color:var(--mut);padding:0;width:auto;font-weight:500}
+@media(min-width:900px){
+ [data-at=home] [data-screen=home],[data-at=lesson] [data-screen=home],[data-at=task] [data-screen=home]{display:block!important;position:fixed;inset:0 auto 0 0;width:390px;overflow-y:auto;border-right:1px solid var(--deep)}
+ [data-at=home] [data-screen=lesson]{display:flex!important}[data-screen=lesson],[data-screen=task]{margin-left:390px}
+ [data-screen=lesson] .bar>button{visibility:hidden;width:8px}.log{padding-left:max(24px,calc(50% - 400px));padding-right:max(24px,calc(50% - 400px))}.cmp{width:min(800px,calc(100% - 48px));margin:0 auto 18px;border-radius:26px}
+ nav{right:auto;width:390px;border-right:1px solid var(--deep)}[data-at] nav{display:flex}[data-at=dict] nav,[data-at=stats] nav,[data-at=end] nav{width:100%}.m{max-width:62%}}
+@media(max-height:620px){.steps{display:none}.tl button{min-height:46px;font-size:18px}.sel button{min-height:46px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<section data-screen="home"><div class="top"><h1>Чаты</h1><span class="av s jm" aria-label="Ты в роли Димы, 季马">季</span></div>
+<div class="fold" role="group" aria-label="Семестр"><button aria-pressed="true" data-sem="1">1 семестр</button><button aria-pressed="false" data-sem="2">2 семестр</button></div><div class="list" id="list"></div></section>
+<section data-screen="lesson" hidden><div class="bar"><button data-go="home" aria-label="К чатам">‹</button><span class="av s jl">教</span><div><b>Тренер. Кто он?</b><small>Урок 6. Ты отвечаешь за Диму</small></div></div><div class="steps" id="steps"></div><div class="log" id="hist"></div><div class="cmp"><button class="go" data-go="task">Ответить тренеру</button></div></section>
+<section data-screen="task" hidden><div class="bar"><button id="quit" aria-label="Выйти из разговора">‹</button><span class="av s jl">教</span><div><b>Тренер</b><small id="left"></small></div></div><div class="log" id="log" aria-live="polite"></div><div class="cmp" id="cmp"></div></section>
+<section data-screen="end" hidden><div class="crd"><h1>Тренер всё понял</h1><p id="ep"></p><div id="er"></div></div><button class="go" data-go="home">К чатам</button></section>
+<section data-screen="dict" hidden><div class="pg"><h1 style="margin-bottom:14px">Слова</h1><input class="find" id="find" type="search" placeholder="lanqiu, мяч или 球" aria-label="Найти слово"><div class="rs" id="rs"></div></div></section>
+<section data-screen="stats" hidden><div class="pg"><h1>Неделя</h1><p id="wt"></p><div class="wk" id="wk"></div><div class="crd" style="margin-top:22px"><b style="font-size:20px">243 слова курса</b><p></p><div class="r"><span>Помнишь</span><b>61</b></div><div class="r"><span>Пора повторить</span><b>16</b></div><div class="r"><span>Впереди</span><b>166</b></div></div><p>Прогресс вымышлен для показа экрана. <a href="../index.html" style="color:inherit">Все варианты</a></p></div></section>
+</main><nav aria-label="Разделы"><button data-go="home"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Чаты</button><button data-go="dict"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>Слова</button><button data-go="stats"><svg viewBox="0 0 24 24"><path d="M4 6h10v3H4zM4 11h16v3H4zM4 16h7v3H4z"/></svg>Неделя</button></nav>
+<script src="../shared/data.js"></script><script src="../shared/kit.js"></script>
+<script>{
+const PL = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', SD = '<svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';
+const PANDA = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#17140C"><circle cx="10" cy="12" r="7"/><circle cx="38" cy="12" r="7"/></g><ellipse cx="24" cy="27" rx="20" ry="17" fill="#fff" stroke="#17140C" stroke-width="2.5"/><g fill="#17140C"><ellipse cx="16" cy="26" rx="4.6" ry="6" transform="rotate(20 16 26)"/><ellipse cx="32" cy="26" rx="4.6" ry="6" transform="rotate(-20 32 26)"/><ellipse cx="24" cy="32" rx="3" ry="2"/></g><g fill="#fff"><circle cx="17" cy="25" r="1.7"/><circle cx="31" cy="25" r="1.7"/></g></svg>';
+const AV = {jl: ['jl', '教'], jm: ['jm', '季'], ml: ['ml', '玛'], wj: ['wj', '王'], xm: ['xm', PANDA]}, av = (k, s) => `<span class="av ${s ? 's' : ''} ${AV[k][0]}" aria-hidden="true">${AV[k][1]}</span>`;
+/* слоги пиньиня → ход голоса: 1 ровно, 2 вверх, 3 вниз и вверх, 4 вниз, лёгкий тон — точка */
+const V = 'aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ', sylls = p => p.toLowerCase().match(new RegExp(`[^${V}\\s]*[${V}]+(?:ng(?![${V}])|n(?![${V}])|r(?![${V}]))?`, 'g')) || [];
+const contour = p => { const s = sylls(p), W = 26, d = ['M12 19h.1', 'M4 8h18', 'M4 26 22 8', 'M4 14Q10 32 14 27T22 13', 'M4 7 22 28']; return `<svg class="cv" width="${s.length * W}" viewBox="0 0 ${s.length * W} 34" aria-hidden="true">${s.map((x, i) => `<path transform="translate(${i * W})" d="${d[toneOf(x)]}"/>`).join('')}</svg>`; };
+const voice = (id, py) => `<button class="vo" data-say="${id}" aria-label="Послушать"><span class="pl">${PL}</span>${contour(py)}</button>`;
+const msg = (who, html, c = '') => `<div class="m ${who === 'jm' ? 'me' : ''} ${c}">${who === 'jm' ? '' : av(who, 1)}<div class="bb">${html}</div></div>`;
+/* ---- список чатов: 15 уроков, собеседники — герои учебника ---- */
+const WHO = ['wj', 'wj', 'ml', 'ml', 'jm', 'jl', 'wj', 'ml', 'wj', 'ml', 'ml', 'wj', 'jl', 'ml', 'wj'];
+const chats = s => { $('#list').innerHTML = s === 2 ? '<p class="none">Чатов второго семестра пока нет.<br>Они появятся, когда будет учебник для уроков 16–30.</p>' :
+  `<button class="ch pin" data-go="task">${av('xm')}<b>Сяо Мао</b><time>сегодня</time><p>Пора вспомнить 12 слов</p><i>12</i></button>` +
+  LESSONS.slice().sort((a, b) => (b.n === 6) - (a.n === 6) || (a.n > 6) - (b.n > 6) || (a.n > 6 ? a.n - b.n : b.n - a.n)).map(l => `<button class="ch ${l.n > 6 ? 'far' : ''}" data-go="lesson">${av(WHO[l.n - 1])}<b>${l.ru}</b><em>Урок ${l.n}</em><p class="zh" lang="zh">${l.zh}</p>${l.n === 6 ? '<i>3</i>' : l.n < 6 ? '<em>пройден</em>' : ''}</button>`).join(''); };
+chats(1); document.addEventListener('click', e => { const b = e.target.closest('[data-sem]'); if (b) { $$('[data-sem]').forEach(x => x.setAttribute('aria-pressed', x === b)); chats(+b.dataset.sem); } });
+/* ---- урок: история чата, шаги урока закреплены сверху ---- */
+$('#steps').innerHTML = ME.steps.map(([t, , a, b], i) => `<button class="${a === b ? 'd' : i === 2 ? 'n' : ''}" data-to="${i}">${t}${a === b ? ' ✓' : ` ${a}/${b}`}</button>`).join('');
+$('#hist').innerHTML = `<div class="day" id="s0">Слова</div>` + msg('xm', `Эти слова пригодятся в разговоре. Коснись, чтобы услышать.<div class="wd">${L6.slice(0, 8).map(x => WMAP[x[0]]).map(w => `<button data-say="${w.id}"><span class="zh" lang="zh">${w.hz}</span><small>${w.py}, ${w.ru.split(/[;,]/)[0]}</small></button>`).join('')}</div>`) +
+  `<div class="day" id="s1">Звуки</div>` + msg('xm', '<b>en</b> и <b>eng</b>: в en кончик языка у верхних зубов, в eng спинка языка поднимается к мягкому нёбу.') +
+  `<div class="day" id="s2">Правило, ты здесь</div>` + RULES.map(r => msg('xm', `<b>${r.t}</b><br>${r.s}<div class="t zh" lang="zh" style="margin-top:6px">${r.ex[r.id === 'ye' ? 1 : 0][0]}</div><small>${r.ex[r.id === 'ye' ? 1 : 0][2]}</small>`)).join('') +
+  `<div class="day" id="s3">Диалог</div>` + DIALOG.map(l => msg(l.who === '季马' ? 'jm' : 'jl', `<span class="t zh" lang="zh">${l.t.map(x => x[0]).join('')}</span><small>${l.ru}</small>`)).join('') +
+  `<div class="day" id="s4">Проверка</div>` + msg('jl', voice('s064', 'tā shì shéi')) ;
+$('#steps').onclick = e => { const b = e.target.closest('button'); if (b) $('#s' + b.dataset.to).scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
+Screens.on.lesson = Screens.on.home = () => { $('#hist').scrollTop = $('#s2').offsetTop - $('#hist').offsetTop - 8; };
+/* ---- разговор ---- */
+const TALK = [
+  {k: 'sel', id: 's064', zh: '他是谁？', py: 'tā shì shéi', ru: 'Ответь: это твой друг Ван Цзямин', o: [['他是我的朋友王家明。', 1], ['他打篮球。', 0, 'Тренер спросил 谁, «кто». 他打篮球 отвечает на вопрос, во что он играет.'], ['我是季马。', 0, '我是季马 значит «Я Дима». А спросили про него: 他是…']], tr: 'Он мой друг Ван Цзямин.', say: 'd6_1'},
+  {k: 'tiles', id: 'd6_2', zh: '他也打羽毛球吗？', py: 'tā yě dǎ yǔmáoqiú ma', ru: 'Ответь: нет, он не играет в бадминтон', a: ['不，', '他', '不', '打', '羽毛球'], x: ['也', '是'], pyt: {'不，': 'bù', '他': 'tā', '不': 'bù', '打': 'dǎ', '羽毛球': 'yǔmáoqiú', '也': 'yě', '是': 'shì'}, why: 'Сначала короткое 不, «нет». Потом ещё одно 不 прямо перед глаголом: 他不打羽毛球.', tr: 'Нет, он не играет в бадминтон.'},
+  {k: 'type', pre: '他打', a: '篮球', hint: 'баскетбол: lanqiu', why: '篮球 lánqiú: 篮 корзина, 球 мяч. Набирай lanqiu, тоны не нужны.', tr: 'Он играет в баскетбол.', say: 's029'},
+  {k: 'sel', id: 's030', zh: '米沙打羽毛球也打篮球。', py: 'Mǐshā dǎ yǔmáoqiú yě dǎ lánqiú', hide: 1, ru: 'Послушай голосовое. Во что играет Миша?', o: [['В бадминтон и в баскетбол', 1], ['Только в баскетбол', 0, 'В записи два раза 打: 打羽毛球 и 也打篮球.'], ['В теннис и в баскетбол', 0, 'Теннис был бы 网球 wǎngqiú, а в записи 羽毛球 yǔmáoqiú, бадминтон.']]}];
+let run, busy, sent, turn = 0;
+const add = h => { $('#log').insertAdjacentHTML('beforeend', h); const l = $('#log').lastElementChild; l.classList.add('new'); $('#log').scrollTo({top: 1e6, behavior: calm ? 'auto' : 'smooth'}); return l; };
+Screens.on.task = () => { run = new Run(TALK); $('#log').innerHTML = '<div class="day">Сегодня</div>'; draw(); };
+$('#quit').onclick = () => go('lesson');
+async function draw() {
+  const my = ++turn; if (run.end) return go('end'); const t = run.cur.t; busy = false; sent = []; $('#left').textContent = 'Осталось ответов: ' + run.q.length; $('#cmp').innerHTML = '';
+  if (run.cur.again) add(msg('xm', 'Вернёмся к вопросу, где была ошибка.'));
+  if (t.id) { const m = add(msg('jl', voice(t.id, t.py) + (t.hide ? '' : `<span class="t zh" lang="zh">${t.zh}</span>`))); Sound.play(t.id, $('.vo', m)); } else add(msg('jl', '<span class="t zh" lang="zh">' + t.pre + '…？</span><small>Он играет в…</small>'));
+  await wait(350); if (my !== turn) return; const c = $('#cmp');
+  if (t.k === 'sel') c.innerHTML = `<p class="q">${t.ru}</p><div class="sel">${shuffle([0, 1, 2]).map(i => `<button class="${t.hide ? 'ru' : 'zh'}" ${t.hide ? '' : 'lang="zh"'} data-o="${i}">${t.o[i][0]}</button>`).join('')}</div>`;
+  if (t.k === 'tiles') { c.innerHTML = `<p class="q">${t.ru}</p><div class="fld"><div class="in zh" id="in" lang="zh"></div><button class="sd" id="sd" disabled aria-label="Отправить">${SD}</button></div><div class="tl">${shuffle(t.a.concat(t.x)).map((w, i) => `<button class="zh" lang="zh" data-n="${i}" data-w="${w}">${w.replace('，', '')}${w === '不，' ? '，' : ''}<small>${t.pyt[w]}</small></button>`).join('')}</div>`; $('#sd').onclick = () => reply(sent.join('') + '。', sent.join() === t.a.join(), t.why); }
+  if (t.k === 'type') { c.innerHTML = `<p class="q">Допиши пиньинем: ${t.hint}</p><div class="fld"><input class="in" id="ti" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="lanqiu" aria-label="Ответ пиньинем"></div><div class="cand" id="cd" aria-label="Подходящие слова"></div>`; $('#ti').oninput = e => { const q = bare(e.target.value); $('#cd').innerHTML = q ? WORDS.filter(w => bare(w[3]).startsWith(q)).sort((a, b) => a[3].length - b[3].length).slice(0, 8).map(w => `<button class="zh" lang="zh" data-c="${w[2]}">${w[2]}</button>`).join('') || '<span style="align-self:center;color:var(--gry)">Такого слова в курсе нет, проверь пиньинь</span>' : ''; }; $('#ti').onkeydown = e => { if (e.key === 'Enter' && $('#cd button')) $('#cd button').click(); }; }
+  $('#log').scrollTo({top: 1e6});
+}
+$('#cmp').addEventListener('click', e => {
+  if (busy) return; const t = run.cur && run.cur.t, o = e.target.closest('[data-o]'), w = e.target.closest('[data-w]'), c = e.target.closest('[data-c]');
+  if (o) { const x = t.o[+o.dataset.o]; return reply(x[0], !!x[1], x[2]); }
+  if (c) return reply(t.pre + c.dataset.c + '。', c.dataset.c === t.a, t.why);
+  if (w) { const n = w.dataset.n; if (w.closest('#in')) { $(`.tl [data-n="${n}"]`).classList.remove('off'); w.remove(); } else { const k = w.cloneNode(false); k.textContent = w.dataset.w; w.classList.add('off'); $('#in').append(k); } sent = $$('#in [data-w]').map(x => x.dataset.w); $('#sd').disabled = !sent.length; }
+});
+async function reply(text, ok, why) {
+  if (busy) return; busy = true; const t = run.cur.t, my = ++turn;
+  const m = add(msg('jm', `<span class="${t.hide ? '' : 't zh'}" ${t.hide ? '' : 'lang="zh"'}>${text}</span>${ok && t.tr ? `<small>${t.tr}</small>` : ''}`, ok ? '' : 'bad'));
+  run.answer(ok); await wait(300); if (my !== turn) return;
+  if (ok) { $('.bb', m).classList.add('rc'); if (t.say) Sound.play(t.say); } else add(msg('xm', `<b>Не совсем</b><br>${why}`));
+  if (t.hide) add(msg('xm', `<span class="t zh" lang="zh">${t.zh}</span><small>Миша играет и в бадминтон, и в баскетбол.</small>`));
+  $('#cmp').innerHTML = `<button class="go">${run.end ? 'Закончить разговор' : 'Дальше'}</button>`; const g = $('#cmp .go'); g.onclick = draw; g.focus({preventScroll: true}); $('#log').scrollTo({top: 1e6});
+}
+Screens.on.end = () => { const r = run && run.end ? run : {first: 3, total: 4, miss: [TALK[1]]}; $('#ep').textContent = `С первого раза верно ${r.first} из ${r.total}.`; $('#er').innerHTML = r.miss.length ? r.miss.map(t => `<div class="r"><span class="zh" lang="zh" style="font-size:19px">${t.k === 'tiles' ? t.a.join('') : t.k === 'type' ? t.pre + t.a : t.zh}</span><span style="color:var(--gry);white-space:nowrap">завтра</span></div>`).join('') : '<div class="r">Ошибок не было</div>'; };
+/* ---- слова, неделя ---- */
+const dict = q => { const b = bare(q); $('#rs').innerHTML = WORDS.filter(w => !q || w[2].includes(q) || (b && bare(w[3]).startsWith(b)) || w[4].toLowerCase().includes(q.toLowerCase())).sort((a, b) => (b[1] === 6) - (a[1] === 6)).slice(0, 40).map(w => `<button ${L6.some(x => x[0] === w[0]) ? `data-say="${w[0]}"` : ''}><span class="zh" lang="zh">${w[2]}</span><span>${w[4]}<small>${w[3].replace(/·/g, '')}</small></span><em>урок ${w[1]}</em></button>`).join('') || '<p class="none">Ничего не нашлось. Попробуй пиньинь без тонов.</p>'; };
+$('#find').oninput = e => dict(e.target.value.trim()); Screens.on.dict = () => dict('');
+const sum = ME.week.reduce((a, b) => a + b, 0); $('#wt').textContent = `${sum} минут китайского: ${ME.week.join(' + ')} = ${sum}.`;
+$('#wk').innerHTML = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d, i) => `<div class="${ME.week[i] ? '' : 'z'}"><span>${d}</span><i style="--v:${ME.week[i]}">${ME.week[i] ? ME.week[i] + ' мин' : '0 мин'}</i></div>`).join('');
+start();
+}</script></body></html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вариант 2. Конспект</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Вариант 2 «Конспект»: содержание вместо интерфейса. Нет карточек, нет нижних вкладок; навигация — строка поиска внизу. */
+:root{color-scheme:light;--ink:#14161B;--mut:#5C6270;--rule:#D9DCE3;--blue:#1C3FE0;--mark:#FFE95C;--ok:#0B7A4B;--bad:#C4162F;--t1:#C4162F;--t2:#A35A00;--t3:#0B7A4B;--t4:#1C3FE0;--t0:#5C6270}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#fff;color:var(--ink);font:400 17px/1.55 "Golos Text",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}[hidden]{display:none!important}
+.zh{font-family:"Noto Serif SC","Songti SC",SimSun,serif}
+main{max-width:680px;margin:auto;padding:0 20px 150px}
+h1{font-size:36px;line-height:1.08;font-weight:700;letter-spacing:-.02em;text-wrap:balance}h2{font-size:21px;line-height:1.25;font-weight:700;margin:40px 0 8px}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t0{color:var(--t0)}
+/* строка внизу: поиск = навигация, рядом единственное главное действие */
+.cmd{position:fixed;inset:auto 0 0;z-index:9;background:#fff;border-top:1px solid var(--ink)}
+.cmd>div{max-width:680px;margin:auto;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.cmd input{flex:1;height:52px;border:0;background:#F0F1F5;border-radius:10px;padding:0 14px;font-size:16px}
+.go{min-height:52px;padding:0 20px;background:var(--blue);color:#fff;font-weight:600;border-radius:10px;white-space:nowrap;text-align:center}
+.go:active{background:#0F2AA8}.go:disabled{background:#E3E5EB;color:#646A78}
+[data-at=task] .cmd,[data-at=end] .cmd{display:none}
+/* результаты поиска поднимаются над строкой */
+#hits{position:fixed;inset:0;z-index:8;background:#fff;overflow:auto;padding:14px 20px 100px}#hits>div{max-width:640px;margin:auto;display:flex;flex-direction:column;justify-content:flex-end;min-height:100%}
+.hit{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:baseline;min-height:52px;padding:8px 0;border-top:1px solid var(--rule);width:100%}.hit .zh{font-size:24px;font-weight:700;line-height:1.2}.hit small{color:var(--mut);font-size:14px}
+/* сегодня */
+.hd{padding-top:26px}.hd p{color:var(--mut);margin-top:8px}
+.plan{list-style:none;padding:0;margin-top:18px}
+.plan button{display:grid;grid-template-columns:30px 1fr auto;gap:12px;width:100%;padding:16px 0;border-top:1px solid var(--rule);align-items:start}
+.plan li:last-child button{border-bottom:1px solid var(--rule)}
+.plan i{width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1}
+.plan .d i{background:var(--ink);color:#fff}.plan .d b{text-decoration:line-through;font-weight:400;color:var(--mut)}
+.plan b{font-size:19px;font-weight:600;line-height:1.3;display:block}.plan small{display:block;color:var(--mut);font-size:15px}.plan .m{font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;padding-top:3px}
+.plan .now b{background:linear-gradient(var(--mark),var(--mark)) 0 88%/100% 46% no-repeat;display:inline}.plan .now small{display:block;margin-top:4px}
+.sem{display:flex;gap:22px;margin:44px 0 6px}.sem button{min-height:44px;font-size:21px;font-weight:700;color:#737A89}.sem [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--blue)}
+.toc button{display:grid;grid-template-columns:34px 1fr auto;width:100%;gap:8px;padding:11px 0;align-items:baseline;min-height:48px}
+.toc .k{font-variant-numeric:tabular-nums;color:var(--mut)}.toc .n{display:flex;gap:8px;align-items:baseline}.toc .n:after{content:"";flex:1;border-bottom:2px dotted #B9BECB;transform:translateY(-4px)}
+.toc .cur{font-weight:700}.toc .cur .k{color:var(--blue)}.toc .far{color:#646A78}.toc .p{font-variant-numeric:tabular-nums;font-size:15px}
+/* урок = документ */
+.idx{position:sticky;top:0;background:#fff;z-index:3;display:flex;gap:20px;overflow-x:auto;border-bottom:1px solid var(--rule);margin:20px -20px 0;padding:0 20px;scrollbar-width:none}
+.idx a{flex:none;min-height:48px;display:flex;align-items:center;color:var(--mut);text-decoration:none;font-weight:500;font-size:16px}.idx a.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--blue)}
+.back{min-height:48px;color:var(--blue);font-weight:500}
+.lead{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;padding-top:4px}.lead .zh{font-size:40px;line-height:1.1;font-weight:700;white-space:nowrap}
+[data-screen=lesson] h2{scroll-margin-top:60px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.sw button{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:8px;font-size:15px;font-weight:500}.sw [aria-pressed=true]{background:var(--ink);color:#fff}
+.wt{width:100%;border-collapse:collapse}.wt td{border-top:1px solid var(--rule);padding:9px 0;vertical-align:middle}.wt .zh{font-size:27px;font-weight:700;line-height:1.2;white-space:nowrap;padding-right:14px}
+.wt button{min-height:44px;width:100%}.wt .py{font-weight:500}.cov{color:transparent!important;background:#E6E9F2;border-radius:5px}.cov *{color:transparent!important}
+.ico{width:44px!important;height:44px;display:grid;place-items:center;border-radius:50%}.ico svg{width:22px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico.playing{background:#E4E9FF}
+.sch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-weight:600}.sch span{border:1.5px solid var(--ink);padding:6px 12px;border-radius:6px}.sch span:nth-child(2){background:var(--mark)}
+.ex{margin:14px 0;padding-left:16px;border-left:3px solid var(--ink)}.ex .zh{font-size:24px;font-weight:500;line-height:1.35}.ex small{display:block;font-size:15px;color:var(--mut)}.src{font-size:14px;color:var(--mut)}
+.dl{display:grid;grid-template-columns:74px 1fr 44px;gap:4px 12px;padding:14px 0;border-top:1px solid var(--rule);align-items:start}.dl b{font-size:15px;padding-top:26px}.dl .ru{grid-column:2;font-size:15px;color:var(--mut)}
+ruby{font-size:26px;ruby-position:over;margin-right:3px}rt{font:500 13px "Golos Text";user-select:none}
+.nopy rt{visibility:hidden}
+/* упражнение на листе */
+[data-screen=task]{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
+[data-at=task] main,[data-at=end] main{padding-bottom:0}
+.tb{display:flex;align-items:center;justify-content:space-between;padding:8px 0;color:var(--mut);font-variant-numeric:tabular-nums}.tb button{min-height:48px;color:var(--blue);font-weight:500}
+#past{opacity:.62}.pst{padding:10px 0;border-top:1px solid var(--rule);display:flex;gap:12px;justify-content:space-between;font-size:15px}.pst .zh{font-size:19px;color:var(--ink)}.pst .o{color:var(--ok);font-weight:600}.pst .f{color:var(--bad);font-weight:600}
+.sheet{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:8px 0 20px}
+.sheet h1{font-size:27px;letter-spacing:-.01em}.sheet .do{color:var(--mut);font-size:16px}
+.sent{font-size:33px;line-height:1.9;font-weight:500}.slot{display:inline-block;min-width:44px;height:48px;vertical-align:middle;border-bottom:3px solid #B9BECB;margin:0 3px;text-align:center;line-height:46px;font-weight:700}
+.slot:hover{border-color:var(--blue)}.slot.put{border-color:var(--blue);background:var(--mark)}.slot.err{border-color:var(--bad);color:var(--bad);text-decoration:line-through;background:none}.slot.fix{border-color:var(--ok);background:#D5F3E3;color:#075734}
+.ch{list-style:none;padding:0}.ch button{display:grid;grid-template-columns:32px 1fr;gap:10px;width:100%;min-height:58px;padding:9px 0;border-top:1px solid var(--rule);align-items:center;font-size:18px}.ch .zh{font-size:25px}
+.ch em{font-style:normal;width:28px;height:28px;border:1.5px solid #858B99;border-radius:50%;display:grid;place-items:center;font-size:14px;font-family:"Golos Text"}
+.ch [aria-pressed=true]{background:#EEF1FF;box-shadow:-10px 0 0 #EEF1FF,10px 0 0 #EEF1FF}.ch [aria-pressed=true] em{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch .e{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}.ch .r span{background:#D5F3E3;color:#075734;font-weight:600;padding:0 6px;margin-left:-6px;border-radius:4px;justify-self:start}
+.note{border-left:4px solid var(--ok);padding:2px 0 2px 14px;animation:in .25s}.note.f{border-color:var(--bad)}.note b{display:block;font-size:19px}@keyframes in{from{opacity:0;transform:translateX(-8px)}}
+.tw{width:100%;border:0;border-bottom:3px solid var(--ink);font-size:30px;font-weight:600;padding:6px 0;border-radius:0;outline:0;background:none}.tw:focus{border-color:var(--blue)}
+.dn{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(16px + env(safe-area-inset-bottom))}.dn .go{width:100%;font-size:18px;min-height:56px}
+/* итог, отчёт */
+.end{padding-top:40px;min-height:100dvh;display:flex;flex-direction:column}.end .go{margin-top:12px;width:100%;min-height:56px}.end .go.s{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.err td{border-top:1px solid var(--rule);padding:12px 0;vertical-align:top}
+.fig{display:block;width:100%;height:auto;margin:10px 0}.fig text{font:500 13px "Golos Text"}
+.risk{display:flex;flex-wrap:wrap;gap:4px 18px}.risk button{min-height:48px;min-width:44px;font-size:27px;font-weight:700}.risk small{font:400 14px "Golos Text";color:var(--mut);display:block;line-height:1.2}
+.lr{display:grid;grid-template-columns:24px 1fr 92px;gap:12px;align-items:center;padding:7px 0;font-size:15px}.lr i{display:block;height:12px;background:var(--ink)}.lr i.lo{background:var(--bad)}.lr div{background:#ECEEF3}
+.demo{font-size:14px;color:var(--mut);margin-top:28px}.demo a{color:var(--blue)}
+@media(min-width:900px){main,.cmd>div{max-width:760px}h1{font-size:46px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<section data-screen="home"><div class="hd"><h1>Три дела, 13 минут</h1><p>Девятый день подряд. Вчера было 11 минут.</p></div>
+<ol class="plan"><li><button class="d" data-go="stats"><i>✓</i><span><b>Повторить 12 слов</b><small>забываются первыми</small></span><span class="m">4 мин</span></button></li>
+<li><button class="now" data-go="task"><i></i><span><b>Правило: где стоит <span class="zh">也</span></b><small>урок 6, осталось 4 задания</small></span><span class="m">6 мин</span></button></li>
+<li><button data-go="lesson"><i></i><span><b>Диалог «Кто он?»</b><small>4 реплики, роль Димы</small></span><span class="m">3 мин</span></button></li></ol>
+<div class="sem" role="group" aria-label="Семестр"><button aria-pressed="true" data-sem="1">1 семестр</button><button aria-pressed="false" data-sem="2">2 семестр</button></div><div class="toc" id="toc"></div>
+<p class="demo">Прогресс вымышлен для показа экрана. <a href="../index.html">Все варианты</a></p></section>
+<section data-screen="lesson" hidden><button class="back" data-go="home">← Содержание</button><div class="lead"><h1>Урок 6.<br>Кто он?</h1><span class="zh" lang="zh">他是谁？</span></div>
+<nav class="idx" aria-label="Части урока"><a href="#s1">Правило</a><a href="#s2">Диалог</a><a href="#s3">Слова</a><a href="#s4">Задания</a></nav><div id="doc"></div></section>
+<section data-screen="task" hidden><div class="tb"><button id="quit">← Урок 6</button><span id="tn"></span></div><div id="past"></div><div class="sheet" id="sheet" aria-live="polite"></div><div class="dn"><button class="go" id="ok"></button></div></section>
+<section data-screen="end" hidden><div class="end" id="end"></div></section>
+<section data-screen="stats" hidden><div class="hd" id="rep"></div></section>
+</main><div id="hits" hidden><div></div></div>
+<div class="cmd"><div><input id="find" type="search" placeholder="Слово, lanqiu, номер урока" aria-label="Поиск по словам и урокам" autocomplete="off"><button class="go" id="cont" data-go="task">Продолжить</button></div></div>
+<script src="../shared/data.js"></script><script src="../shared/kit.js"></script>
+<script>{
+const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 4V5L8 9zM17.5 9q2.5 3 0 6"/></svg>';
+const tp = s => s.split(/(\s+)/).map(x => `<span class="t${toneOf(x)}">${x}</span>`).join('');          // слово целиком: цвет по первому тону
+const ty = w => w.syl.map(x => `<span class="t${toneOf(x)}">${x}</span>`).join('');                        // слог за слогом
+const esc = s => s.replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';');
+/* ----- содержание ----- */
+const toc = s => { $('#toc').innerHTML = s === 1 ? LESSONS.map(l => `<button class="${l.n === 6 ? 'cur' : l.n > 6 ? 'far' : ''}" data-go="lesson"><span class="k">${l.n}</span><span class="n">${l.ru}</span><span class="p">${l.n < 6 ? 'пройден' : l.n === 6 ? '2 из 5' : l.words + ' сл.'}</span></button>`).join('')
+  : '<p style="padding:14px 0;max-width:46ch">Уроки 16–30. Материалов пока нет: нужен следующий учебник линии. Прогресс первого семестра хранится отдельно и не изменится.</p>'; };
+toc(1); document.addEventListener('click', e => { const b = e.target.closest('[data-sem]'); if (b) { $$('[data-sem]').forEach(x => x.setAttribute('aria-pressed', x === b)); toc(+b.dataset.sem); } });
+/* ----- поиск ----- */
+const hits = q => {
+  const box = $('#hits'); if (!q) { box.hidden = true; $('#cont').textContent = 'Продолжить'; return; }
+  const b = bare(q), ls = LESSONS.filter(l => String(l.n) === q || l.ru.toLowerCase().includes(q.toLowerCase())).slice(0, 3);
+  const ws = WORDS.filter(w => w[2].includes(q) || (b && bare(w[3]).startsWith(b)) || w[4].toLowerCase().includes(q.toLowerCase())).slice(0, 9).reverse();
+  box.hidden = false; $('#cont').textContent = 'Закрыть';
+  $('#hits>div').innerHTML = ls.map(l => `<button class="hit" data-go="lesson"><span>Урок ${l.n}</span><span>${l.ru}</span><small></small></button>`).join('') + ws.map(w => `<button class="hit" data-go="lesson"><span class="zh" lang="zh">${w[2]}</span><span>${w[4]}<br><small>${ty(WMAP[w[0]])}</small></span><small>ур. ${w[1]}</small></button>`).join('') + (ls.length + ws.length ? '' : `<p>По запросу «${esc(q)}» в уроках 1–15 ничего нет. Попробуй пиньинь без тонов.</p>`);
+};
+$('#find').oninput = e => hits(e.target.value.trim());
+$('#cont').addEventListener('click', e => { if (!$('#hits').hidden) { e.stopPropagation(); $('#find').value = ''; hits(''); } });
+$('#hits').addEventListener('click', () => { $('#find').value = ''; hits(''); });
+/* ----- урок как документ ----- */
+$('#doc').innerHTML = RULES.map((r, i) => `<h2 ${i ? '' : 'id="s1"'}>${r.t.replace(/[一-龥]/g, '<span class="zh">$&</span>')}</h2><p>${r.s}</p><div class="sch">${r.sc.map(x => `<span>${x}</span>`).join('')}</div>${r.ex.map(x => `<div class="ex"><div class="zh" lang="zh">${x[0]}</div><small>${x[1]}</small><small>${x[2]}</small></div>`).join('')}<p class="src">${r.src}</p>`).join('') +
+`<h2 id="s2">Диалог: тренер и Дима</h2><div class="sw"><button aria-pressed="true" data-py>Пиньинь</button><button aria-pressed="false" data-voice>Голос: <span id="vn"></span></button></div><div id="dlg">${DIALOG.map(l => `<div class="dl"><b>${l.name}</b><div class="zh" lang="zh">${l.t.map(([h, p]) => p ? `<ruby>${h}<rt class="t${toneOf(p)}">${p}</rt></ruby>` : `<span style="font-size:26px">${h}</span>`).join('')}</div><button class="ico" data-say="${l.s}" aria-label="Послушать: ${l.ru}">${SPK}</button><div class="ru">${l.ru}</div></div>`).join('')}</div>
+<h2 id="s3">Слова</h2><p>Закрой столбец и проверь себя. Касание открывает одну ячейку.</p><div class="sw"><button aria-pressed="false" data-cov="py">Закрыть пиньинь</button><button aria-pressed="true" data-cov="ru">Закрыть перевод</button></div><table class="wt"><tbody>${L6.map(w => WMAP[w[0]]).map(w => `<tr><td class="zh" lang="zh">${w.hz}</td><td><button class="py">${ty(w)}</button></td><td><button class="ru cov">${w.ru}</button></td><td><button class="ico" data-say="${w.id}" aria-label="Послушать ${w.hz}">${SPK}</button></td></tr>`).join('')}</tbody></table>
+<h2 id="s4">Задания</h2><p>Пять коротких заданий на эту страницу. Ответ проверяется сразу, ошибки остаются пометками на листе.</p><p style="margin-top:14px"><button class="go" data-go="task">Начать задания</button></p>`;
+const vn = () => $('#vn').textContent = Sound.voice === 'm' ? 'мужской' : 'женский'; vn();
+$('#doc').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cov) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); $$('.wt .' + b.dataset.cov).forEach(x => x.classList.toggle('cov', on)); }
+  else if ('py' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); $('#dlg').classList.toggle('nopy', !on); }
+  else if ('voice' in b.dataset) { Sound.set(Sound.voice === 'm' ? 'f' : 'm'); vn(); Sound.play('s064'); }
+  else if (b.classList.contains('cov')) b.classList.remove('cov');
+});
+$('.idx').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); $(a.getAttribute('href')).scrollIntoView({behavior: calm ? 'auto' : 'smooth'}); } });
+addEventListener('scroll', () => { if (Screens.now !== 'lesson') return; let on = $$('.idx a')[0]; $$('.idx a').forEach(a => { if ($(a.getAttribute('href')).getBoundingClientRect().top < 140) on = a; }); $$('.idx a').forEach(a => a.classList.toggle('on', a === on)); }, {passive: true});
+Screens.on.lesson = () => $$('.idx a')[0].classList.add('on');
+/* ----- упражнение: лист, ответы на месте ----- */
+let run, st, done;
+Screens.on.task = () => { run = new Run([{k: 'gap', ...T.gap}, {k: 'mc', ...T.kick, zh: 1}, {k: 'type', ...T.tone[0], ans: 'shei'}, {k: 'mc', ...T.listen}, {k: 'mc', ...T.who, zh: 1}]); $('#past').innerHTML = ''; draw(); };
+$('#quit').onclick = () => go('lesson');
+function draw() {
+  if (run.end) return go('end');
+  const t = run.cur.t; st = null; done = false; $('#tn').textContent = `${run.done + 1} из ${run.total}` + (run.cur.again ? ', ещё раз' : '');
+  $('#ok').textContent = 'Проверить'; $('#ok').disabled = true;
+  if (t.k === 'gap') $('#sheet').innerHTML = `<div><p class="do">Поставь <b class="zh" style="font-size:22px;color:var(--ink)">也</b> на место: коснись черты</p><h1>${t.ru}</h1></div><div class="sent zh" lang="zh">${t.w.map((w, i) => `<button class="slot" data-s="${i}" aria-label="Место ${i + 1}"></button>${w}`).join('')}</div>`;
+  if (t.k === 'mc') $('#sheet').innerHTML = `<div><p class="do">${t.s ? 'Переведи' : 'Как это сказать?'}</p><h1 class="${t.s ? 'zh' : ''}" ${t.s ? 'style="font-size:40px"' : ''}>${t.s ? t.hz + ` <button class="ico" style="display:inline-grid;vertical-align:middle" data-say="${t.s}" aria-label="Послушать">${SPK}</button>` : t.q}</h1></div><ol class="ch">${shuffle(t.o.map((_, i) => i)).map((i, n) => `<li><button aria-pressed="false" data-i="${i}"><em>${n + 1}</em><span class="${t.zh ? 'zh' : ''}">${t.o[i]}</span></button></li>`).join('')}</ol>`;
+  if (t.k === 'type') { $('#sheet').innerHTML = `<div><p class="do">Напиши пиньинь. Тон не нужен</p><h1 class="zh" style="font-size:88px">${t.hz}</h1><p>${t.ru}</p></div><input class="tw" id="tw" aria-label="Пиньинь" autocapitalize="none" autocomplete="off" spellcheck="false">`; $('#tw').oninput = e => { st = e.target.value; $('#ok').disabled = !st.trim(); }; $('#tw').onkeydown = e => { if (e.key === 'Enter' && st) $('#ok').click(); }; $('#tw').focus({preventScroll: true}); }
+}
+$('#sheet').addEventListener('click', e => {
+  if (done) return; const s = e.target.closest('[data-s]'), o = e.target.closest('[data-i]');
+  if (s) { st = +s.dataset.s; $$('.slot').forEach(x => { x.classList.toggle('put', x === s); x.textContent = x === s ? '也' : ''; }); }
+  if (o) { st = +o.dataset.i; $$('.ch button').forEach(x => x.setAttribute('aria-pressed', x === o)); }
+  if (s || o) $('#ok').disabled = false;
+});
+addEventListener('keydown', e => { if (Screens.now === 'task' && !done && /^[1-4]$/.test(e.key) && !e.target.matches('input')) $$('.ch button')[e.key - 1]?.click(); });
+$('#ok').onclick = () => {
+  if (done) return draw(); const t = run.cur.t; let ok, why = t.why, line;
+  if (t.k === 'gap') { ok = st === t.ok; line = '他也打羽毛球吗？'; if (!ok) $$('.slot')[st].classList.replace('put', 'err'); const g = $$('.slot')[t.ok]; g.textContent = '也'; g.classList.remove('put'); g.classList.add('fix'); }
+  if (t.k === 'mc') { ok = st === t.ok; line = t.zh ? t.o[t.ok] : t.hz; if (Array.isArray(why)) why = why[st]; $$('.ch button').forEach(b => { b.setAttribute('aria-pressed', false); if (+b.dataset.i === t.ok) b.classList.add('r'); else if (+b.dataset.i === st) b.classList.add('e'); }); }
+  if (t.k === 'type') { ok = bare(st) === t.ans; line = t.hz; why = `${t.hz} читается ${t.py}. Второй тон: голос идёт вверх.`; $('#tw').disabled = true; }
+  done = true; run.answer(ok); if (t.s || t.k === 'type') Sound.play(t.s || t.id);
+  $('#sheet').insertAdjacentHTML('beforeend', `<div class="note ${ok ? '' : 'f'}"><b>${ok ? 'Верно' : 'Исправь у себя'}</b>${why}${ok ? '' : ' Задание повторится в конце листа.'}</div>`);
+  $('#past').insertAdjacentHTML('beforeend', `<div class="pst"><span class="zh" lang="zh">${line}</span><span class="${ok ? 'o' : 'f'}">${ok ? 'верно' : 'ошибка'}</span></div>`);
+  while ($('#past').children.length > 2) $('#past').firstChild.remove();
+  $('#ok').textContent = 'Дальше'; $('.note').scrollIntoView({block: 'nearest'});
+};
+Screens.on.end = () => { const r = run && run.end ? run : {first: 4, total: 5, miss: [{...T.kick, k: 'mc'}]};
+  $('#end').innerHTML = `<h1>Верно с первого раза ${r.first} из ${r.total}</h1><p style="margin-top:10px">${r.first} ÷ ${r.total} = ${Math.round(r.first / r.total * 100)} %. ${r.miss.length ? 'На полях осталось вот что:' : 'Помарок на листе нет.'}</p>${r.miss.map(t => `<div class="ex"><div class="zh" lang="zh">${t.k === 'gap' ? '他也打羽毛球吗？' : t.o ? (t.hz || t.o[t.ok]) : t.hz}</div><small>${Array.isArray(t.why) ? t.why[0] : t.why || t.py + ', ' + t.ru}</small></div>`).join('')}<div style="flex:1"></div><button class="go" data-go="lesson">Дальше: диалог, 3 минуты</button><button class="go s" data-go="home">К плану на сегодня</button><p style="height:20px"></p>`; };
+/* ----- отчёт ----- */
+const byL = [1, 2, 3, 4, 5, 6].map(L => { const a = WORDS.map((w, i) => [w, i]).filter(([w, i]) => w[1] === L && i < ME.seen); return [L, a.filter(([, i]) => mem(i) > .55).length, a.length]; });
+const weak = WORDS.map((w, i) => [w, mem(i)]).filter(([, m], i) => i < ME.seen).sort((a, b) => a[1] - b[1]).slice(0, 8);
+$('#rep').innerHTML = `<h1>Помнишь ${ME.know} слово из ${ME.seen}</h1><p>${ME.know} ÷ ${ME.seen} = ${Math.round(ME.know / ME.seen * 100)} %. Без повторения через неделю останется около 48.</p>
+<svg class="fig" viewBox="0 0 340 190" role="img" aria-label="С повторением 61 слово держится, без него за неделю остаётся около 48"><path d="M0 150H340" stroke="#14161B" stroke-width="1.5"/><path d="M8 40H300" stroke="#1C3FE0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8 40Q90 92 300 112" stroke="#C4162F" stroke-width="3" stroke-dasharray="2 7" fill="none" stroke-linecap="round"/><circle cx="8" cy="40" r="6" fill="#14161B"/><text x="8" y="24" fill="#14161B">сегодня, 61</text><text x="196" y="30" fill="#1C3FE0">если повторять</text><text x="190" y="134" fill="#C4162F">если нет, около 48</text><text x="0" y="172" fill="#5C6270">пн</text><text x="340" text-anchor="end" y="172" fill="#5C6270">через неделю</text></svg>
+<h2>Забываются первыми</h2><div class="risk">${weak.map(([w]) => `<button class="zh" lang="zh" data-go="task">${w[2]}<small>${w[4].split(/[;,(]/)[0]}</small></button>`).join('')}</div>
+<h2>По урокам</h2>${byL.map(([L, a, b]) => `<div class="lr"><b>${L}</b><div><i class="${a / b < .6 ? 'lo' : ''}" style="width:${a / b * 100}%"></i></div><span>${a} из ${b}</span></div>`).join('')}<p class="demo">Числа вымышлены для показа экрана. В рабочей версии их считает планировщик повторений.</p>`;
+start();
+}</script></body></html>

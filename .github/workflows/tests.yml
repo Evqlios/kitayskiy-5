@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: site1004.html совпадает с исходниками src/
         run: python3 build/build.py --check
+      - name: next.html и app/ совпадают с исходниками src/app
+        run: node build/app.js --check
       - name: Звуковые пакеты из репозитория аудио (для тестов озвучки)
         uses: actions/checkout@v4
         with: { repository: Evqlios/kitayskiy-audio, ref: 8167c1123f14b82dac0b7d4e6478e14f655fe363, path: audio }

@@ -13,8 +13,11 @@ const { chromium } = require('playwright'); const cur = require('./cur.js');
   const nav = await p.evaluate(() => [...document.querySelectorAll('#nav button')].map(x => { const r = x.getBoundingClientRect(); return { t: x.textContent.trim(), w: r.width, h: r.height, in: r.left >= 0 && r.right <= innerWidth }; }));
   if (nav.map(x => x.t).join('|') !== 'Путь|Учить|Занятие|Статистика') bad.push('панель: ' + nav.map(x => x.t).join('|'));
   nav.forEach(x => { if (x.h < 44 || x.w < 44 || !x.in) bad.push('касание/край: ' + JSON.stringify(x)); });
-  const goC = await p.evaluate(() => { const r = document.querySelector('#nav [data-tab=go]').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2); });
-  if (goC > 6) bad.push('«Занятие» не по центру: ' + goC.toFixed(1) + ' px');
+  // С выпуска 48 (src/css/atlas-course.css, «4 равные колонки») «Занятие» — третья из четырёх колонок, а не кнопка по центру экрана.
+  // Поэтому проверяем не центр экрана, а то, что колонки равны и «Занятие» стоит по центру своей колонки.
+  const cols = nav.map(x => x.w); if (Math.max(...cols) - Math.min(...cols) > 6) bad.push('колонки панели не равны: ' + cols.map(Math.round));
+  const goC = await p.evaluate(() => { const n = document.querySelector('#nav').getBoundingClientRect(), r = document.querySelector('#nav [data-tab=go]').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - (n.left + n.width * 5 / 8)); });
+  if (goC > 8) bad.push('«Занятие» не по центру своей колонки: ' + goC.toFixed(1) + ' px');
   const bank = await p.evaluate(() => { const e = document.querySelector('.lp-bank'); const r = e && e.getBoundingClientRect(); return r ? [r.width, r.height] : null; });
   if (!bank || bank[0] < 44 || bank[1] < 44) bad.push('кнопка банка слов: ' + bank);
   // 2. «Занятие» из «Статистики» — одно касание
