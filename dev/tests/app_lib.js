@@ -20,11 +20,22 @@ function serve(root, o){
   });
   return new Promise(z => srv.listen(0, '127.0.0.1', () => z({ url: 'http://127.0.0.1:' + srv.address().port + '/', hits, close: () => { srv.closeAllConnections && srv.closeAllConnections(); srv.close(); } })));
 }
+// Свой опрос вместо page.waitForFunction: в Playwright 1.49 (версия CI) повторная проверка идёт через eval, а политика безопасности страницы его запрещает
+function poll(p){
+  p.waitForFunction = async (fn, arg, o) => {
+    const end = Date.now() + ((o && o.timeout) || 30000);
+    for(;;){
+      try{ if(await p.evaluate(fn, arg)) return; }catch(e){ if(!/context was destroyed|navigation/i.test(e.message)) throw e; }   // страница как раз перезагружается — спросим ещё раз
+      if(Date.now() > end) throw new Error('условие не выполнено: ' + String(fn).slice(0, 120)); await new Promise(z => setTimeout(z, 50));
+    }
+  };
+  return p;
+}
 // страница с подменой: seed — что положить в localStorage до запуска; init — функция, которая выполнится до скриптов страницы
 async function open(ctx, url, seed, init, arg){
-  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message + ' ' + ((e.stack || '').split('\n')[1] || '').trim()));
+  const p = poll(await ctx.newPage()); p.errs = []; p.on('pageerror', e => p.errs.push(e.message + ' ' + ((e.stack || '').split('\n')[1] || '').trim()));
   p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) p.errs.push('console: ' + m.text().slice(0, 200)); });
   await p.addInitScript(s => { window.__KT = o => { window.KT = o; }; if(window.__AUDIO_BASE == null) window.__AUDIO_BASE = './'; if(s && !sessionStorage.seeded){ sessionStorage.seeded = 1; for(const k in s) localStorage.setItem(k, typeof s[k] === 'string' ? s[k] : JSON.stringify(s[k])); } }, seed || null);
   if(init) await p.addInitScript(init, arg); await p.goto(url); await p.waitForFunction(() => window.KT); return p;
 }
-module.exports = { ROOT, AUDIO, serve, open, done(name, bad, note){ console.log(JSON.stringify({ test: name, problems: bad, note })); process.exitCode = bad.length ? 1 : 0; } };
+module.exports = { ROOT, AUDIO, serve, open, poll, done(name, bad, note){ console.log(JSON.stringify({ test: name, problems: bad, note })); process.exitCode = bad.length ? 1 : 0; } };
