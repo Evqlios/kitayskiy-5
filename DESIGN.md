@@ -1,5 +1,3 @@
-> Это дизайн боевой страницы `site1004.html`. Новая страница «Конспект» описана в `docs/redesign-2027/DESIGN.md`.
-
 # DESIGN.md — «Фонари и панда» (утверждённый раунд 3)
 
 Источник: ветка `claude/optimistic-shannon-kmcxca`, коммит `eeb2523`, `docs/design-options/` (`index.html`, `src/opts3.css`, `src/gen3.py`, `src/art.py`, `path.png`, `task.png`, `result.png`, `kit.png`, `src/contrast3.json`). Раунд 2 не используется.

@@ -1,9 +1,9 @@
-const { NAME, oldNext } = require('./cur.js'); const OLD = oldNext();
+const { NAME } = require('./cur.js');
 // Новое, включённое только на next.html (NEXT): подсказка гостю войти и стартовый тест. На beta.html ничего этого нет.
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const root = path.resolve(__dirname, '..', '..'), bad = [], br = await chromium.launch();
-  const open = async (name) => { const p = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e))); await p.goto('file://' + (name === 'next.html' ? OLD : path.join(root, name))); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove()); return p; };
+  const open = async (name) => { const p = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e))); await p.goto('file://' + path.join(root, name)); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove()); return p; };
   // beta: новое включено и там (после проверки владельцем): подсказка гостю видна после первого упражнения
   let p = await open(NAME); await p.evaluate(() => { st.pt = { '1:intro': { s: 2, n: 1 } }; save(); st.tab = 'path'; route(); }); await p.waitForTimeout(300);
   if (!(await p.evaluate(() => !!document.querySelector('.login116')))) bad.push('beta: нет подсказки гостю');
@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.close();
   // next: карточки появляются уже на ПЕРВОМ показе экрана при загрузке (раньше первый route() шёл до модулей 116–119)
   { const ctx = await br.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { try{ if(!localStorage.getItem('hz5v1')) localStorage.setItem('hz5v1', JSON.stringify({ tab: 'path', pt: { '1:intro': { s: 2, n: 1 } } })); }catch(e){} });
-    const q = await ctx.newPage(); await q.goto('file://' + OLD); await q.waitForTimeout(900); await q.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove()); await q.waitForTimeout(200);
+    const q = await ctx.newPage(); await q.goto('file://' + path.join(root, 'next.html')); await q.waitForTimeout(900); await q.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove()); await q.waitForTimeout(200);
     if (!(await q.$('#lg116'))) bad.push('next: подсказка гостю не видна на первом показе экрана'); await ctx.close(); }
   // next: стартовый тест — 6 верных подряд (группы уроков 1, 3, 5) → начать с урока 6; прогресс слов не пишется
   p = await open('next.html'); await p.evaluate(() => { st.tab = 'path'; route(); }); await p.waitForTimeout(300);

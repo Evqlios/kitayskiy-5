@@ -1,4 +1,4 @@
-const { NAME, oldNext } = require('./cur.js'); const OLD = oldNext();
+const { NAME } = require('./cur.js');
 // Отчёты об ошибках автору (next.html): при включённой настройке ошибка из журнала уходит через window.hzError (здесь подмена), повторы
 // склеиваются в один отчёт со счётчиком; при выключенной настройке и на beta.html не уходит ничего.
 const { chromium } = require('playwright'); const path = require('path');
@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const root = path.resolve(__dirname, '..', '..'), bad = [], br = await chromium.launch();
   const run = async (name, er) => {
     const p = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
-    await p.goto('file://' + (name === 'next.html' ? OLD : path.join(root, name))); await p.waitForTimeout(700);
+    await p.goto('file://' + path.join(root, name)); await p.waitForTimeout(700);
     await p.evaluate(er => { document.getElementById('welcome') && document.getElementById('welcome').remove(); window.__got = []; window.hzError = async (k, o) => { window.__got.push([k, o]); return true; }; if (er) st.er = true; else delete st.er; errLog24('error', 'boom ' + Date.now(), 'x.js:1'); }, er);
     await p.evaluate(() => { const m = 'повтор'; errLog24('error', m, 'y.js:2'); errLog24('error', m, 'y.js:2'); errLog24('error', m, 'y.js:2'); });
     await p.waitForTimeout(5600);

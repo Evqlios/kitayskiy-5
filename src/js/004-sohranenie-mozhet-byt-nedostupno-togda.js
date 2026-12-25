@@ -5,12 +5,10 @@ const OLDTAB = { learn: ['words', 'learn'], quiz: ['practice', 'quiz'], build: [
 let st = { deck:'char', scope:'core', tab:'path', sw:'learn', sp:'quiz', idx:0, prog:{}, tiles:true, extra:false, listenMode:false, qmode:'mix', auto:true };
 // всё, что приходит из localStorage или из кода импорта, проходит проверку: только ожидаемые ключи и типы
 const clampN = (v, max) => Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0;
-// ключи: w — слова, c — знаки, s — фразы, g — СГУ, gr — грамматика, pn — фонетика. До 24.12.2026 gr и pn здесь отбрасывались:
-// после каждой перезагрузки срок повторения правил пропадал, хотя «Разминка» и «Повторение» на него рассчитывают.
 function cleanProg(o){
   const out = {}; if(!o || typeof o !== 'object') return out; let n = 0;
   for(const k of Object.keys(o)){
-    if(!/^(?:[wcsg]\d{3}|gr\d{2,3}|pn\d{2,3})$/.test(k)) continue; const p = o[k]; if(!p || typeof p !== 'object') continue;
+    if(!/^[wcsg]\d{3}$/.test(k)) continue; const p = o[k]; if(!p || typeof p !== 'object') continue;
     out[k] = { b: clampN(p.b, 6), d: clampN(p.d, 4e12), n: clampN(p.n, 1e6), c: clampN(p.c, 1e6) };
     // поля FSRS: s — стабильность и df — сложность (дробные числа), st — состояние, sp — шаг, lr — время последнего повторения
     if(Number.isFinite(p.s)){
