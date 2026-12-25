@@ -31,6 +31,8 @@ self.addEventListener('fetch', e => {
     const net = fetch(r.url, { cache: 'no-cache' }).then(res => { if(here === PAGE && res.ok){ const x = res.clone(); caches.open(PAGE_CACHE).then(c => c.put(PAGE, x)); } return res; }), slow = new Promise(z => setTimeout(z, 4000, null));
     return e.respondWith(Promise.race([net, slow]).then(res => res && res.status < 500 ? res : copy().then(m => m || net)).catch(() => copy().then(m => m || Response.error())));
   }
+  // сохранённая ссылка на прежнюю версию (site1004.html): с сетью страница сама ведёт на новую, без сети открываем копию этой
+  if(own && r.mode === 'navigate' && /\/(site\d+|beta)\.html$/.test(u.pathname)) return e.respondWith(fetch(r).catch(() => Response.redirect(PAGE)));
   if(own && HASHED.test(u.pathname) && !r.headers.has('range')) return e.respondWith(cacheFirst(r, PAGE_CACHE));
   if(own && ICON.test(u.pathname)) return e.respondWith(cacheFirst(r, STATIC));
   if(PACK.test(u.pathname) || (own && (EXAM.test(u.pathname) || HASHED.test(u.pathname)))){
