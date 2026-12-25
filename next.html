@@ -17,7 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{var t=localStorage.getItem('hz5th')||'auto';if(t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="preload" href="app/inter.bc89a8b61f.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="app/app.8d86e65fe1.js"></script>
+<script defer src="app/app.7332d1fd8f.js"></script>
 <style>
 @layer tokens, base, components, screens;
 @font-face{font-family:"Inter Tight";src:url(app/inter.bc89a8b61f.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -472,6 +472,8 @@ dialog::backdrop{background:rgb(9 9 9/.6)}dialog h2{margin:0 0 10px;font-size:28
 @media(max-width:699px){.ch.sq button{grid-template-columns:28px 1fr;gap:9px;padding:10px}.ch.sq em{width:28px;height:28px}.ch.sq .zh{white-space:nowrap}}
 @media(max-width:699px){.ch.w4 .zh{font-size:27px}}@media(max-width:379px){.ch.sq .zh{font-size:24px}}@media(max-width:339px){.ch.w4 .zh{font-size:19px}}
 @media(min-width:1000px){.task:has(#rr:not(:empty)) .fz{font-size:clamp(44px,8.5vh,76px)}.task:has(#rr:not(:empty)) h1{font-size:30px}}
+@media(min-width:1000px) and (max-height:800px){.spk .sheet{gap:6px;padding-top:4px}.spk .fz{font-size:clamp(40px,min(calc(860px/var(--m)),13vh),96px)}.spk h1{font-size:32px}.spk .plr{grid-template-columns:52px 1fr auto auto;padding:8px 14px;border-radius:20px}.spk .plr .pl{width:52px;height:52px}.spk .wv{height:46px}.spk .mic,.spk:has(.pitch) .mic{width:92px;height:92px}.spk .mic .rg{inset:-8px}.spk .mic .rg+.rg{inset:-17px}.spk .mbox{padding:22px 0 0;gap:8px}.spk .mt{font-size:17px;margin-top:12px}.spk .pitch{max-height:84px}}
+.spk:not(:has(#rr:not(:empty))) .dn{position:static}
 @layer screens{
 .pg{display:grid;gap:24px;margin-top:18px}.pg h2:first-child{margin-top:0}.pg .steps{margin-top:0}.pg .sd.blk>*+*{margin-top:12px}.sd .list .row{min-height:56px}.sd .go,.sd .alt{margin-top:16px!important}.sd .alt.wide{margin-top:10px!important}.mn h2{font-size:26px;margin:28px 0 8px}
 .pg.rev .sd{order:-1}.steps .m{color:var(--mut);font-size:var(--fs);font-weight:500;text-align:right;max-width:92px}.steps .m .ar{color:var(--ink)}.steps .nx .circ{border-color:#fff}

@@ -42,7 +42,7 @@ function spDone(kind, title, body, score){
   if(!sp.one) $('.dn').innerHTML = `<button type="button" class="go" id="nb">${sp.i + 1 < sp.q.length ? 'Дальше' : 'Итог'}${SVG.ar}</button>`;
   $('#rr').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
 }
-const sayFail = (t, p) => { mic('idle'); $('#rr').innerHTML = `<div class="note f"><b>${esc(t)}</b>${p ? `<p>${esc(p)}</p>` : ''}</div>`; };
+const sayFail = (t, p) => { mic('idle'); $('#rr').innerHTML = `<div class="note f"><b>${esc(t)}</b>${p ? `<p>${esc(p)}</p>` : ''}</div>`; $('#rr').scrollIntoView({ block: 'nearest' }); };
 /* Кольца вокруг микрофона растут от настоящей громкости: берём её из потока микрофона, пока идёт запись. */
 function rings(ms){
   if(calm.matches) return () => {}; let ac, raf = 0; const rg = $$('#rb .rg');
