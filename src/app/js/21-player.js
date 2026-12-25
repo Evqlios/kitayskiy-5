@@ -58,4 +58,4 @@ document.addEventListener('click', e => {
 });
 /* Крупная китайская фраза. --n: сколько знаков в строке, по нему CSS подбирает кегль, чтобы строка заняла ширину экрана.
    data-c у каждого слова нужен подсветке во время звука. */
-const bigZh = (t, tag, cls) => { const n = [...String(t)].length, k = n > 9 ? Math.ceil(n / 2) + 1 : Math.max(n, 2); return `<${tag || 'p'} class="fz zh ${cls || ''}" lang="zh-CN" style="--n:${k}">${segHz(t).map(([x]) => HZ_RE.test(x) ? `<span data-c="${[...x].length}">${esc(x)}</span>` : esc(x)).join('')}</${tag || 'p'}>`; };
+const bigZh = (t, tag, cls) => { const n = [...String(t)].length, k = n > 9 ? Math.ceil(n / 2) + 1 : Math.max(n, 2); return `<${tag || 'p'} class="fz zh ${cls || ''}" lang="zh-CN" style="--n:${k};--m:${Math.max(n, 2)}">${segHz(t).map(([x]) => HZ_RE.test(x) ? `<span data-c="${[...x].length}">${esc(x)}</span>` : esc(x)).join('')}</${tag || 'p'}>`; };

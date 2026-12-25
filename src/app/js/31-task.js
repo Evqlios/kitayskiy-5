@@ -31,7 +31,7 @@ const optHtml = o => o.zh ? `<span class="zh" lang="zh-CN">${esc(o.t)}</span>` :
 const askCls = t => { const n = String(t).length; return n <= 24 ? 's' : n <= 48 ? 'm' : 'l'; };
 const askH = t => `<h1 class="ask ${askCls(t)}">${/[\u3400-\u9fff_]/.test(t) ? zhWrap(t) : dotted(t.replace(/\.$/, ''))}</h1>`;
 // варианты из одного-двух знаков стоят плитками по два, остальные строкой
-const optCls = o => o.every(x => (x.zh || !/[а-яё]/i.test(x.t)) && [...x.t].length <= 4) ? 'sq' : '';
+const optCls = o => o.every(x => (x.zh || !/[а-яё]/i.test(x.t)) && [...x.t].length <= 4) ? o.some(x => [...x.t].length === 4) ? 'sq w4' : 'sq' : '';   // w4: четыре знака в ряд, на телефоне мельче
 function drawTask(){
   const t = T(); if(!t) return go('#/end', true);
   pickI = -1; chosen = []; tries = 0; checked = false;

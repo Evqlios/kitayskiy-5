@@ -66,7 +66,7 @@ nav.idx:not(.tabs) a{display:inline-flex;align-items:center;min-height:44px;padd
 .n3>p{padding:0 14px;border-left:1px solid var(--ink)}.n3>p:first-child{padding-left:0;border:0}.n3>p:last-child{padding-right:0}
 .n3 b{display:block;font-size:clamp(38px,12vw,60px);font-weight:900;letter-spacing:-.05em;line-height:1;white-space:nowrap}.n3 b small{margin-left:.12em;font-size:.45em;letter-spacing:-.02em;font-weight:800}
 .n3 span{display:block;margin-top:8px;font-weight:700;line-height:1.2}.n3>p>small{display:block;font-size:var(--fx);color:var(--mut);line-height:1.3;margin-top:2px}
-@media(min-width:1000px){.blk{padding:30px 32px 32px}.nn{font-size:clamp(96px,9vw,140px)}.n3{justify-content:start}.n3>p{padding:0 clamp(24px,2.8vw,44px)}.n3 b{font-size:clamp(68px,7vw,110px)}.n3 span{font-size:21px;margin-top:14px}.n3>p>small{font-size:16px;margin-top:4px}}
+@media(min-width:1000px){.blk{padding:30px 32px 32px}.nn{font-size:clamp(96px,9vw,140px)}.n3{justify-content:start}.n3>p{padding:0 clamp(24px,2.8vw,44px)}.n3 b{font-size:clamp(70px,7.7vw,122px)}.n3 span{font-size:21px;margin-top:14px}.n3>p>small{font-size:16px;margin-top:4px}}
 /* звук */
 .ico{width:44px;height:44px;flex:none;display:inline-grid;place-items:center;border-radius:50%;vertical-align:middle;transition:background var(--t-hover),color var(--t-hover),transform var(--t-press)}
 .ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

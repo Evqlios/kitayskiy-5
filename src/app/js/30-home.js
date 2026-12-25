@@ -29,7 +29,7 @@ const lessonBar = L => { const x = lessonState(L); return `<div class="cnt"><spa
 screen('', { wide: true, title: () => 'Главная', view(){
   const nx = nextNode() || nextNode(1), L = nx ? nx.L : LMAX, l = LMETA[L], x = lessonState(L), fresh = !Object.keys(st.prog).length && !Object.keys(st.pt || {}).length, p = todayPlan(), a = Math.floor(actSec() / 60);
   const go1 = nx ? `<a class="go" href="#/task/${L}/${nx.n}">${x.started ? 'Продолжить' : 'Начать'}${SVG.ar}</a>` : `<a class="go" href="#/task/0/rev">Повторить${SVG.ar}</a>`;
-  return `<section class="hero"><div class="pic" aria-hidden="true"><div class="mv" data-mv="-5">${art('seal', 'sealb', true)}</div><div class="mv" data-mv="9">${art('dragon', 'dragon', true)}</div></div>
+  return `<section class="hero"><div class="pic" aria-hidden="true"><div class="mv" data-mv="-5">${art('seal', 'sealb', true)}</div><div class="sky">${art('cloud2', 'c1')}${art('cloud3', 'c2')}</div><div class="mv" data-mv="9">${art('dragon', 'dragon', true)}</div></div>
     <div class="tx"><p class="eye">Урок ${p2n(L)}&nbsp; /&nbsp; A1</p><h1 class="ttl ${lenCls(l.ru)}" tabindex="-1">${dotted(l.ru)}</h1>
     <p class="zp">${zh(l.zh)}<span class="py">${esc(TITLE_PY[L])}</span></p>${bar(pct(x.done, x.total))}${lessonBar(L)}${go1}
     ${fresh ? `<div class="more1"><a class="lnk" href="#/task/0/place">Уже учил: найти свой урок</a><button class="lnk" type="button" data-in>Войти через Google</button></div>` : ''}</div></section>

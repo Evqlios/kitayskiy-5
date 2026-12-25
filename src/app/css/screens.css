@@ -6,6 +6,9 @@
 .pic .sealb{position:absolute;left:13%;top:5%;height:90%;width:auto;animation:art var(--t-art) var(--ease) backwards}
 .pic .dragon{position:absolute;left:10%;top:1%;height:112%;width:auto;max-width:none;animation:art var(--t-art) var(--ease) .06s backwards}
 .pic .mv{position:absolute;inset:0;transition:transform .5s var(--ease)}
+/* облака: медленно плывут туда и обратно, движется только transform */
+.sky .art{position:absolute;height:auto}.sky .c1{width:38%;left:-6%;top:7%;animation:drift 46s ease-in-out infinite alternate}.sky .c2{width:30%;right:-4%;bottom:12%;animation:drift 62s ease-in-out -20s infinite alternate-reverse}
+@keyframes drift{to{transform:translateX(34%)}}
 .hero .tx{position:relative;z-index:1}
 .ttl{margin-top:12px;font-size:var(--f0);line-height:.98;letter-spacing:-.032em}
 .ttl.m{font-size:clamp(38px,11vw,54px)}.ttl.l{font-size:clamp(33px,9.2vw,46px)}.ttl.xl{font-size:clamp(28px,7.8vw,40px);letter-spacing:-.035em}
