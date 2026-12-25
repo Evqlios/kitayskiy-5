@@ -1,11 +1,11 @@
-const { NAME } = require('./cur.js');
+const { NAME, oldNext } = require('./cur.js'); const OLD = oldNext();
 // Цель на день (next.html): по умолчанию 6 минут; выбор 3/5/10/15 меняет круг на «Пути» и подписи; на beta.html выбор не действует.
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const root = path.resolve(__dirname, '..', '..'), bad = [], br = await chromium.launch();
   for (const [name, next] of [[NAME, false], ['next.html', true]]) {
     const p = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
-    await p.goto('file://' + path.join(root, name)); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove());
+    await p.goto('file://' + (name === 'next.html' ? OLD : path.join(root, name))); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('welcome') && document.getElementById('welcome').remove());
     const def = await p.evaluate(() => todayParts().label); if (def !== '0/6') bad.push(name + ': по умолчанию ' + def);
     await p.evaluate(() => { st.gm = 10; st.act = { d: today(), s: 125 }; });
     const g = await p.evaluate(() => ({ lab: todayParts().label, h: todayParts().h, pc: Math.round(100 * todayParts().pc) }));

@@ -1,0 +1,32 @@
+/* Основа: сброс, типографика, фокус, иероглифы и пиньинь. */
+@layer base{
+*{box-sizing:border-box;margin:0;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:64px 0 100px}
+body{background:var(--bg);color:var(--ink);font:400 var(--f)/1.55 var(--sans);-webkit-tap-highlight-color:transparent;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:left;touch-action:manipulation}
+a{color:var(--blue);text-underline-offset:3px}
+ul,ol{list-style:none;padding:0}
+svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+h1:focus,main:focus{outline:0}
+h1{font-size:var(--f1);line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:var(--f2);line-height:1.25;font-weight:700;margin:var(--s7) 0 var(--s2);text-wrap:balance}
+h3{font-size:var(--f);font-weight:700;margin:var(--s6) 0 var(--s1)}
+b,strong{font-weight:600}
+main{max-width:var(--page);margin:auto;padding:0 20px calc(var(--bar) + 60px + var(--safe));min-height:100vh;min-height:100dvh}
+.zh{font-family:var(--zh);font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t0{color:var(--t0)}
+.py{font-weight:500;white-space:normal}
+.mut{color:var(--mut)}.sm{font-size:var(--fs)}.num{font-variant-numeric:tabular-nums}
+ruby{ruby-position:over;margin-right:3px}
+rt{font:500 15px/1.25 var(--sans);user-select:none;-webkit-user-select:none}
+.nb{white-space:nowrap}
+.nopy rt,.nopy .py.hint{visibility:hidden}
+.nopy ruby:is(:hover,:focus,.show) rt,.nopy .show .py.hint{visibility:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* .cv стоит один кадр, см. render() в 20-ui.js */
+.cv .doc>*,.cv .list>*,.cv .wt{content-visibility:auto;contain-intrinsic-size:auto 90px;overflow-clip-margin:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}

@@ -1,0 +1,4 @@
+// Склеивает записи из папки voice_gen.py в дополнительные пакеты src/app/audio/<ключ>.mp3 и <ключ>.json ({o:{id:[смещение,длина]}, t:{id:[времена]}}).
+//   node dev/tools/extra_pack.js <папка out>
+const fs = require('fs'), path = require('path'), src = path.resolve(process.argv[2]), dst = path.join(__dirname, '../../src/app/audio'); fs.mkdirSync(dst, { recursive: true });
+fs.readdirSync(src).sort().forEach(k => { let off = 0; const parts = [], o = {}, t = {}; fs.readdirSync(path.join(src, k)).filter(f => f.endsWith('.mp3')).sort().forEach(f => { const id = f.slice(0, -4), b = fs.readFileSync(path.join(src, k, f)); parts.push(b); o[id] = [off, b.length]; off += b.length; t[id] = JSON.parse(fs.readFileSync(path.join(src, k, id + '.json'))).t; }); fs.writeFileSync(path.join(dst, k + '.mp3'), Buffer.concat(parts)); fs.writeFileSync(path.join(dst, k + '.json'), JSON.stringify({ o, t })); console.log(k, parts.length, off); });
